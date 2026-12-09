@@ -641,6 +641,8 @@ body:not(.compactBoxes) #custHome .emptyGroup, body:not(.compactBoxes) #suppHome
 .pieLegend .pn { flex: 1; font-weight: 600; }
 .pieLegend .pv { font-weight: 700; }
 .pieLegend .pp { color: var(--muted); min-width: 40px; text-align: end; }
+#settingsPage #itemsBtn { background: var(--blueSoft); border: 1px solid var(--blue); color: var(--blue); font-weight: 700; }
+#settingsPage #itemsBtn:hover { background: #DCE3F5; }
 .delCardBtn { display: block; margin: 14px auto 6px; min-height: 44px; padding: 0 20px; font-size: 15px; font-weight: 600; border: 1px solid var(--red); border-radius: 12px; background: var(--surface); color: var(--red); cursor: pointer; }
 #pageTitle { cursor: pointer; border-bottom: 2px dotted var(--line); padding: 0 4px; }
 #pageTitle:hover { border-bottom-color: var(--blue); }
@@ -908,7 +910,7 @@ body:not(.compactBoxes) #custHome .emptyGroup, body:not(.compactBoxes) #suppHome
 (function () {
 'use strict';
 // ================= Saved on this device =================
-const APP_VERSION = '1.1.6'; // the one place for the version; shown small at the bottom of the front page
+const APP_VERSION = '1.1.7'; // the one place for the version; shown small at the bottom of the front page
 const KEY = 'melechet-sofer-v2', OLD_KEY = 'melechet-sofer-v1';
 const DEFAULT_ITEMS = ['ציצית', 'טלית', 'תפילין', 'מזוזה', 'ספר תורה', 'בתים', 'רצועות', 'קלף'];
 const DEFAULT_TYPES = ['שכירות', 'חשמל', 'מים', 'ארנונה', 'גז', 'טלפון', 'אינטרנט', 'דלק', 'ביטוח', 'רואה חשבון', 'ציוד משרדי', 'דואר ומשלוחים', 'פרסום', 'משכורת', 'עמלות בנק'];
