@@ -891,7 +891,7 @@ body:not(.compactBoxes) #custHome .emptyGroup, body:not(.compactBoxes) #suppHome
 (function () {
 'use strict';
 // ================= Saved on this device =================
-const APP_VERSION = '1.1.1'; // the one place for the version; shown small at the bottom of the front page
+const APP_VERSION = '1.1.2'; // the one place for the version; shown small at the bottom of the front page
 const KEY = 'melechet-sofer-v2', OLD_KEY = 'melechet-sofer-v1';
 const DEFAULT_ITEMS = ['ציצית', 'טלית', 'תפילין', 'מזוזה', 'ספר תורה', 'בתים', 'רצועות', 'קלף'];
 const DEFAULT_TYPES = ['שכירות', 'חשמל', 'מים', 'ארנונה', 'גז', 'טלפון', 'אינטרנט', 'דלק', 'ביטוח', 'רואה חשבון', 'ציוד משרדי', 'דואר ומשלוחים', 'פרסום', 'משכורת', 'עמלות בנק'];
@@ -1232,7 +1232,7 @@ const askText = (m, d) => ask(m, true, d);
 
 // ================= Pages =================
 let page = 'start', currentId = null, returnPage = 'cust', settingsFrom = 'start';
-let cardOpen = null; // the customer card: which box is open, 'in' (הכנסות), 'out' (הוצאות) or none
+let cardOpen = null; // the customer card (and a supplier card: 'in' = paid, 'out' = bought): which box is open, 'in' (הכנסות), 'out' (הוצאות) or none
 const scrolls = {};
 let jobView = 'week', openPanel = null, bizView = 'week', suppPanelOpen = false, ownView = 'month', ownPanelOpen = false;
 const openSummaryRows = new Set(), periodFolds = new Map();
@@ -1510,7 +1510,30 @@ function renderCard() {
       <div class="goodsBox"><div class="goodsTableWrap"><table class="goodsTable" id="goodsTable"></table></div></div>
     </div>`;
   }
-  if (SP) html += `<div class="col out">
+  // A supplier-only card looks like the customer card: "שילמתי לספק" and "מה קניתי" side by side,
+  // "עדיין חייבים לספק" the wide bar; a tap opens one as an "L" with its table, the + next to the table's title.
+  if (SP && !C) {
+    const open = cardOpen, L = w => open === w ? ' open lTop' : '';
+    const body = open === 'in' ? `<div class="listHead"><span class="thTitle">${esc(t.payList)}<button type="button" data-act="add" data-k="pay" title="${esc(t.payPlaceholder)}">+</button></span></div><ul class="entryList" id="listPay"></ul>`
+      : open === 'out' ? `<div class="goodsTableWrap"><table class="goodsTable" id="buyTable"></table></div>` : '';
+    html += `<div class="col out">
+      <div class="cardCards${open ? ' hasOpen' : ''}" id="cardCards">
+        <div class="card clickCard inCard moneyInCard${L('in')}" data-act="cardOpen" data-v="in" role="button" tabindex="0" aria-expanded="${open === 'in'}">
+          <h3>${esc(t.paidSupp)}</h3><div class="total income">${f2(tt.pay)}</div>
+        </div>
+        <div class="card clickCard outCard moneyInCard${L('out')}" data-act="cardOpen" data-v="out" role="button" tabindex="0" aria-expanded="${open === 'out'}">
+          <h3>${esc(t.boughtTitle)}</h3><div class="total personal">${f2(tt.buy)}</div>
+        </div>
+        <div class="card leftCard"><h3>${esc(t.stillOwed)}</h3><div class="total job" id="tOwedS">${f2(tt.owed)}</div></div>
+        ${open ? `<div class="card lBody ${open === 'in' ? 'inBody' : 'outBody'}">${body}</div>` : ''}
+      </div>
+      <div class="card tenBar tenWide">
+        <h3><input type="number" class="pctBox" id="pctS" min="0" max="100" step="any" inputmode="decimal" value="${b.pct}"><span>%</span> <span>${esc(t.vatDeduct)}</span></h3>
+        <div class="amount" id="tVatS">${f2(tt.vatBuy)}</div>
+      </div>
+    </div>`;
+  }
+  else if (SP) html += `<div class="col out">
       <h2 class="personal">${esc(t.suppBoxTitle)}</h2>
       <div class="cards">
         <div class="card moneyInCard">
@@ -1531,7 +1554,6 @@ function renderCard() {
   const box = (title, value, cls, id) => `<div class="afterJobBox"><h3>${esc(title)}</h3><div class="total ${cls}"${id ? ' id="' + id + '"' : ''}>${esc(value)}</div></div>`;
   const boxes = [];
   if (C) boxes.push(box(t.afterJobVat, f2(tt.left - tt.vatCust), 'job', 'tAfterVat')); // "נשאר" (after job costs) is the wide bar on top
-  if (SP && !C) boxes.push(box(t.stillOwed, f2(tt.owed), 'personal'));
   if (C && SP) boxes.push(box(t.balanceTitle, balanceText(b, tt), tt.balance >= 0 ? 'income' : 'personal', 'tBalance'));
   if (C) html += `<div class="workBox">
       <label for="work-${b.id}">${esc(t.workTitle)}</label>
@@ -1718,6 +1740,7 @@ function updateCardNumbers() {
   if ($('tAfterVat')) $('tAfterVat').textContent = f2(tt.left - tt.vatCust);
   if ($('tLeftC')) $('tLeftC').textContent = f2(tt.left);
   if ($('tVatS')) $('tVatS').textContent = f2(tt.vatBuy);
+  if ($('tOwedS')) $('tOwedS').textContent = f2(tt.owed);
   if ($('priceBar')) $('priceBar').innerHTML = priceBarHtml(tt);
   if ($('tBalance')) { $('tBalance').textContent = balanceText(b, tt); $('tBalance').className = 'total ' + (tt.balance >= 0 ? 'income' : 'personal'); }
 }
