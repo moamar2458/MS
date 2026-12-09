@@ -643,6 +643,8 @@ body:not(.compactBoxes) #custHome .emptyGroup, body:not(.compactBoxes) #suppHome
 #cardCards .card.leftCard h3 { color: var(--muted); font-size: 15px; font-weight: 700; }
 #cardCards .card.leftCard .total { font-size: 24px; }
 #cardCards.hasOpen .card.leftCard { grid-row: 3; }
+#cardCards .card.leftCard.owedFill { background: linear-gradient(to left, #DDF0E2 var(--paid), var(--surface) var(--paid)); transition: background .3s; }
+[dir=ltr] #cardCards .card.leftCard.owedFill { background: linear-gradient(to right, #DDF0E2 var(--paid), var(--surface) var(--paid)); }
 #cardCards .card.clickCard { cursor: pointer; }
 #cardCards .card.inCard:not(.open):hover { background: #DCEEDF; }
 #cardCards .card.outCard:not(.open):hover { background: #F8DEDA; }
@@ -891,7 +893,7 @@ body:not(.compactBoxes) #custHome .emptyGroup, body:not(.compactBoxes) #suppHome
 (function () {
 'use strict';
 // ================= Saved on this device =================
-const APP_VERSION = '1.1.2'; // the one place for the version; shown small at the bottom of the front page
+const APP_VERSION = '1.1.3'; // the one place for the version; shown small at the bottom of the front page
 const KEY = 'melechet-sofer-v2', OLD_KEY = 'melechet-sofer-v1';
 const DEFAULT_ITEMS = ['ציצית', 'טלית', 'תפילין', 'מזוזה', 'ספר תורה', 'בתים', 'רצועות', 'קלף'];
 const DEFAULT_TYPES = ['שכירות', 'חשמל', 'מים', 'ארנונה', 'גז', 'טלפון', 'אינטרנט', 'דלק', 'ביטוח', 'רואה חשבון', 'ציוד משרדי', 'דואר ומשלוחים', 'פרסום', 'משכורת', 'עמלות בנק'];
@@ -1524,7 +1526,7 @@ function renderCard() {
         <div class="card clickCard outCard moneyInCard${L('out')}" data-act="cardOpen" data-v="out" role="button" tabindex="0" aria-expanded="${open === 'out'}">
           <h3>${esc(t.boughtTitle)}</h3><div class="total personal">${f2(tt.buy)}</div>
         </div>
-        <div class="card leftCard"><h3>${esc(t.stillOwed)}</h3><div class="total job" id="tOwedS">${f2(tt.owed)}</div></div>
+        <div class="card leftCard owedFill" id="owedBar" style="--paid:${paidPct(tt)}%"><h3>${esc(t.stillOwed)}</h3><div class="total job" id="tOwedS">${f2(tt.owed)}</div></div>
         ${open ? `<div class="card lBody ${open === 'in' ? 'inBody' : 'outBody'}">${body}</div>` : ''}
       </div>
       <div class="card tenBar tenWide">
@@ -1733,6 +1735,8 @@ function makeRow(b, e) {
   li.append(amt, edit, del);
   return li;
 }
+// How much of what I bought is already paid, 0-100: fills the "עדיין חייבים לספק" bar with soft green.
+function paidPct(tt) { return tt.buy > 0 ? Math.max(0, Math.min(100, Math.round(tt.pay / tt.buy * 100))) : (tt.pay > 0 ? 100 : 0); }
 function updateCardNumbers() {
   const b = getBox(currentId); if (!b) return;
   const tt = boxTotals(b);
@@ -1741,6 +1745,7 @@ function updateCardNumbers() {
   if ($('tLeftC')) $('tLeftC').textContent = f2(tt.left);
   if ($('tVatS')) $('tVatS').textContent = f2(tt.vatBuy);
   if ($('tOwedS')) $('tOwedS').textContent = f2(tt.owed);
+  if ($('owedBar')) $('owedBar').style.setProperty('--paid', paidPct(tt) + '%');
   if ($('priceBar')) $('priceBar').innerHTML = priceBarHtml(tt);
   if ($('tBalance')) { $('tBalance').textContent = balanceText(b, tt); $('tBalance').className = 'total ' + (tt.balance >= 0 ? 'income' : 'personal'); }
 }
