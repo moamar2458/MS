@@ -921,7 +921,7 @@ body:not(.compactBoxes) #custHome .emptyGroup, body:not(.compactBoxes) #suppHome
 (function () {
 'use strict';
 // ================= Saved on this device =================
-const APP_VERSION = '1.1.13'; // the one place for the version; shown small at the bottom of the front page
+const APP_VERSION = '1.1.14'; // the one place for the version; shown small at the bottom of the front page
 const KEY = 'melechet-sofer-v2', OLD_KEY = 'melechet-sofer-v1';
 const DEFAULT_ITEMS = ['ציצית', 'טלית', 'תפילין', 'מזוזה', 'ספר תורה', 'בתים', 'רצועות', 'קלף'];
 const DEFAULT_TYPES = ['שכירות', 'חשמל', 'מים', 'ארנונה', 'גז', 'טלפון', 'אינטרנט', 'דלק', 'ביטוח', 'רואה חשבון', 'ציוד משרדי', 'דואר ומשלוחים', 'פרסום', 'משכורת', 'עמלות בנק'];
@@ -1062,7 +1062,7 @@ const TEXT = {
     importNoName: 'בחרו את עמודת השם.', importNothing: 'אין כרטיסים חדשים לייבוא.', importGo: 'ייבוא',
     importDone: (a, s) => 'נוצרו ' + a + ' כרטיסים חדשים.' + (s ? ' דולגו ' + s + ' שמות שכבר היו.' : ''), importUndone: 'הייבוא בוטל.',
     importBad: 'לא הצלחתי לקרוא את הקובץ. בחרו קובץ xlsx או csv.', importLoading: 'קורא את הקובץ...',
-    xl: { sheet: 'הכנסות והוצאות', sum: 'סיכום', goods: 'פריטים שהתקבלו', date: 'תאריך', hebDate: 'תאריך עברי', type: 'סוג', card: 'כרטיס', cardKind: 'לקוח/ספק', price: 'הצעת מחיר', custOwed: 'הלקוח עדיין חייב', item: 'פריט', qty: 'כמות', said: 'מה נאמר', amount: 'סכום', pct: 'אחוז מע"מ', vat: 'מע"מ בתוך הסכום', inv: 'חשבונית מס', yes: 'כן', no: 'לא', balance: 'יתרה' },
+    xl: { sheet: 'הכנסות והוצאות', sum: 'סיכום', goods: 'פריטים שהתקבלו', date: 'תאריך', hebDate: 'תאריך עברי', type: 'סוג', card: 'כרטיס', cardKind: 'לקוח/ספק', price: 'הצעת מחיר', discount: 'הנחה', custOwed: 'הלקוח עדיין חייב', item: 'פריט', qty: 'כמות', said: 'מה נאמר', amount: 'סכום', pct: 'אחוז מע"מ', vat: 'מע"מ בתוך הסכום', inv: 'חשבונית מס', yes: 'כן', no: 'לא', balance: 'יתרה' },
     button: 'English', dir: 'rtl', locale: 'he-IL'
   },
   en: {
@@ -1124,7 +1124,7 @@ const TEXT = {
     importNoName: 'Choose the name column.', importNothing: 'No new cards to import.', importGo: 'Import',
     importDone: (a, s) => 'Created ' + a + ' new cards.' + (s ? ' Skipped ' + s + ' names that already had a card.' : ''), importUndone: 'The import was undone.',
     importBad: 'Could not read the file. Choose an xlsx or csv file.', importLoading: 'Reading the file...',
-    xl: { sheet: 'Money in and out', sum: 'Summary', goods: 'Items received', date: 'Date', hebDate: 'Hebrew date', type: 'Type', card: 'Card', cardKind: 'Customer/Supplier', price: 'Full price (quote)', custOwed: 'Customer still owes', item: 'Item', qty: 'Quantity', said: 'What was said', amount: 'Amount', pct: 'VAT %', vat: 'VAT inside amount', inv: 'Tax invoice', yes: 'Yes', no: 'No', balance: 'Balance' },
+    xl: { sheet: 'Money in and out', sum: 'Summary', goods: 'Items received', date: 'Date', hebDate: 'Hebrew date', type: 'Type', card: 'Card', cardKind: 'Customer/Supplier', price: 'Full price (quote)', discount: 'Discount', custOwed: 'Customer still owes', item: 'Item', qty: 'Quantity', said: 'What was said', amount: 'Amount', pct: 'VAT %', vat: 'VAT inside amount', inv: 'Tax invoice', yes: 'Yes', no: 'No', balance: 'Balance' },
     button: 'עב', dir: 'ltr', locale: 'en-GB'
   }
 };
@@ -3210,7 +3210,7 @@ $('toFront').onclick = () => {
 };
 // הגדרות: the button on the left of the clock, or the clock itself
 let settingsCard = null;
-const openSettings = () => { if (page === 'settings') return; settingsFrom = page; settingsCard = currentId; showPage('settings'); };
+const openSettings = () => { if (page === 'settings') { $('toFront').onclick(); return; } /* pressed again: back */ settingsFrom = page; settingsCard = currentId; showPage('settings'); };
 $('setBtn').onclick = openSettings;
 $('tbClock').onclick = openSettings;
 // tap the card's name to change it (no pencil)
@@ -3414,15 +3414,15 @@ $('excelBtn').onclick = async () => {
   rows.sort((p, q) => p.day.localeCompare(q.day)); goods.sort((p, q) => p.day.localeCompare(q.day));
   const ws = XLSX.utils.aoa_to_sheet([[x.hebDate, x.date, x.type, x.card, x.cardKind, x.item, x.said, x.amount, x.pct, x.vat, x.inv]].concat(rows.map(r => r.r)));
   ws['!cols'] = [18, 12, 16, 22, 14, 14, 30, 12, 10, 16, 10].map(w => ({ wch: w }));
-  const sumRows = [[x.card, x.cardKind, x.price, t.moneyIn, x.custOwed, t.jobSpending, t.boughtTitle, t.paidSupp, t.stillOwed, x.vat, x.balance]];
+  const sumRows = [[x.card, x.cardKind, x.price, x.discount, t.moneyIn, x.custOwed, t.jobSpending, t.boughtTitle, t.paidSupp, t.stillOwed, x.vat, x.balance]];
   const g = grandTotals();
   S.boxes.forEach(b => { const tt = boxTotals(b);
-    sumRows.push([boxLabel(b), roleText(b), b.isCustomer && tt.price > 0 ? tt.price : '', tt.income, b.isCustomer && tt.price > 0 ? tt.custOwed : '', tt.job, tt.buy, tt.pay, b.isSupplier ? tt.owed : '', r2(tt.vat), r2(tt.balance)]); });
+    sumRows.push([boxLabel(b), roleText(b), b.isCustomer && tt.price > 0 ? tt.price : '', b.isCustomer && tt.discount > 0 ? tt.discount : '', tt.income, b.isCustomer && tt.price > 0 ? tt.custOwed : '', tt.job, tt.buy, tt.pay, b.isSupplier ? tt.owed : '', r2(tt.vat), r2(tt.balance)]); });
   const ot = ownTotals();
-  sumRows.push([t.ownBtn, '', '', '', '', ot.sum, '', '', '', r2(-ot.vat), '']);
-  sumRows.push([t.totalLabel, '', '', g.tin, '', '', '', '', '', r2(g.tvat), '']);
+  sumRows.push([t.ownBtn, '', '', '', '', '', ot.sum, '', '', '', r2(-ot.vat), '']);
+  sumRows.push([t.totalLabel, '', '', '', g.tin, '', '', '', '', '', r2(g.tvat), '']);
   const ws2 = XLSX.utils.aoa_to_sheet(sumRows);
-  ws2['!cols'] = [22, 14, 12, 14, 12, 14, 16, 14, 12].map(w => ({ wch: w }));
+  ws2['!cols'] = [22, 14, 12, 10, 14, 12, 14, 16, 14, 12].map(w => ({ wch: w }));
   const ws3 = XLSX.utils.aoa_to_sheet([[x.hebDate, x.date, x.card, x.qty, x.item, x.said]].concat(goods.map(r => r.r)));
   ws3['!cols'] = [18, 12, 22, 8, 14, 30].map(w => ({ wch: w }));
   const wb = XLSX.utils.book_new();
