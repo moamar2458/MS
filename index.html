@@ -910,7 +910,7 @@ body:not(.compactBoxes) #custHome .emptyGroup, body:not(.compactBoxes) #suppHome
 (function () {
 'use strict';
 // ================= Saved on this device =================
-const APP_VERSION = '1.1.7'; // the one place for the version; shown small at the bottom of the front page
+const APP_VERSION = '1.1.8'; // the one place for the version; shown small at the bottom of the front page
 const KEY = 'melechet-sofer-v2', OLD_KEY = 'melechet-sofer-v1';
 const DEFAULT_ITEMS = ['ציצית', 'טלית', 'תפילין', 'מזוזה', 'ספר תורה', 'בתים', 'רצועות', 'קלף'];
 const DEFAULT_TYPES = ['שכירות', 'חשמל', 'מים', 'ארנונה', 'גז', 'טלפון', 'אינטרנט', 'דלק', 'ביטוח', 'רואה חשבון', 'ציוד משרדי', 'דואר ומשלוחים', 'פרסום', 'משכורת', 'עמלות בנק'];
@@ -2038,7 +2038,7 @@ function findCards(rest, list) {
     if (part.length === 1) return { match: part[0] };
     if (part.length > 1) return { many: part };
     const rk = soundKey(r);
-    const alike = rk ? list.filter(b => { const nk = soundKey(cleanName(b)); return nk && (nk === rk || (rk.length >= 2 && nk.includes(rk)) || (nk.length >= 2 && rk.includes(nk))); }) : [];
+    const alike = rk ? list.filter(b => { const nk = soundKey(cleanName(b)); return nk && (nk === rk || (rk.length >= 2 && nk.includes(rk)) || (nk.length >= 2 && rk.includes(nk)) || cleanName(b).split(' ').some(w => w.length >= 2 && soundKey(w) === rk)); }) : [];
     if (alike.length === 1) return { match: alike[0] };
     return { many: alike };
   };
@@ -2067,7 +2067,8 @@ function findPeople(rest, role) {
   for (const r of tries) {
     const rk = soundKey(r);
     if (rk.length < 2) continue;
-    const m = all.filter(b => { const nk = soundKey(cleanName(b)); return nk && (nk === rk || (rk.length >= 4 && nk.length >= 4 && (nk.includes(rk) || rk.includes(nk)))); });
+    // also each word of the name alone: "סון" sounds like "ששון" in "ששון כהן"
+    const m = all.filter(b => { const nk = soundKey(cleanName(b)); return nk && (nk === rk || (rk.length >= 4 && nk.length >= 4 && (nk.includes(rk) || rk.includes(nk))) || cleanName(b).split(' ').some(w => w.length >= 2 && soundKey(w) === rk)); });
     if (m.length) return ranked(m);
   }
   return [];
@@ -2178,7 +2179,9 @@ async function customerFor(rest, sentence) {
 // The words left after the card's name is taken out ("משה בתים" on משה's card -> "בתים").
 function withoutName(rest, b) {
   const ws = cleanName(b).split(' ').filter(Boolean);
-  return String(rest || '').split(' ').filter(w => w && !ws.includes(w) && !(/^[למשו]\S{2,}/.test(w) && ws.includes(w.slice(1)))).join(' ').trim();
+  const ks = ws.map(soundKey).filter(k => k.length >= 2); // a name heard a little wrong ("מסון" for "ששון")
+  const isName = w => ws.includes(w) || ks.includes(soundKey(w));
+  return String(rest || '').split(' ').filter(w => w && !isName(w) && !(/^[למשו]\S{2,}/.test(w) && isName(w.slice(1)))).join(' ').trim();
 }
 // An item that is not on רשימת פריטים: ONE question, "פריט חדש, להוסיף לרשימה?". Either way the line is saved with it.
 async function newItemQuestion(word) {
