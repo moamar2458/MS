@@ -887,7 +887,7 @@ body:not(.compactBoxes) #custHome .emptyGroup { grid-column: 1 / -1; background:
 (function () {
 'use strict';
 // ================= Saved on this device =================
-const APP_VERSION = '1.0.8'; // the one place for the version; shown small at the bottom of the front page
+const APP_VERSION = '1.0.9'; // the one place for the version; shown small at the bottom of the front page
 const KEY = 'melechet-sofer-v2', OLD_KEY = 'melechet-sofer-v1';
 const DEFAULT_ITEMS = ['ציצית', 'טלית', 'תפילין', 'מזוזה', 'ספר תורה', 'בתים', 'רצועות', 'קלף'];
 const DEFAULT_TYPES = ['שכירות', 'חשמל', 'מים', 'ארנונה', 'גז', 'טלפון', 'אינטרנט', 'דלק', 'ביטוח', 'רואה חשבון', 'ציוד משרדי', 'דואר ומשלוחים', 'פרסום', 'משכורת', 'עמלות בנק'];
@@ -1295,8 +1295,7 @@ function renderTiles(el, role) {
     tile.appendChild(cell(boxLabel(b), 'name'));
     if (role === 'supplier') tile.appendChild(cell(f2(tt.owed), 'num')); // customer tiles show no amount
     if (b.isCustomer && b.isSupplier) tile.appendChild(cell(t.bothWord, 'bothTag'));
-    tile.appendChild(cell(t.opened + showDate(createdDay(b), b.created), 'opened'));
-    if (role === 'supplier') tile.appendChild(remove);
+    if (role === 'supplier') tile.append(cell(t.opened + showDate(createdDay(b), b.created), 'opened'), remove); // customer squares: the name only
     el.appendChild(tile);
   });
 }
