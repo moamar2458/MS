@@ -910,7 +910,7 @@ body:not(.compactBoxes) #custHome .emptyGroup, body:not(.compactBoxes) #suppHome
 (function () {
 'use strict';
 // ================= Saved on this device =================
-const APP_VERSION = '1.1.10'; // the one place for the version; shown small at the bottom of the front page
+const APP_VERSION = '1.1.11'; // the one place for the version; shown small at the bottom of the front page
 const KEY = 'melechet-sofer-v2', OLD_KEY = 'melechet-sofer-v1';
 const DEFAULT_ITEMS = ['ציצית', 'טלית', 'תפילין', 'מזוזה', 'ספר תורה', 'בתים', 'רצועות', 'קלף'];
 const DEFAULT_TYPES = ['שכירות', 'חשמל', 'מים', 'ארנונה', 'גז', 'טלפון', 'אינטרנט', 'דלק', 'ביטוח', 'רואה חשבון', 'ציוד משרדי', 'דואר ומשלוחים', 'פרסום', 'משכורת', 'עמלות בנק'];
@@ -2141,6 +2141,7 @@ async function askCustomer(heard) {
   const t = T();
   const list = active().filter(b => b.isCustomer);
   const NEW = { isNew: true };
+  let saidName = ''; // a name said in this box that is not on the list: the new card gets it, no name box
   const items = [{ label: t.newCustomerBtn, value: NEW, cls: 'pickStrong', say: t.newCustomerWords }]
     .concat(list.map(b => ({ label: boxLabel(b), small: (b.phone ? b.phone + ' · ' : '') + t.opened + showDate(createdDay(b), b.created), value: b })));
   const v = await listPick({ title: t.whoTitle, text: heard ? t.whoText(heard) : t.whoTextNoName, items: items, match: text => {
@@ -2149,12 +2150,14 @@ async function askCustomer(heard) {
     if (m && /חדש|new/.test(s)) return { isNew: true, name: m[1].trim() };
     const found = findPeople(s, 'customer').filter(b => b.isCustomer);
     if (found.length === 1) return found[0];
+    const w = s.split(' ').filter(x => x && !FILLER.has(x) && !t.newCustomerWords.includes(x));
+    if (w.length && w.length <= 3 && !/\d/.test(s)) saidName = w.join(' ');
     return undefined;
   } });
   if (!v) return null;
   if (v.isNew) {
     // the name that was said is the new card's name; the name box opens only when no name was heard
-    let name = v.name || heard || await nameDialog('');
+    let name = v.name || heard || saidName || await nameDialog('');
     if (!name) return null;
     name = await freeName(String(name).trim().replace(/[.!?,]+$/, ''));
     if (!name) return null;
