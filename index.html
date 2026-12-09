@@ -910,7 +910,7 @@ body:not(.compactBoxes) #custHome .emptyGroup, body:not(.compactBoxes) #suppHome
 (function () {
 'use strict';
 // ================= Saved on this device =================
-const APP_VERSION = '1.1.11'; // the one place for the version; shown small at the bottom of the front page
+const APP_VERSION = '1.1.12'; // the one place for the version; shown small at the bottom of the front page
 const KEY = 'melechet-sofer-v2', OLD_KEY = 'melechet-sofer-v1';
 const DEFAULT_ITEMS = ['ציצית', 'טלית', 'תפילין', 'מזוזה', 'ספר תורה', 'בתים', 'רצועות', 'קלף'];
 const DEFAULT_TYPES = ['שכירות', 'חשמל', 'מים', 'ארנונה', 'גז', 'טלפון', 'אינטרנט', 'דלק', 'ביטוח', 'רואה חשבון', 'ציוד משרדי', 'דואר ומשלוחים', 'פרסום', 'משכורת', 'עמלות בנק'];
@@ -2345,9 +2345,20 @@ function workCustomers(sentence) {
   });
   return list;
 }
+// The name in a work sentence: the words that are not the work, an item or a small word ("החלפתי רצועות לדוד" -> "דוד").
+function workName(sentence) {
+  const isItem = w => !!takeItemAt([w], []);
+  const ws = normalize(sentence).trim().split(' ').filter(w => w && !FILLER.has(w) && !/\d/.test(w) && !isWorkVerb(w) && !isWorkNoun(w) && !isItem(w) && !NOT_WORK.has(w) && !isQtyWord(w));
+  if (!ws.length || ws.length > 3) return '';
+  if (/^[למ]\S{2,}/.test(ws[0])) ws[0] = ws[0].slice(1); // "לדוד" / "מדוד"
+  return ws.join(' ');
+}
 async function workFront(sentence) {
-  const t = T(), list = workCustomers(sentence);
-  if (!list.length) { const r = await askCustomer(''); if (!r) { showMsg(t.pickCancelled); return; } addWork(r.box, sentence); return; }
+  const t = T();
+  let list = workCustomers(sentence);
+  const said = workName(sentence);
+  if (!list.length && said) list = findPeople(said, 'customer').filter(b => b.isCustomer);
+  if (!list.length) { const r = await askCustomer(said); if (!r) { showMsg(t.pickCancelled); return; } addWork(r.box, sentence); return; }
   const b = list.length === 1 ? list[0] : await pickCard(list, list.map(x => cleanName(x).split(' ')).reduce((a, ws) => a.filter(w => ws.includes(w))).join(' ') || sentence);
   if (!b) { showMsg(t.pickCancelled); return; }
   addWork(b, sentence);
