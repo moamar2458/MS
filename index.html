@@ -612,23 +612,23 @@ button.rowMic.listening { background: var(--listen); color: #FFFFFF; }
 #custPage { display: none; }
 .custHead { display: flex; align-items: center; gap: 12px; margin: 6px 0 10px; flex-wrap: wrap; }
 .custHead .groupTitle { margin: 0; }
-.custHead #homeAdd { margin: 0; height: 40px; padding: 0 16px; font-size: 15px; }
+.custHead #homeAdd, .custHead #bizAdd { margin: 0; height: 40px; padding: 0 16px; font-size: 15px; }
 .twoBtns.custBtns { margin: 16px 0 6px; }
 #bizBtn { border-color: var(--red); color: var(--red); }
 #ownBtn { border-color: var(--blue); color: var(--blue); }
 
 /* ===== Customer cards as square tiles (like the Money Tracker) ===== */
-body:not(.compactBoxes) #custHome { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px; padding: 0; background: transparent; border: none; border-radius: 0; overflow: visible; }
-body:not(.compactBoxes) #custHome .tile { position: relative; aspect-ratio: 1 / 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center;
+body:not(.compactBoxes) #custHome, body:not(.compactBoxes) #suppHome { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px; padding: 0; background: transparent; border: none; border-radius: 0; overflow: visible; }
+body:not(.compactBoxes) #custHome .tile, body:not(.compactBoxes) #suppHome .tile { position: relative; aspect-ratio: 1 / 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center;
   padding: 10px 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; }
-body:not(.compactBoxes) #custHome .tile:hover { background: #FFFFFF; border-color: var(--blue); }
-body:not(.compactBoxes) #custHome .tile .name { font-size: 16px; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
-body:not(.compactBoxes) #custHome .tile .num { font-size: 20px; justify-self: auto; }
-body:not(.compactBoxes) #custHome .tile .opened { font-size: 11px; text-align: center; line-height: 1.25; }
-body:not(.compactBoxes) #custHome .tile .rename, body:not(.compactBoxes) #custHome .tile .removeTile { position: absolute; top: 2px; width: 34px; height: 34px; font-size: 15px; }
-body:not(.compactBoxes) #custHome .tile .rename { inset-inline-start: 4px; inset-inline-end: auto; }
-body:not(.compactBoxes) #custHome .tile .removeTile { inset-inline-end: 4px; inset-inline-start: auto; }
-body:not(.compactBoxes) #custHome .emptyGroup { grid-column: 1 / -1; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; }
+body:not(.compactBoxes) #custHome .tile:hover, body:not(.compactBoxes) #suppHome .tile:hover { background: #FFFFFF; border-color: var(--blue); }
+body:not(.compactBoxes) #custHome .tile .name, body:not(.compactBoxes) #suppHome .tile .name { font-size: 16px; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
+body:not(.compactBoxes) #custHome .tile .num, body:not(.compactBoxes) #suppHome .tile .num { font-size: 20px; justify-self: auto; }
+body:not(.compactBoxes) #custHome .tile .opened, body:not(.compactBoxes) #suppHome .tile .opened { font-size: 11px; text-align: center; line-height: 1.25; }
+body:not(.compactBoxes) #custHome .tile .rename, body:not(.compactBoxes) #custHome .tile .removeTile, body:not(.compactBoxes) #suppHome .tile .rename, body:not(.compactBoxes) #suppHome .tile .removeTile { position: absolute; top: 2px; width: 34px; height: 34px; font-size: 15px; }
+body:not(.compactBoxes) #custHome .tile .rename, body:not(.compactBoxes) #suppHome .tile .rename { inset-inline-start: 4px; inset-inline-end: auto; }
+body:not(.compactBoxes) #custHome .tile .removeTile, body:not(.compactBoxes) #suppHome .tile .removeTile { inset-inline-end: 4px; inset-inline-start: auto; }
+body:not(.compactBoxes) #custHome .emptyGroup, body:not(.compactBoxes) #suppHome .emptyGroup { grid-column: 1 / -1; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; }
 #pickTitle[hidden] { display: none; }
 .delCardBtn { display: block; margin: 14px auto 6px; min-height: 44px; padding: 0 20px; font-size: 15px; font-weight: 600; border: 1px solid var(--red); border-radius: 12px; background: var(--surface); color: var(--red); cursor: pointer; }
 #pageTitle { cursor: pointer; border-bottom: 2px dotted var(--line); padding: 0 4px; }
@@ -714,9 +714,8 @@ body:not(.compactBoxes) #custHome .emptyGroup { grid-column: 1 / -1; background:
 <!-- ===== Business page: supplier boxes, then the total summary ===== -->
 <div id="bizPage" class="pageWrap">
   <div class="homeMicRow"><span class="homeMicMsg" id="bizMsg"></span></div>
-  <div class="groupTitle supp" data-t="suppliers"></div>
+  <div class="custHead"><div class="groupTitle supp" data-t="suppliers"></div><button class="homeMic half" id="bizAdd" type="button" data-t="newCardBtn"></button></div>
   <div class="home" id="suppHome"></div>
-  <div class="homeMicRow"><button class="homeMic half" id="bizAdd" type="button" data-t="newSupplierBtn"></button></div>
   <div class="summaryBox panel closed" id="suppSummary">
     <h2 class="sideTitle jobColor panelTitle" data-act="panel" data-v="supp" data-t="suppSummaryTitle"></h2>
     <div class="viewTabs">
@@ -892,7 +891,7 @@ body:not(.compactBoxes) #custHome .emptyGroup { grid-column: 1 / -1; background:
 (function () {
 'use strict';
 // ================= Saved on this device =================
-const APP_VERSION = '1.1.0'; // the one place for the version; shown small at the bottom of the front page
+const APP_VERSION = '1.1.1'; // the one place for the version; shown small at the bottom of the front page
 const KEY = 'melechet-sofer-v2', OLD_KEY = 'melechet-sofer-v1';
 const DEFAULT_ITEMS = ['ציצית', 'טלית', 'תפילין', 'מזוזה', 'ספר תורה', 'בתים', 'רצועות', 'קלף'];
 const DEFAULT_TYPES = ['שכירות', 'חשמל', 'מים', 'ארנונה', 'גז', 'טלפון', 'אינטרנט', 'דלק', 'ביטוח', 'רואה חשבון', 'ציוד משרדי', 'דואר ומשלוחים', 'פרסום', 'משכורת', 'עמלות בנק'];
@@ -1285,22 +1284,13 @@ function renderTiles(el, role) {
   const list = active().filter(b => hasRole(b, role));
   if (!list.length) { el.appendChild(cell(role === 'supplier' ? t.noSuppliers : t.noCustomers, 'emptyGroup')); return; }
   list.forEach(b => {
-    const tt = boxTotals(b);
     const tile = document.createElement('div');
     tile.className = 'tile'; tile.dataset.id = b.id; tile.tabIndex = 0; tile.setAttribute('role', 'button');
     tile.onclick = () => openApp(b.id);
     tile.onkeydown = e => { if (e.key === 'Enter') openApp(b.id); };
-    const rename = document.createElement('button');
-    rename.type = 'button'; rename.className = 'rename'; rename.title = t.rename; rename.innerHTML = '&#9998;';
-    rename.onclick = ev => { ev.stopPropagation(); renameBox(b.id); };
-    const remove = document.createElement('button');
-    remove.type = 'button'; remove.className = 'removeTile'; remove.title = t.removeBox; remove.textContent = 'X';
-    remove.onclick = ev => { ev.stopPropagation(); removeBox(b.id); };
-    if (role === 'supplier') tile.appendChild(rename);
+    // customer and supplier squares alike: the name only (rename = tap the name in the card, delete = button in the card)
     tile.appendChild(cell(boxLabel(b), 'name'));
-    if (role === 'supplier') tile.appendChild(cell(f2(tt.owed), 'num')); // customer tiles show no amount
     if (b.isCustomer && b.isSupplier) tile.appendChild(cell(t.bothWord, 'bothTag'));
-    if (role === 'supplier') tile.append(cell(t.opened + showDate(createdDay(b), b.created), 'opened'), remove); // customer squares: the name only
     el.appendChild(tile);
   });
 }
