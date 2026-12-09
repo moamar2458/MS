@@ -602,28 +602,63 @@ button.rowMic.listening { background: var(--listen); color: #FFFFFF; }
 #settingsPage #fileBar { padding-top: 4px; }
 .appVersion { font-size: 12px; color: var(--muted); text-align: center; margin-top: 4px; }
 
-/* ===== ניהול כספים: three buttons ===== */
-.threeBtns { display: flex; flex-direction: column; gap: 12px; width: 100%; padding-top: 8px; }
-.threeBtns .personalBtn { width: 100%; max-width: none; margin: 0; height: 72px; font-size: 21px; }
-#custBtn { border-color: var(--green); color: var(--green); }
+/* ===== ניהול כספים (customers): title with "+ כרטיס חדש" next to it; ספקים and עסק under the tiles ===== */
+#custPage { display: none; }
+.custHead { display: flex; align-items: center; gap: 12px; margin: 6px 0 10px; flex-wrap: wrap; }
+.custHead .groupTitle { margin: 0; }
+.custHead #homeAdd { margin: 0; height: 40px; padding: 0 16px; font-size: 15px; }
+.twoBtns.custBtns { margin: 16px 0 6px; }
 #bizBtn { border-color: var(--red); color: var(--red); }
 #ownBtn { border-color: var(--blue); color: var(--blue); }
-#custPage { display: none; }
-#custPage .addRow { margin: 0; padding: 18px 0 12px; }
 
 /* ===== Customer cards as square tiles (like the Money Tracker) ===== */
-body:not(.compactBoxes) #custHome { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; padding: 0; background: transparent; border: none; border-radius: 0; overflow: visible; }
+body:not(.compactBoxes) #custHome { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px; padding: 0; background: transparent; border: none; border-radius: 0; overflow: visible; }
 body:not(.compactBoxes) #custHome .tile { position: relative; aspect-ratio: 1 / 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center;
-  padding: 40px 8px 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; }
+  padding: 30px 6px 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; }
 body:not(.compactBoxes) #custHome .tile:hover { background: #FFFFFF; border-color: var(--blue); }
-body:not(.compactBoxes) #custHome .tile .name { font-size: 18px; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
+body:not(.compactBoxes) #custHome .tile .name { font-size: 16px; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
 body:not(.compactBoxes) #custHome .tile .num { font-size: 20px; justify-self: auto; }
-body:not(.compactBoxes) #custHome .tile .opened { font-size: 12px; text-align: center; }
-body:not(.compactBoxes) #custHome .tile .rename, body:not(.compactBoxes) #custHome .tile .removeTile { position: absolute; top: 4px; width: 40px; height: 40px; }
+body:not(.compactBoxes) #custHome .tile .opened { font-size: 11px; text-align: center; line-height: 1.25; }
+body:not(.compactBoxes) #custHome .tile .rename, body:not(.compactBoxes) #custHome .tile .removeTile { position: absolute; top: 2px; width: 34px; height: 34px; font-size: 15px; }
 body:not(.compactBoxes) #custHome .tile .rename { inset-inline-start: 4px; inset-inline-end: auto; }
 body:not(.compactBoxes) #custHome .tile .removeTile { inset-inline-end: 4px; inset-inline-start: auto; }
 body:not(.compactBoxes) #custHome .emptyGroup { grid-column: 1 / -1; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; }
 #pickTitle[hidden] { display: none; }
+
+/* ===== Customer card: "הכנסות" and "הוצאות" small side by side, "נשאר" a wide bar under them (opens like the Money Tracker) ===== */
+#cardCards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; margin-bottom: 10px; }
+#cardCards .card { position: relative; margin: 0; border: 2px solid var(--line); border-radius: 16px; padding: 12px; padding-inline-end: 56px; min-height: 92px; justify-content: flex-start; }
+#cardCards .card.inCard { grid-column: 1; grid-row: 1; background: var(--greenSoft); border-color: #B9DCC4; }
+#cardCards .card.outCard { grid-column: 2; grid-row: 1; background: var(--redSoft); border-color: #F0C4BF; }
+#cardCards .card.leftCard { grid-column: 1 / -1; grid-row: 2; min-height: 0; padding: 10px 14px; background: var(--surface); border-width: 1px; display: flex; flex-direction: row; align-items: center; justify-content: space-between; }
+#cardCards .card.leftCard h3 { color: var(--muted); font-size: 15px; font-weight: 700; }
+#cardCards .card.leftCard .total { font-size: 24px; }
+#cardCards.hasOpen .card.leftCard { grid-row: 3; }
+#cardCards .card.clickCard { cursor: pointer; }
+#cardCards .card.inCard:not(.open):hover { background: #DCEEDF; }
+#cardCards .card.outCard:not(.open):hover { background: #F8DEDA; }
+#cardCards .card.clickCard h3::after { content: ' \25BE'; }
+#cardCards .card.clickCard.open h3::after { content: ' \25B4'; }
+#cardCards .card .total { font-size: 24px; }
+#cardCards .card .addIncome { top: 8px; left: auto; right: auto; inset-inline-end: 8px; width: 40px; height: 40px; font-size: 22px; }
+#cardCards .card.outCard .addIncome { background: var(--red); }
+/* The open "L": its own corner on top and the full-width body under it, one colour and one border */
+#cardCards .card.inCard.open, #cardCards .card.inBody { border-color: var(--green); background: var(--greenSoft); --lBg: var(--greenSoft); --lLine: var(--green); }
+#cardCards .card.outCard.open, #cardCards .card.outBody { border-color: var(--red); background: var(--redSoft); --lBg: var(--redSoft); --lLine: var(--red); }
+#cardCards .card.lTop { z-index: 2; margin-bottom: -12px; padding-bottom: 24px; border-bottom: none; border-end-start-radius: 0; border-end-end-radius: 0; align-self: stretch; }
+#cardCards .card.lBody { grid-column: 1 / -1; grid-row: 2; z-index: 1; padding: 6px; min-height: 0; display: block; cursor: default; }
+#cardCards .card.inBody { border-start-start-radius: 0; }
+#cardCards .card.outBody { border-start-end-radius: 0; }
+#cardCards .card.lBody .entryList, #cardCards .card.lBody .goodsTableWrap { background: var(--surface); border-radius: 12px; padding: 4px 8px; margin: 0; }
+#cardCards .card.lBody .entryList li:first-child { border-top: none; }
+/* the rounded inner corner of the L, where the top piece meets the body */
+#cardCards .card.lTop::after { content: ''; position: absolute; bottom: 0; width: 16px; height: 16px; pointer-events: none; }
+#cardCards .card.inCard.lTop::after { inset-inline-start: 100%; }
+#cardCards .card.outCard.lTop::after { inset-inline-end: 100%; }
+[dir=rtl] #cardCards .card.inCard.lTop::after, [dir=ltr] #cardCards .card.outCard.lTop::after { background: radial-gradient(circle at 0 0, transparent 14px, var(--lLine) 14px, var(--lLine) 16px, var(--lBg) 16px); }
+[dir=ltr] #cardCards .card.inCard.lTop::after, [dir=rtl] #cardCards .card.outCard.lTop::after { background: radial-gradient(circle at 100% 0, transparent 14px, var(--lLine) 14px, var(--lLine) 16px, var(--lBg) 16px); }
+.card.tenBar.tenWide { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.card.tenBar.tenWide h3 { margin: 0; }
 </style>
 
 <div id="storeMsg"></div>
@@ -699,19 +734,12 @@ body:not(.compactBoxes) #custHome .emptyGroup { grid-column: 1 / -1; background:
   </div>
 </div>
 
-<!-- ===== Money management page: לקוחות, ספקים, עסק ===== -->
-<div id="homePage" class="pageWrap">
-  <h1 data-t="enterBtn"></h1>
-  <div class="threeBtns"><button class="personalBtn" id="custBtn" type="button" data-t="custBtn"></button><button class="personalBtn" id="bizBtn" type="button" data-t="bizBtn"></button><button class="personalBtn" id="ownBtn" type="button" data-t="ownBtn"></button></div>
-  <div class="homeMicRow"><span class="homeMicMsg" id="homeMsg"></span></div>
-</div>
-
-<!-- ===== Customers page: customer tiles, job summary, history ===== -->
+<!-- ===== ניהול כספים = the customers page: customer tiles, then ספקים and עסק, the job summary, history ===== -->
 <div id="custPage" class="pageWrap">
   <div class="homeMicRow"><span class="homeMicMsg" id="custMsg"></span></div>
-  <div class="groupTitle cust" data-t="customers"></div>
+  <div class="custHead"><div class="groupTitle cust" data-t="customers"></div><button class="homeMic half" id="homeAdd" type="button" data-t="newCardBtn"></button></div>
   <div class="home" id="custHome"></div>
-  <div class="homeMicRow addRow"><button class="homeMic half" id="homeAdd" type="button" data-t="newCardBtn"></button></div>
+  <div class="twoBtns custBtns"><button class="personalBtn" id="bizBtn" type="button" data-t="bizBtn"></button><button class="personalBtn" id="ownBtn" type="button" data-t="ownBtn"></button></div>
 
   <div class="summaryBox panel closed" id="jobSummary">
     <h2 class="sideTitle jobColor panelTitle" data-act="panel" data-v="summary" data-t="jobSummaryTitle"></h2>
@@ -838,7 +866,7 @@ body:not(.compactBoxes) #custHome .emptyGroup { grid-column: 1 / -1; background:
 (function () {
 'use strict';
 // ================= Saved on this device =================
-const APP_VERSION = '1.0.0'; // the one place for the version; shown small at the bottom of the front page
+const APP_VERSION = '1.0.1'; // the one place for the version; shown small at the bottom of the front page
 const KEY = 'melechet-sofer-v2', OLD_KEY = 'melechet-sofer-v1';
 const DEFAULT_ITEMS = ['ציצית', 'טלית', 'תפילין', 'מזוזה', 'ספר תורה', 'בתים', 'רצועות', 'קלף'];
 const DEFAULT_TYPES = ['שכירות', 'חשמל', 'מים', 'ארנונה', 'גז', 'טלפון', 'אינטרנט', 'דלק', 'ביטוח', 'רואה חשבון', 'ציוד משרדי', 'דואר ומשלוחים', 'פרסום', 'משכורת', 'עמלות בנק'];
@@ -1178,6 +1206,7 @@ const askText = (m, d) => ask(m, true, d);
 
 // ================= Pages =================
 let page = 'start', currentId = null, returnPage = 'cust', settingsFrom = 'start';
+let cardOpen = null; // the customer card: which box is open, 'in' (הכנסות), 'out' (הוצאות) or none
 const scrolls = {};
 let jobView = 'week', openPanel = null, bizView = 'week', suppPanelOpen = false, ownView = 'month', ownPanelOpen = false;
 const openSummaryRows = new Set(), periodFolds = new Map();
@@ -1185,7 +1214,6 @@ function showPage(p) {
   scrolls[page] = window.scrollY;
   page = p;
   $('startPage').style.display = p === 'start' ? 'flex' : 'none';
-  $('homePage').style.display = p === 'home' ? 'block' : 'none';
   $('app').style.display = p === 'app' ? 'flex' : 'none';
   $('bizPage').style.display = p === 'biz' ? 'block' : 'none';
   $('ownPage').style.display = p === 'own' ? 'block' : 'none';
@@ -1200,7 +1228,7 @@ function showPage(p) {
   renderAll();
   window.scrollTo(0, p === 'app' ? 0 : (scrolls[p] || 0));
 }
-function openApp(id) { if (page !== 'app') returnPage = page === 'biz' ? 'biz' : 'cust'; currentId = id; showPage('app'); }
+function openApp(id) { if (page !== 'app') returnPage = page === 'biz' ? 'biz' : 'cust'; if (id !== currentId) cardOpen = null; currentId = id; showPage('app'); }
 function closeApp() { const id = currentId; showPage(returnPage); flashTile(id); }
 function renderAll() {
   if (page === 'cust') { renderTiles($('custHome'), 'customer'); renderSummaries(); renderHistory(); }
@@ -1241,7 +1269,8 @@ function renderTiles(el, role) {
     const remove = document.createElement('button');
     remove.type = 'button'; remove.className = 'removeTile'; remove.title = t.removeBox; remove.textContent = 'X';
     remove.onclick = ev => { ev.stopPropagation(); removeBox(b.id); };
-    tile.append(rename, cell(boxLabel(b), 'name'), cell(f2(role === 'supplier' ? tt.owed : tt.left), 'num'));
+    tile.append(rename, cell(boxLabel(b), 'name'));
+    if (role === 'supplier') tile.appendChild(cell(f2(tt.owed), 'num')); // customer tiles show no amount
     if (b.isCustomer && b.isSupplier) tile.appendChild(cell(t.bothWord, 'bothTag'));
     tile.append(cell(t.opened + showDate(createdDay(b), b.created), 'opened'), remove);
     el.appendChild(tile);
@@ -1437,22 +1466,34 @@ function renderCard() {
   $('pageTitle').textContent = boxLabel(b);
   $('openedLine').textContent = roleText(b) + ' · ' + t.opened + showDate(createdDay(b), b.created);
   let html = '';
-  if (C) html += `<div class="col in">
-      <h2 class="income">${esc(t.incomeTitle)}${SP ? ' - ' + esc(t.customerWord) : ''}</h2>
-      <div class="cards">
-        <div class="card moneyInCard">
+  // Like the Money Tracker: "הכנסות" and "הוצאות" small side by side, "נשאר" a wide bar under them.
+  // A tap opens one: it becomes an "L" with its table across the full width under it; the other stays small
+  // in its corner on top, and "נשאר" moves down under the open table. Another tap closes it.
+  if (C) {
+    const open = cardOpen, L = w => open === w ? ' open lTop' : '';
+    const body = open === 'in' ? `<ul class="entryList" id="listIncome"></ul>`
+      : open === 'out' ? `<div class="goodsTableWrap"><table class="goodsTable" id="jobTable"></table></div>` : '';
+    html += `<div class="col in">
+      ${SP ? `<h2 class="income">${esc(t.incomeTitle)} - ${esc(t.customerWord)}</h2>` : ''}
+      <div class="cardCards${open ? ' hasOpen' : ''}" id="cardCards">
+        <div class="card clickCard inCard moneyInCard${L('in')}" data-act="cardOpen" data-v="in" role="button" tabindex="0" aria-expanded="${open === 'in'}">
           <button type="button" class="addIncome" data-act="add" data-k="income" title="${esc(t.addPlaceholder)}">+</button>
-          <h3>${esc(t.moneyIn)}</h3><div class="total income">${f2(tt.income)}</div>
+          <h3>${esc(t.incomeTitle)}</h3><div class="total income">${f2(tt.income)}</div>
         </div>
-        <div class="card tenBar">
-          <h3><input type="number" class="pctBox" id="pctC" min="0" max="100" step="any" inputmode="decimal" value="${b.pct}"><span>%</span> <span>${esc(t.vatPay)}</span></h3>
-          <div class="amount" id="tVatC">${f2(tt.vatCust)}</div>
+        <div class="card clickCard outCard moneyInCard${L('out')}" data-act="cardOpen" data-v="out" role="button" tabindex="0" aria-expanded="${open === 'out'}">
+          <button type="button" class="addIncome" data-act="add" data-k="job" title="${esc(t.jobPlaceholder)}">+</button>
+          <h3>${esc(t.colJob)}</h3><div class="total personal">${f2(tt.job)}</div>
         </div>
+        <div class="card leftCard"><h3>${esc(t.colLeft)}</h3><div class="total job" id="tLeftC">${f2(tt.left)}</div></div>
+        ${open ? `<div class="card lBody ${open === 'in' ? 'inBody' : 'outBody'}">${body}</div>` : ''}
       </div>
-      <ul class="entryList" id="listIncome"></ul>
-      <div class="goodsBox jobBox"><div class="goodsTableWrap"><table class="goodsTable" id="jobTable"></table></div></div>
+      <div class="card tenBar tenWide">
+        <h3><input type="number" class="pctBox" id="pctC" min="0" max="100" step="any" inputmode="decimal" value="${b.pct}"><span>%</span> <span>${esc(t.vatPay)}</span></h3>
+        <div class="amount" id="tVatC">${f2(tt.vatCust)}</div>
+      </div>
       <div class="goodsBox"><div class="goodsTableWrap"><table class="goodsTable" id="goodsTable"></table></div></div>
     </div>`;
+  }
   if (SP) html += `<div class="col out">
       <h2 class="personal">${esc(t.suppBoxTitle)}</h2>
       <div class="cards">
@@ -1473,7 +1514,7 @@ function renderCard() {
   // Bottom row (left to right): finish button, then the boxes. All the same size.
   const box = (title, value, cls, id) => `<div class="afterJobBox"><h3>${esc(title)}</h3><div class="total ${cls}"${id ? ' id="' + id + '"' : ''}>${esc(value)}</div></div>`;
   const boxes = [];
-  if (C) { boxes.push(box(t.afterJobVat, f2(tt.left - tt.vatCust), 'job', 'tAfterVat')); boxes.push(box(t.afterJob, f2(tt.left), 'job')); }
+  if (C) boxes.push(box(t.afterJobVat, f2(tt.left - tt.vatCust), 'job', 'tAfterVat')); // "נשאר" (after job costs) is the wide bar on top
   if (SP && !C) boxes.push(box(t.stillOwed, f2(tt.owed), 'personal'));
   if (C && SP) boxes.push(box(t.balanceTitle, balanceText(b, tt), tt.balance >= 0 ? 'income' : 'personal', 'tBalance'));
   if (C) html += `<div class="workBox">
@@ -1658,6 +1699,7 @@ function updateCardNumbers() {
   const tt = boxTotals(b);
   if ($('tVatC')) $('tVatC').textContent = f2(tt.vatCust);
   if ($('tAfterVat')) $('tAfterVat').textContent = f2(tt.left - tt.vatCust);
+  if ($('tLeftC')) $('tLeftC').textContent = f2(tt.left);
   if ($('tVatS')) $('tVatS').textContent = f2(tt.vatBuy);
   if ($('priceBar')) $('priceBar').innerHTML = priceBarHtml(tt);
   if ($('tBalance')) { $('tBalance').textContent = balanceText(b, tt); $('tBalance').className = 'total ' + (tt.balance >= 0 ? 'income' : 'personal'); }
@@ -2114,7 +2156,7 @@ function showMsg(text, undo) {
     clearTimeout(hintTimer);
     hintTimer = setTimeout(() => { if (page === 'start' && !listening) { $('startMsg').textContent = T().startHint; const u = target.querySelector('.undoBtn'); if (u) u.remove(); } }, 7000);
   } else {
-    target = page === 'app' ? $('heard') : page === 'biz' ? $('bizMsg') : page === 'own' ? $('ownMsg') : page === 'cust' ? $('custMsg') : page === 'settings' ? $('fileMsg') : $('homeMsg');
+    target = page === 'app' ? $('heard') : page === 'biz' ? $('bizMsg') : page === 'own' ? $('ownMsg') : page === 'cust' ? $('custMsg') : page === 'settings' ? $('fileMsg') : $('custMsg');
     target.innerHTML = ''; target.appendChild(document.createTextNode(text));
   }
   if (!undo) return;
@@ -2972,14 +3014,13 @@ $('startPurple').onclick = async () => {
 $('micBtn').onclick = () => startVoice($('micBtn'), $('heard'), handleCard, { emailSwitch: true, holdIf: text => { const fl = fieldOf(text); return !!fl && !fl.value; } });
 
 // ================= Buttons =================
-$('enterBtn').onclick = () => showPage('home');
+$('enterBtn').onclick = () => showPage('cust'); // ניהול כספים is the customers page
 $('bizBtn').onclick = () => showPage('biz');
 $('ownBtn').onclick = () => showPage('own');
-$('custBtn').onclick = () => showPage('cust');
 $('toFront').onclick = () => {
   if (page === 'app') { closeApp(); return; }
   if (page === 'settings') { if (settingsFrom === 'app' && getBox(settingsCard)) { currentId = settingsCard; showPage('app'); } else showPage(settingsFrom === 'app' ? returnPage : settingsFrom); if (page === 'start') $('startMsg').textContent = T().startHint; return; }
-  if (page === 'biz' || page === 'own' || page === 'cust') { showPage('home'); return; }
+  if (page === 'biz' || page === 'own') { showPage('cust'); return; }
   showPage('start'); $('startMsg').textContent = T().startHint;
 };
 // הגדרות: the button on the left of the clock, or the clock itself
@@ -2999,6 +3040,7 @@ document.addEventListener('click', e => {
   else if (act === 'panel') { openPanel = openPanel === el.dataset.v ? null : el.dataset.v; applyPanels(); }
   else if (act === 'jobView') { jobView = el.dataset.v; renderSummaries(); applyPanels(); }
   else if (act === 'bizView') { bizView = el.dataset.v; renderBiz(); applyPanels(); }
+  else if (act === 'cardOpen') { cardOpen = cardOpen === el.dataset.v ? null : el.dataset.v; renderCard(); const c = document.querySelector('#cardCards [data-v="' + el.dataset.v + '"]'); if (c) c.focus({ preventScroll: true }); }
   else if (act === 'add') addMoney(el.dataset.k);
   else if (act === 'addGoods') addGoodsTyped();
   else if (act === 'finish') finishJob();
@@ -3008,6 +3050,9 @@ document.addEventListener('click', e => {
     if (b[key] && !b[other]) return; // a card is always at least one of them
     b[key] = !b[key]; save(); renderCard();
   }
+});
+document.addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset && e.target.dataset.act === 'cardOpen') { e.preventDefault(); e.target.click(); }
 });
 document.addEventListener('input', e => {
   if (e.target.id === 'ownPct') {
