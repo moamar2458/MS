@@ -701,6 +701,9 @@ body:not(.compactBoxes) #custHome .emptyGroup, body:not(.compactBoxes) #suppHome
    the title with its + centered over them */
 .goodsTable th.tt { text-align: center; }
 .goodsTable .thTitle { justify-content: center; }
+.goodsTable tr.titleRow th.tblTitle { text-align: center; font-size: 15px; font-weight: 700; color: var(--ink); border-bottom: none; padding: 6px 4px 2px; white-space: normal; }
+.goodsTable tr.titleRow + tr th { padding-top: 10px; }
+.goodsTable th.tt { text-align: center; }
 .goodsTable td.a { text-align: center; padding-inline: 4px; }
 .goodsTable td.a button.edit, .goodsTable td.a button.del { margin: 0 3px; min-width: 38px; min-height: 38px; padding: 0; border-radius: 10px; vertical-align: middle; }
 .goodsTable td.a button.edit { background: var(--blueSoft); }
@@ -921,7 +924,7 @@ body:not(.compactBoxes) #custHome .emptyGroup, body:not(.compactBoxes) #suppHome
 (function () {
 'use strict';
 // ================= Saved on this device =================
-const APP_VERSION = '1.1.15'; // the one place for the version; shown small at the bottom of the front page
+const APP_VERSION = '1.1.16'; // the one place for the version; shown small at the bottom of the front page
 const KEY = 'melechet-sofer-v2', OLD_KEY = 'melechet-sofer-v1';
 const DEFAULT_ITEMS = ['ציצית', 'טלית', 'תפילין', 'מזוזה', 'ספר תורה', 'בתים', 'רצועות', 'קלף'];
 const DEFAULT_TYPES = ['שכירות', 'חשמל', 'מים', 'ארנונה', 'גז', 'טלפון', 'אינטרנט', 'דלק', 'ביטוח', 'רואה חשבון', 'ציוד משרדי', 'דואר ומשלוחים', 'פרסום', 'משכורת', 'עמלות בנק'];
@@ -1692,10 +1695,15 @@ function drawEntryTable(b, kind, table) {
   const wrap = document.createElement('span'); wrap.className = 'thTitle';
   const plus = document.createElement('button'); plus.type = 'button'; plus.textContent = '+';
   plus.title = job ? t.jobPlaceholder : buy ? t.buyPlaceholder : t.goodsAdd;
+  plus.setAttribute('aria-label', plus.title);
   plus.onclick = () => money ? addMoney(kind) : addGoodsTyped();
-  wrap.append(document.createTextNode(title), plus);
+  wrap.append(plus);
   th.appendChild(wrap); head.appendChild(th);
-  const thead = document.createElement('thead'); thead.appendChild(head); table.appendChild(thead);
+  // the table's name on its own line on top, the column names under it
+  const top = document.createElement('tr'); top.className = 'titleRow';
+  const tth = document.createElement('th'); tth.colSpan = cols.length + 1; tth.className = 'tblTitle'; tth.textContent = title;
+  top.appendChild(tth);
+  const thead = document.createElement('thead'); thead.append(top, head); table.appendChild(thead);
   const body = document.createElement('tbody'); table.appendChild(body);
   const rows = b.entries.filter(e => e.kind === kind);
   const span = cols.length + 1;
@@ -2646,6 +2654,14 @@ function isWorkVerb(w) {
 function fitWorkBox(el) { if (!el) return; el.style.height = 'auto'; el.style.height = Math.max(96, el.scrollHeight + 2) + 'px'; }
 // The fixed price of an item from רשימת פריטים (customers first, then suppliers), or null.
 function itemPrice(item) { const p = (S.prices.items || {})[item] || (S.prices.suppItems || {})[item]; return p > 0 ? p : null; }
+// A fixed price changed: every spending line of that item on open customer cards (not finished jobs) gets it.
+// A different price for one customer is done with a discount.
+function repriceItem(item) {
+  const p = itemPrice(item); if (p === null) return;
+  active().filter(b => b.isCustomer).forEach(b => (b.entries || []).forEach(e => {
+    if (e.kind === 'job' && e.item === item) e.amount = p * (num(e.qty) || 1);
+  }));
+}
 // Items named in a work sentence, with how many ("החלפתי שתי מזוזות" -> 2 מזוזה).
 function workItems(sentence) {
   const toks = normalize(sentence).trim().split(' ').filter(Boolean), list = [];
@@ -3319,7 +3335,7 @@ function drawItems() {
     const n = document.createElement('span'); n.className = 'itemName'; n.textContent = it;
     const p = document.createElement('input'); p.type = 'number'; p.className = 'itemPrice'; p.min = '0'; p.step = 'any'; p.inputMode = 'decimal'; p.dir = 'ltr';
     p.placeholder = t.pricePh; p.value = prices[it] > 0 ? prices[it] : ''; p.setAttribute('aria-label', t.pricePh + ' ' + it);
-    p.oninput = () => { const v = num(p.value); if (v > 0) prices[it] = v; else delete prices[it]; save(); };
+    p.oninput = () => { const v = num(p.value); if (v > 0) prices[it] = v; else delete prices[it]; if (listKey !== 'expenseTypes') repriceItem(it); save(); };
     const x = document.createElement('button'); x.type = 'button'; x.textContent = 'X';
     x.onclick = () => { S[listKey].splice(i, 1); delete prices[it]; save(); drawItems(); };
     c.appendChild(n); c.appendChild(p); c.appendChild(x); chips.appendChild(c);
@@ -3348,7 +3364,7 @@ $('itemsBtn').onclick = async () => {
   if (k) openList(k);
 };
 $('typesBtn').onclick = () => openList('expenseTypes');
-$('itemsClose').onclick = () => { $('itemsOverlay').classList.remove('show'); if (page === 'own') renderOwn(); };
+$('itemsClose').onclick = () => { $('itemsOverlay').classList.remove('show'); renderAll(); };
 $('addItem').onclick = addItem;
 $('newItem').addEventListener('keydown', e => { if (e.key === 'Enter') addItem(); });
 
