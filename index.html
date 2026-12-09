@@ -1,3 +1,4 @@
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>מלאכת סופר</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -567,6 +568,7 @@ button.rowMic.listening { background: var(--listen); color: #FFFFFF; }
 .importPreview { color: var(--green); }
 .importPreview.bad { color: var(--red); }
 #storeMsg { background: var(--red); border-radius: 12px; padding: 10px; }
+
 /* Phones: the tables fit the screen (iPhone SE / mini / standard), and a little tighter on the smallest (320px) */
 @media (max-width: 400px) {
   .goodsTable { font-size: 14px; }
@@ -584,14 +586,56 @@ button.rowMic.listening { background: var(--listen); color: #FFFFFF; }
   .goodsTable button.edit, .goodsTable button.del { min-width: 26px; padding: 0 1px; }
   .thTitle button { width: 28px; height: 28px; }
 }
+
+/* ===== Top bar on every page: back button and בס"ד on the right, the date in the middle, the clock and הגדרות on the left ===== */
+.startTopBar { position: sticky; top: 0; left: auto; right: auto; z-index: 20; background: var(--page); margin: -8px 0 0; padding: calc(8px + env(safe-area-inset-top, 0px)) 0 8px; max-width: 620px; margin-inline: auto; }
+.tbRight, .tbLeft { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.tbRight { justify-self: start; }
+.tbLeft { justify-self: end; }
+.tbClock { justify-self: auto; background: none; border: none; padding: 0 2px; color: var(--ink); cursor: pointer; font-family: var(--body); min-height: 44px; }
+#toFront { position: static; display: none; }
+.setBtn { width: 44px; height: 44px; padding: 0; display: flex; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); cursor: pointer; flex: none; }
+.setBtn svg { width: 22px; height: 22px; }
+.pageWrap, #app { padding-top: 6px; }
+#startPage { padding-top: 0; min-height: calc(100vh - 90px); }
+#settingsPage { display: none; }
+#settingsPage #fileBar { padding-top: 4px; }
+.appVersion { font-size: 12px; color: var(--muted); text-align: center; margin-top: 4px; }
+
+/* ===== ניהול כספים: three buttons ===== */
+.threeBtns { display: flex; flex-direction: column; gap: 12px; width: 100%; padding-top: 8px; }
+.threeBtns .personalBtn { width: 100%; max-width: none; margin: 0; height: 72px; font-size: 21px; }
+#custBtn { border-color: var(--green); color: var(--green); }
+#bizBtn { border-color: var(--red); color: var(--red); }
+#ownBtn { border-color: var(--blue); color: var(--blue); }
+#custPage { display: none; }
+#custPage .addRow { margin: 0; padding: 18px 0 12px; }
+
+/* ===== Customer cards as square tiles (like the Money Tracker) ===== */
+body:not(.compactBoxes) #custHome { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; padding: 0; background: transparent; border: none; border-radius: 0; overflow: visible; }
+body:not(.compactBoxes) #custHome .tile { position: relative; aspect-ratio: 1 / 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center;
+  padding: 40px 8px 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; }
+body:not(.compactBoxes) #custHome .tile:hover { background: #FFFFFF; border-color: var(--blue); }
+body:not(.compactBoxes) #custHome .tile .name { font-size: 18px; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
+body:not(.compactBoxes) #custHome .tile .num { font-size: 20px; justify-self: auto; }
+body:not(.compactBoxes) #custHome .tile .opened { font-size: 12px; text-align: center; }
+body:not(.compactBoxes) #custHome .tile .rename, body:not(.compactBoxes) #custHome .tile .removeTile { position: absolute; top: 4px; width: 40px; height: 40px; }
+body:not(.compactBoxes) #custHome .tile .rename { inset-inline-start: 4px; inset-inline-end: auto; }
+body:not(.compactBoxes) #custHome .tile .removeTile { inset-inline-end: 4px; inset-inline-start: auto; }
+body:not(.compactBoxes) #custHome .emptyGroup { grid-column: 1 / -1; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; }
+#pickTitle[hidden] { display: none; }
 </style>
 
 <div id="storeMsg"></div>
-<button id="toFront" type="button" aria-label="חזרה">&#x21A9;</button>
+<!-- ===== Top bar, on every page: back + בס"ד | date | clock + settings (settings on the left of the clock) ===== -->
+<div class="startTopBar" id="topBar" dir="rtl">
+  <span class="tbRight"><button id="toFront" type="button" aria-label="חזרה">&#x21A9;</button><span class="tbBsd">בס"ד</span></span>
+  <span class="tbDate"><span id="tbGreg"></span><span id="tbHeb"></span></span>
+  <span class="tbLeft"><button class="tbClock" id="tbClock" type="button" dir="ltr" aria-label="הגדרות"></button><button class="setBtn" id="setBtn" type="button" aria-label="הגדרות" title="הגדרות"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></span>
+</div>
 
 <!-- ===== Start page ===== -->
 <div id="startPage">
-  <div class="startTopBar" dir="rtl"><span class="tbBsd">בס"ד</span><span class="tbDate"><span id="tbGreg"></span><span id="tbHeb"></span></span><span class="tbClock" id="tbClock" dir="ltr"></span></div>
   <div class="startBizName" id="startBizName" dir="rtl" hidden></div>
   <div class="startRow">
     <button class="startMic red" id="startRed" type="button"><span class="micIcon"><svg class="micSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></svg></span><span class="micLabel" data-t="startExpenses"></span></button>
@@ -602,6 +646,7 @@ button.rowMic.listening { background: var(--listen); color: #FFFFFF; }
   <div class="startBottom">
     <button class="enterBtn" id="enterBtn" type="button" data-t="enterBtn"></button>
     <img class="startLogo" id="startLogo" alt="" hidden>
+    <div class="appVersion" id="appVersion"></div>
   </div>
 </div>
 
@@ -654,9 +699,16 @@ button.rowMic.listening { background: var(--listen); color: #FFFFFF; }
   </div>
 </div>
 
-<!-- ===== Money management page: customer boxes ===== -->
+<!-- ===== Money management page: לקוחות, ספקים, עסק ===== -->
 <div id="homePage" class="pageWrap">
-  <div class="homeMicRow"><div class="twoBtns"><button class="personalBtn" id="bizBtn" type="button" data-t="bizBtn"></button><button class="personalBtn" id="ownBtn" type="button" data-t="ownBtn"></button></div><span class="homeMicMsg" id="homeMsg"></span></div>
+  <h1 data-t="enterBtn"></h1>
+  <div class="threeBtns"><button class="personalBtn" id="custBtn" type="button" data-t="custBtn"></button><button class="personalBtn" id="bizBtn" type="button" data-t="bizBtn"></button><button class="personalBtn" id="ownBtn" type="button" data-t="ownBtn"></button></div>
+  <div class="homeMicRow"><span class="homeMicMsg" id="homeMsg"></span></div>
+</div>
+
+<!-- ===== Customers page: customer tiles, job summary, history ===== -->
+<div id="custPage" class="pageWrap">
+  <div class="homeMicRow"><span class="homeMicMsg" id="custMsg"></span></div>
   <div class="groupTitle cust" data-t="customers"></div>
   <div class="home" id="custHome"></div>
   <div class="homeMicRow addRow"><button class="homeMic half" id="homeAdd" type="button" data-t="newCardBtn"></button></div>
@@ -674,9 +726,13 @@ button.rowMic.listening { background: var(--listen); color: #FFFFFF; }
     <h2 class="sideTitle historyTitle panelTitle" data-act="panel" data-v="history" data-t="historyTitle"></h2>
     <div id="historyList"></div>
   </div>
+</div>
+
+<!-- ===== Settings (the button next to the clock, or the clock itself) ===== -->
+<div id="settingsPage" class="pageWrap">
+  <h1 data-t="settingsTitle"></h1>
   <div id="fileBar">
-    <button class="fileBtn" type="button" id="bkBtn" data-t="bk"></button>
-    <div id="bm" hidden>
+    <div id="bm">
       <button class="fileBtn" type="button" id="bizSetBtn" data-t="bizSetBtn"></button>
       <button class="fileBtn excel" type="button" id="excelBtn" data-t="excelBtn"></button>
       <button class="fileBtn excel" type="button" id="importBtn" data-t="importBtn"></button>
@@ -782,6 +838,7 @@ button.rowMic.listening { background: var(--listen); color: #FFFFFF; }
 (function () {
 'use strict';
 // ================= Saved on this device =================
+const APP_VERSION = '1.0.0'; // the one place for the version; shown small at the bottom of the front page
 const KEY = 'melechet-sofer-v2', OLD_KEY = 'melechet-sofer-v1';
 const DEFAULT_ITEMS = ['ציצית', 'טלית', 'תפילין', 'מזוזה', 'ספר תורה', 'בתים', 'רצועות', 'קלף'];
 const DEFAULT_TYPES = ['שכירות', 'חשמל', 'מים', 'ארנונה', 'גז', 'טלפון', 'אינטרנט', 'דלק', 'ביטוח', 'רואה חשבון', 'ציוד משרדי', 'דואר ומשלוחים', 'פרסום', 'משכורת', 'עמלות בנק'];
@@ -865,7 +922,10 @@ function save() {
 const TEXT = {
   he: {
     appName: 'מלאכת סופר', startExpenses: 'הוצאות', startIncome: 'הכנסות', startNewCard: 'כרטיס חדש', startHint: 'שם ספק / לקוח',
-    enterBtn: 'ניהול כספים', bizBtn: 'ספקים', ownBtn: 'עסק',
+    enterBtn: 'ניהול כספים', bizBtn: 'ספקים', ownBtn: 'עסק', custBtn: 'לקוחות', settingsTitle: 'הגדרות', versionWord: 'גרסה',
+    noCategory: 'ללא קטגוריה', whoTitle: 'של איזה לקוח?', whoText: n => 'לא מצאתי לקוח בשם "' + n + '". זה לקוח מהרשימה, או לקוח חדש?\nלחצו על השם, או אמרו את השם, או אמרו "לקוח חדש".',
+    whoTextNoName: 'לא שמעתי שם של לקוח. זה לקוח מהרשימה, או לקוח חדש?\nלחצו על השם, או אמרו את השם, או אמרו "לקוח חדש".', newCustomerBtn: '+ לקוח חדש', newCustomerWords: ['לקוח חדש', 'לקוחה חדשה', 'חדש', 'חדשה'],
+    newItemAsk: 'פריט חדש, להוסיף לרשימה?', yesWord: 'כן', noWord: 'לא', yesWords: ['כן', 'להוסיף', 'תוסיף', 'תוסיפי', 'בטח', 'כן להוסיף'], noWords: ['לא', 'לא להוסיף', 'לא צריך'],
     ownTitle: 'עסק - הוצאות העסק', ownHint: 'לחצו ואמרו סוג הוצאה וסכום, למשל "חשמל 450" או "דלק 200 בלי חשבונית"',
     ownTotalTitle: 'הוצאות העסק', ownSummaryTitle: 'סיכום הוצאות העסק', ownEmpty: 'עדיין אין הוצאות עסק.', ownGeneral: 'כללי',
     ownAddPrompt: 'סוג ההוצאה וסכום, למשל: שכירות 3000', typesBtn: 'סוגי הוצאות', typesTitle: 'סוגי הוצאות', newTypePh: 'סוג חדש, למשל: ניקיון',
@@ -877,7 +937,7 @@ const TEXT = {
     colIn: 'הכנסות', colJob: 'הוצאות', colLeft: 'נשאר', colVat: 'מע"מ', totalLabel: 'סה"כ', noPeriods: 'עדיין אין נתונים.', noSpending: 'אין רישומים בתקופה הזו.',
     noHistory: 'עדיין אין עבודות שהסתיימו.', finishedOn: 'הסתיים ב-', reopen: 'החזרה', reopenSure: 'להחזיר את העבודה הזו לעבודות הפעילות?',
     finishBtn: 'סיום העבודה', finishSure: 'לסיים את העבודה הזו ולהעביר אותה להיסטוריה?', reopenBtn: 'החזרה לעבודות הפעילות',
-    bk: 'הגדרות וגיבוי', pickTitle: 'איזה כרטיס?', pickText: n => 'יש כמה כרטיסים בשם "' + n + '". לחצו על הנכון, או אמרו את שם המשפחה.', pickNotFound: 'לא הבנתי איזה מהם. לחצו על השם, או לחצו על המיקרופון ואמרו שוב.', pickCancelled: 'בוטל, שום דבר לא נשמר.', workNoName: 'שמעתי תיאור של עבודה אבל לא שם של לקוח. אמרו את זה בתוך הכרטיס של הלקוח, או אמרו גם את השם.', workTitle: 'העבודה שבוצעה', workHint: 'כתבו או אמרו במיקרופון מה עשיתם, למשל: שייפתי את הבתים, סידרתי את השפיצים והחלפתי רצועות', workSaved: 'נרשם בעבודה שבוצעה: ', bizSetBtn: 'שם העסק ולוגו', welcomeTitle: 'ברוכים הבאים', bizSetTitle: 'שם העסק ולוגו', bizText: 'אפשר להשאיר ריק, לדלג, ולשנות אחר כך בניהול כספים, תחת הגדרות וגיבוי.', bizNameLbl: 'שם העסק', bizNameHint: 'לא חובה', bizLogoPick: 'בחירת לוגו', bizLogoChange: 'החלפת לוגו', bizLogoDel: 'הסרת לוגו', bizLogoBad: 'לא הצלחתי לפתוח את התמונה. נסו תמונה אחרת.', saveBtn: 'שמירה', skipBtn: 'דילוג', saveFile: 'שמירת גיבוי לקובץ', loadFile: 'טעינת גיבוי מקובץ', itemsBtn: 'רשימת פריטים', excelBtn: 'קובץ Excel ושליחה',
+    bk: 'הגדרות וגיבוי', pickTitle: 'איזה כרטיס?', pickText: n => 'יש כמה כרטיסים בשם "' + n + '". לחצו על הנכון, או אמרו את שם המשפחה.', pickNotFound: 'לא הבנתי איזה מהם. לחצו על השם, או לחצו על המיקרופון ואמרו שוב.', pickCancelled: 'בוטל, שום דבר לא נשמר.', workNoName: 'שמעתי תיאור של עבודה אבל לא שם של לקוח. אמרו את זה בתוך הכרטיס של הלקוח, או אמרו גם את השם.', workTitle: 'העבודה שבוצעה', workHint: 'כתבו או אמרו במיקרופון מה עשיתם, למשל: שייפתי את הבתים, סידרתי את השפיצים והחלפתי רצועות', workSaved: 'נרשם בעבודה שבוצעה: ', bizSetBtn: 'שם העסק ולוגו', welcomeTitle: 'ברוכים הבאים', bizSetTitle: 'שם העסק ולוגו', bizText: 'אפשר להשאיר ריק, לדלג, ולשנות אחר כך בהגדרות (הכפתור ליד השעון).', bizNameLbl: 'שם העסק', bizNameHint: 'לא חובה', bizLogoPick: 'בחירת לוגו', bizLogoChange: 'החלפת לוגו', bizLogoDel: 'הסרת לוגו', bizLogoBad: 'לא הצלחתי לפתוח את התמונה. נסו תמונה אחרת.', saveBtn: 'שמירה', skipBtn: 'דילוג', saveFile: 'שמירת גיבוי לקובץ', loadFile: 'טעינת גיבוי מקובץ', itemsBtn: 'רשימת פריטים', excelBtn: 'קובץ Excel ושליחה',
     excelMaking: 'מכין את קובץ ה-Excel...', excelSaved: 'קובץ ה-Excel נשמר. שלחו אותו:', excelShared: 'קובץ ה-Excel נשלח.', excelFail: 'לא הצלחתי להכין את קובץ ה-Excel. בדקו את החיבור לאינטרנט ונסו שוב.',
     attachNote: '(צרפו להודעה את הקובץ שנשמר)', sendWa: 'וואטסאפ', sendMail: 'מייל', excelSubject: 'מלאכת סופר - הכנסות והוצאות',
     fileSaved: 'הקובץ נשמר.', saveCancelled: 'השמירה בוטלה.', fileBad: 'הקובץ לא נראה כמו גיבוי של מלאכת סופר. שום דבר לא השתנה.', fileResult: 'נטענו {added} כרטיסים חדשים. דולגו {skipped} כפולים.',
@@ -896,7 +956,7 @@ const TEXT = {
     addPlaceholder: 'הוסיפו סכום (אפשר גם פריט, למשל "תפילין 1200")', jobPlaceholder: 'הוסיפו הוצאת עבודה (אפשר גם פריט, למשל "בתים 300")', buyPlaceholder: 'הוסיפו קנייה: כמות, פריט וסכום, למשל "2 קלף 1200"', payPlaceholder: 'כמה שילמתי לספק?',
     editTitle: 'תיקון', editByVoice: 'תיקון בקול', changed: 'שונה: ', editNames: { qty: 'כמות', item: 'פריט', amount: 'סכום', type: 'סוג' }, editHow: 'לא הבנתי מה לשנות. אמרו למשל: "כמות 3", "פריט קלף", "סכום 1200".', editPrompt: 'תקנו את הסכום (כרגע ', editQty: 'תקנו את הכמות (כרגע ', notNumber: 'זה לא מספר, שום דבר לא השתנה.', corrected: 'תוקן ל-',
     typeFirst: 'הקלידו פריט וסכום ואז לחצו על החץ.', saved: 'נשמר: ', undo: 'ביטול', undone: 'בוטל. שום דבר לא נשמר.',
-    heardWord: 'שמעתי', noAmount: 'אבל לא מצאתי סכום. נסו שוב.', listening: 'מקשיב...', cantHear: 'לא שמעתי. נסו שוב.',
+    heardWord: 'שמעתי', noAmount: 'אבל לא מצאתי סכום. נסו שוב.', listening: 'מקשיב...', processing: 'רגע, מבין מה נאמר...', cantHear: 'לא שמעתי. נסו שוב.',
     noVoice: 'זיהוי קול לא נתמך כאן. הקלידו ולחצו על החץ.', noVoiceApp: 'זיהוי הדיבור של הטלפון לא זמין. בדקו שאפליקציית Google מותקנת ושיש בה עברית.', micBlocked: 'אין גישה למיקרופון. אפשרו אותו בתפריט ההרשאות של הדף.',
     newCardAdded: 'נפתח כרטיס חדש: ', alsoRole: (n, r) => n + ' הוא עכשיו גם ' + r + '. ',
     noName: 'שמעתי סכום אבל לא שם. אמרו גם שם.', noItem: 'לא מצאתי פריט מהרשימה.', fieldNames: { phone: 'טלפון', email: 'מייל', address: 'כתובת' },
@@ -924,7 +984,10 @@ const TEXT = {
   },
   en: {
     appName: 'Melechet Sofer', startExpenses: 'Expenses', startIncome: 'Income', startNewCard: 'New card', startHint: 'Supplier / customer name',
-    enterBtn: 'Money management', bizBtn: 'Suppliers', ownBtn: 'Business',
+    enterBtn: 'Money management', bizBtn: 'Suppliers', ownBtn: 'Business', custBtn: 'Customers', settingsTitle: 'Settings', versionWord: 'Version',
+    noCategory: 'No category', whoTitle: 'Which customer?', whoText: n => 'I found no customer called "' + n + '". Is it a customer from the list, or a new customer?\nTap the name, say the name, or say "new customer".',
+    whoTextNoName: 'I did not hear a customer name. Is it a customer from the list, or a new customer?\nTap the name, say the name, or say "new customer".', newCustomerBtn: '+ New customer', newCustomerWords: ['new customer', 'new'],
+    newItemAsk: 'New item, add it to the list?', yesWord: 'Yes', noWord: 'No', yesWords: ['yes', 'add', 'add it'], noWords: ['no', 'do not add'],
     ownTitle: 'Business - own spending', ownHint: 'Press and say a spending type and an amount, e.g. "electricity 450"',
     ownTotalTitle: 'Business spending', ownSummaryTitle: 'Business spending summary', ownEmpty: 'No business spending yet.', ownGeneral: 'General',
     ownAddPrompt: 'Spending type and amount, e.g. rent 3000', typesBtn: 'Spending types', typesTitle: 'Spending types', newTypePh: 'New type, e.g. cleaning',
@@ -936,7 +999,7 @@ const TEXT = {
     colIn: 'Income', colJob: 'Spending', colLeft: 'Left', colVat: 'VAT', totalLabel: 'Total', noPeriods: 'No data yet.', noSpending: 'Nothing in this period.',
     noHistory: 'No finished jobs yet.', finishedOn: 'Finished on ', reopen: 'Reopen', reopenSure: 'Move this job back to the active jobs?',
     finishBtn: 'Finish', finishSure: 'Finish this job and move it to the history?', reopenBtn: 'Back to active jobs',
-    bk: 'Settings and backup', pickTitle: 'Which card?', pickText: n => 'Several cards are called "' + n + '". Tap the right one, or say the last name.', pickNotFound: 'I did not understand which one. Tap the name, or press the mic and say it again.', pickCancelled: 'Cancelled, nothing was saved.', workNoName: 'I heard a description of work but no customer name. Say it inside the customer card, or say the name too.', workTitle: 'Work done', workHint: 'Type or say what you did', workSaved: 'Added to work done: ', bizSetBtn: 'Business name and logo', welcomeTitle: 'Welcome', bizSetTitle: 'Business name and logo', bizText: 'You can leave these empty, skip, and change them later in Money management, under Settings and backup.', bizNameLbl: 'Business name', bizNameHint: 'Optional', bizLogoPick: 'Choose a logo', bizLogoChange: 'Change logo', bizLogoDel: 'Remove logo', bizLogoBad: 'Could not open the picture. Try another one.', saveBtn: 'Save', skipBtn: 'Skip', saveFile: 'Save backup to a file', loadFile: 'Load backup from a file', itemsBtn: 'Item list', excelBtn: 'Excel file and send',
+    bk: 'Settings and backup', pickTitle: 'Which card?', pickText: n => 'Several cards are called "' + n + '". Tap the right one, or say the last name.', pickNotFound: 'I did not understand which one. Tap the name, or press the mic and say it again.', pickCancelled: 'Cancelled, nothing was saved.', workNoName: 'I heard a description of work but no customer name. Say it inside the customer card, or say the name too.', workTitle: 'Work done', workHint: 'Type or say what you did', workSaved: 'Added to work done: ', bizSetBtn: 'Business name and logo', welcomeTitle: 'Welcome', bizSetTitle: 'Business name and logo', bizText: 'You can leave these empty, skip, and change them later in Settings (the button next to the clock).', bizNameLbl: 'Business name', bizNameHint: 'Optional', bizLogoPick: 'Choose a logo', bizLogoChange: 'Change logo', bizLogoDel: 'Remove logo', bizLogoBad: 'Could not open the picture. Try another one.', saveBtn: 'Save', skipBtn: 'Skip', saveFile: 'Save backup to a file', loadFile: 'Load backup from a file', itemsBtn: 'Item list', excelBtn: 'Excel file and send',
     excelMaking: 'Making the Excel file...', excelSaved: 'The Excel file was saved. Send it:', excelShared: 'The Excel file was sent.', excelFail: 'Could not make the Excel file. Check the internet connection and try again.',
     attachNote: '(attach the saved file to the message)', sendWa: 'WhatsApp', sendMail: 'Email', excelSubject: 'Melechet Sofer - money in and out',
     fileSaved: 'The file was saved.', saveCancelled: 'Saving was cancelled.', fileBad: 'That file does not look like a Melechet Sofer backup. Nothing changed.', fileResult: 'Loaded {added} new cards. Skipped {skipped} doubles.',
@@ -955,7 +1018,7 @@ const TEXT = {
     addPlaceholder: 'Add an amount (you can add an item, e.g. "tefillin 1200")', jobPlaceholder: 'Add job spending (you can add an item, e.g. "batim 300")', buyPlaceholder: 'Add a purchase (you can add an item, e.g. "klaf 1200")', payPlaceholder: 'How much did I pay the supplier?',
     editTitle: 'Correct', editByVoice: 'Correct by voice', changed: 'Changed: ', editNames: { qty: 'quantity', item: 'item', amount: 'amount', type: 'type' }, editHow: 'I did not understand what to change. Say for example: "quantity 3", "item parchment", "amount 1200".', editPrompt: 'Correct the amount (now ', editQty: 'Correct the quantity (now ', notNumber: 'That is not a number, nothing changed.', corrected: 'Corrected to ',
     typeFirst: 'Type an item and amount, then press the arrow.', saved: 'Saved: ', undo: 'Undo', undone: 'Undone. Nothing was saved.',
-    heardWord: 'I heard', noAmount: 'but found no amount. Try again.', listening: 'Listening...', cantHear: 'I did not hear anything. Try again.',
+    heardWord: 'I heard', noAmount: 'but found no amount. Try again.', listening: 'Listening...', processing: 'One moment, working out the words...', cantHear: 'I did not hear anything. Try again.',
     noVoice: 'Voice is not supported here. Type and press the arrow.', noVoiceApp: 'The phone speech recognition is not available. Check that the Google app is installed with Hebrew.', micBlocked: 'No access to the microphone. Allow it in the page permissions menu.',
     newCardAdded: 'New card opened: ', alsoRole: (n, r) => n + ' is now also a ' + r.toLowerCase() + '. ',
     noName: 'I heard an amount but no name. Say a name too.', noItem: 'No item from the list was found.', fieldNames: { phone: 'phone', email: 'email', address: 'address' },
@@ -1086,19 +1149,11 @@ function ask(message, withInput, def) {
   });
 }
 // Buttons to choose from: [{label, value, cls}] -> the chosen value (null when closed).
+// It is the same list box as everywhere: tap an option, or say it (the mic is already listening).
 function choose(message, options) {
-  return new Promise(resolve => {
-    const ov = $('chooseOverlay'), list = $('chooseList');
-    $('chooseText').textContent = message;
-    list.innerHTML = '';
-    options.forEach(o => {
-      const b = document.createElement('button'); b.type = 'button'; b.textContent = o.label; if (o.cls) b.className = o.cls;
-      b.onclick = () => { ov.classList.remove('show'); resolve(o.value); };
-      list.appendChild(b);
-    });
-    ov.classList.add('show');
-    list.firstChild && list.firstChild.focus();
-  });
+  const cancel = options.find(o => o.value === null);
+  return listPick({ text: message, cancelLabel: cancel ? cancel.label : null,
+    items: options.filter(o => o.value !== null).map(o => ({ label: o.label, value: o.value, cls: o.cls === 'strong' ? 'pickStrong' : o.cls })) });
 }
 // A name is free when no other card (customer or supplier, open or finished) has it.
 // If it is taken: open that card, choose another name, or stop. Resolves to a free name, or null.
@@ -1122,7 +1177,7 @@ const askConfirm = m => ask(m, false);
 const askText = (m, d) => ask(m, true, d);
 
 // ================= Pages =================
-let page = 'start', currentId = null, returnPage = 'home';
+let page = 'start', currentId = null, returnPage = 'cust', settingsFrom = 'start';
 const scrolls = {};
 let jobView = 'week', openPanel = null, bizView = 'week', suppPanelOpen = false, ownView = 'month', ownPanelOpen = false;
 const openSummaryRows = new Set(), periodFolds = new Map();
@@ -1134,6 +1189,9 @@ function showPage(p) {
   $('app').style.display = p === 'app' ? 'flex' : 'none';
   $('bizPage').style.display = p === 'biz' ? 'block' : 'none';
   $('ownPage').style.display = p === 'own' ? 'block' : 'none';
+  $('custPage').style.display = p === 'cust' ? 'block' : 'none';
+  $('settingsPage').style.display = p === 'settings' ? 'block' : 'none';
+  if (p === 'settings') $('fileMsg').textContent = '';
   if (p === 'own') $('ownMsg').innerHTML = '';
   if (p === 'start') drawBiz();
   $('toFront').style.display = p === 'start' ? 'none' : 'block';
@@ -1142,10 +1200,10 @@ function showPage(p) {
   renderAll();
   window.scrollTo(0, p === 'app' ? 0 : (scrolls[p] || 0));
 }
-function openApp(id) { if (page !== 'app') returnPage = page === 'biz' ? 'biz' : 'home'; currentId = id; showPage('app'); }
+function openApp(id) { if (page !== 'app') returnPage = page === 'biz' ? 'biz' : 'cust'; currentId = id; showPage('app'); }
 function closeApp() { const id = currentId; showPage(returnPage); flashTile(id); }
 function renderAll() {
-  if (page === 'home') { renderTiles($('custHome'), 'customer'); renderSummaries(); renderHistory(); }
+  if (page === 'cust') { renderTiles($('custHome'), 'customer'); renderSummaries(); renderHistory(); }
   if (page === 'biz') { renderTiles($('suppHome'), 'supplier'); renderBiz(); }
   if (page === 'app') renderCard();
   if (page === 'own') renderOwn();
@@ -1159,6 +1217,8 @@ function applyLang() {
   document.querySelectorAll('[data-t]').forEach(el => { el.textContent = t[el.getAttribute('data-t')]; });
   document.querySelectorAll('[data-p]').forEach(el => { el.placeholder = t[el.getAttribute('data-p')]; });
   $('titleEdit').title = t.rename;
+  $('appVersion').textContent = t.versionWord + ' ' + APP_VERSION;
+  $('setBtn').title = $('setBtn').ariaLabel = t.settingsTitle;
   if (page === 'start') $('startMsg').textContent = t.startHint;
   renderAll();
 }
@@ -1200,7 +1260,7 @@ function applyPanels() {
   $('suppSummary').classList.toggle('closed', !suppPanelOpen);
   $('ownSummary').classList.toggle('closed', !ownPanelOpen);
   document.querySelectorAll('[data-act=ownView]').forEach(b => b.classList.toggle('active', b.dataset.v === ownView));
-  document.body.classList.toggle('compactBoxes', (page === 'home' && openPanel !== null) || (page === 'biz' && suppPanelOpen));
+  document.body.classList.toggle('compactBoxes', (page === 'cust' && openPanel !== null) || (page === 'biz' && suppPanelOpen));
   document.querySelectorAll('[data-act=jobView]').forEach(b => b.classList.toggle('active', b.dataset.v === jobView));
   document.querySelectorAll('[data-act=bizView]').forEach(b => b.classList.toggle('active', b.dataset.v === bizView));
 }
@@ -1916,34 +1976,113 @@ async function resolvePerson(rest, role, sentence) {
   if (list.length > 1) { const b = await pickCard(list, rest); return b || false; }
   return findFinished(newName(rest, sentence)) || null;
 }
+// ----- General rule: when the app does not understand, a list to choose from opens, and the mic is open at the same time.
+// Tap an option, or say it. items: [{ label, small, value, cls, say: [other words for it] }].
+// match(text) -> a value, or undefined when the words do not fit any option. Resolves to the value, or null (cancelled).
 let pickResolve = null;
-function pickCard(list, said) {
+function listPick(o) {
   return new Promise(resolve => {
     const t = T(), ov = $('pickOverlay'), el = $('pickList');
-    pickResolve = b => { pickResolve = null; if (listening) listening.stop(); ov.classList.remove('show'); resolve(b); };
-    $('pickTitle').textContent = t.pickTitle;
-    $('pickText').textContent = t.pickText(String(said || '').trim());
-    $('pickCancel').textContent = t.cancelBtn;
+    if (pickResolve) pickResolve(null);
+    pickResolve = v => { pickResolve = null; if (listening) listening.stop(); ov.classList.remove('show'); resolve(v); };
+    $('pickTitle').textContent = o.title || ''; $('pickTitle').hidden = !o.title;
+    $('pickText').textContent = o.text || '';
+    $('pickCancel').textContent = o.cancelLabel || t.cancelBtn;
+    $('pickCancel').hidden = !!o.noCancel;
     $('pickMsg').textContent = '';
     el.innerHTML = '';
-    list.forEach(b => {
-      const btn = document.createElement('button'); btn.type = 'button';
-      btn.append(document.createTextNode(boxLabel(b)));
-      const sm = document.createElement('small'); sm.textContent = roleText(b) + (b.phone ? ' \u00B7 ' + b.phone : '') + ' \u00B7 ' + t.opened + showDate(createdDay(b), b.created); btn.appendChild(sm);
-      btn.onclick = () => pickResolve && pickResolve(b);
+    o.items.forEach(it => {
+      const btn = document.createElement('button'); btn.type = 'button'; if (it.cls) btn.className = it.cls;
+      btn.append(document.createTextNode(it.label));
+      if (it.small) { const sm = document.createElement('small'); sm.textContent = it.small; btn.appendChild(sm); }
+      btn.onclick = () => pickResolve && pickResolve(it.value);
       el.appendChild(btn);
     });
     const hear = text => {
       if (!pickResolve) return;
-      const b = pickBySpeech(list, text);
-      if (b) pickResolve(b); else $('pickMsg').textContent = t.heardWord + ' "' + text + '". ' + t.pickNotFound;
+      let v = o.match ? o.match(text) : undefined;
+      if (v === undefined || v === null) v = matchOption(o.items, text);
+      if (v !== undefined) pickResolve(v); else $('pickMsg').textContent = t.heardWord + ' "' + text + '". ' + t.pickNotFound;
     };
     $('pickMic').onclick = () => startVoice($('pickMic'), $('pickMsg'), hear);
     $('pickCancel').onclick = () => pickResolve && pickResolve(null);
     ov.classList.add('show');
-    // listen straight away, so the last name can just be said
+    el.scrollTop = 0;
+    // listen straight away, so the answer can just be said
     setTimeout(() => { if (pickResolve && !listening) { try { startVoice($('pickMic'), $('pickMsg'), hear); } catch (e) {} } }, 350);
   });
+}
+// Spoken words -> the one option they fit: the same words, then the words inside what was said, then words that sound alike.
+function matchOption(items, text) {
+  const s = normalize(text).trim(), key = w => normalize(w).replace(/^\s*\+\s*/, '').trim();
+  const words = it => [it.label].concat(it.say || []).map(key).filter(Boolean);
+  const tests = [k => k === s, k => k.length >= 2 && (' ' + s + ' ').includes(' ' + k + ' '), k => soundKey(k).length >= 2 && soundKey(k) === soundKey(s)];
+  for (const test of tests) {
+    const hit = items.filter(it => words(it).some(test));
+    if (hit.length === 1) return hit[0].value;
+  }
+  return undefined;
+}
+function pickCard(list, said) {
+  const t = T();
+  return listPick({ title: t.pickTitle, text: t.pickText(String(said || '').trim()),
+    items: list.map(b => ({ label: boxLabel(b), small: roleText(b) + (b.phone ? ' · ' + b.phone : '') + ' · ' + t.opened + showDate(createdDay(b), b.created), value: b })),
+    match: text => pickBySpeech(list, text) || undefined });
+}
+// The name was not found (or no name was said): is it a customer from the list, or a new customer?
+// Tap a name, say a name, or say "לקוח חדש" (or "לקוח חדש משה כהן"). Only customers, never supplier cards.
+// Resolves to { box, created } or null (cancelled).
+async function askCustomer(heard) {
+  const t = T();
+  const list = active().filter(b => b.isCustomer);
+  const NEW = { isNew: true };
+  const items = [{ label: t.newCustomerBtn, value: NEW, cls: 'pickStrong', say: t.newCustomerWords }]
+    .concat(list.map(b => ({ label: boxLabel(b), small: (b.phone ? b.phone + ' · ' : '') + t.opened + showDate(createdDay(b), b.created), value: b })));
+  const v = await listPick({ title: t.whoTitle, text: heard ? t.whoText(heard) : t.whoTextNoName, items: items, match: text => {
+    const s = normalize(text).trim();
+    const m = s.match(/^(?:זה\s+)?(?:ל?לקוח|לקוחה|new customer)\s+(?:חדש|חדשה)?\s*(.*)$/i);
+    if (m && /חדש|new/.test(s)) return { isNew: true, name: m[1].trim() };
+    const found = findPeople(s, 'customer').filter(b => b.isCustomer);
+    if (found.length === 1) return found[0];
+    return undefined;
+  } });
+  if (!v) return null;
+  if (v.isNew) {
+    let name = v.name || await nameDialog(heard || '');
+    if (!name) return null;
+    name = await freeName(String(name).trim().replace(/[.!?,]+$/, ''));
+    if (!name) return null;
+    const b = newBox('customer', name); S.boxes.push(b); rememberName(name);
+    return { box: b, created: true };
+  }
+  return { box: v, created: false };
+}
+// The customer for words said on a front mic: one fits = that card; several = which one; none = askCustomer.
+// Never a supplier card. byName: the card was found by the words, so those words are the name (not an item).
+async function customerFor(rest, sentence) {
+  if (rest) {
+    const list = findPeople(rest, 'customer').filter(b => b.isCustomer);
+    if (list.length === 1) return { box: list[0], created: false, byName: true };
+    if (list.length > 1) { const b = await pickCard(list, rest); return b ? { box: b, created: false, byName: true } : null; }
+    const fin = findFinished(newName(rest, sentence));
+    if (fin && fin.isCustomer) return { box: fin, created: false, byName: true };
+  }
+  return askCustomer(rest ? newName(rest, sentence) : '');
+}
+// The words left after the card's name is taken out ("משה בתים" on משה's card -> "בתים").
+function withoutName(rest, b) {
+  const ws = cleanName(b).split(' ').filter(Boolean);
+  return String(rest || '').split(' ').filter(w => w && !ws.includes(w) && !(/^[למשו]\S{2,}/.test(w) && ws.includes(w.slice(1)))).join(' ').trim();
+}
+// An item that is not on רשימת פריטים: ONE question, "פריט חדש, להוסיף לרשימה?". Either way the line is saved with it.
+async function newItemQuestion(word) {
+  const t = T();
+  word = String(word || '').trim();
+  if (!word || (S.items || []).includes(word)) return word;
+  const v = await listPick({ title: '"' + word + '"', text: t.newItemAsk, noCancel: true,
+    items: [{ label: t.yesWord, value: 'yes', cls: 'pickStrong', say: t.yesWords }, { label: t.noWord, value: 'no', say: t.noWords }] });
+  if (v === 'yes' && !S.items.includes(word)) { S.items.push(word); save(); }
+  return word;
 }
 // "עמר" -> the card "משה עמר". The words all the cards share (משה) do not tell them apart.
 function pickBySpeech(list, text) {
@@ -1975,7 +2114,7 @@ function showMsg(text, undo) {
     clearTimeout(hintTimer);
     hintTimer = setTimeout(() => { if (page === 'start' && !listening) { $('startMsg').textContent = T().startHint; const u = target.querySelector('.undoBtn'); if (u) u.remove(); } }, 7000);
   } else {
-    target = page === 'app' ? $('heard') : page === 'biz' ? $('bizMsg') : page === 'own' ? $('ownMsg') : $('homeMsg');
+    target = page === 'app' ? $('heard') : page === 'biz' ? $('bizMsg') : page === 'own' ? $('ownMsg') : page === 'cust' ? $('custMsg') : page === 'settings' ? $('fileMsg') : $('homeMsg');
     target.innerHTML = ''; target.appendChild(document.createTextNode(text));
   }
   if (!undo) return;
@@ -2043,33 +2182,40 @@ async function handleFront(sentence, mic) {
   const verb = verbOf(sentence);
   if (verb === 'work') { await workFront(sentence); return; }
   // items: after "קיבלתי", or items with a name on the green mic ("משה שלוש מזוזות")
-  if (verb === 'goods' || (verb === null && mic === 'in')) {
+  if (mic === 'in' && (verb === 'goods' || verb === null)) {
     const g = itemsOnly(sentence) || (verb === 'goods' ? goodsList(sentence, true) : null);
     if (g) {
-      if (!g.rest) { showMsg(t.heardWord + ' "' + sentence + '". ' + t.noName); return; }
-      let b = await resolvePerson(g.rest, 'customer', sentence), created = false;
-      if (b === false) { showMsg(t.pickCancelled); return; }
-      if (!b) { const n = newName(g.rest, sentence); b = newBox('customer', n); S.boxes.push(b); rememberName(n); created = true; }
-      addGoods(b, g, sentence, created);
+      const r = await customerFor(g.rest, sentence);
+      if (!r) { showMsg(t.pickCancelled); return; }
+      addGoods(r.box, g, sentence, r.created);
       return;
     }
   }
   const a = analyzeQty(sentence);
   if (a.amount === null) { showMsg(t.heardWord + ' "' + sentence + '" ' + t.noAmount); return; } // an item without an amount is never money
-  if (!a.rest) { showMsg(t.heardWord + ' "' + sentence + '". ' + t.noName); return; }
-  // the verb first; with no verb the mic decides (green = in, red = out)
+  // Red mic (הוצאות): for now ONLY customers - job spending on a customer's card. It never opens or uses a supplier card.
+  // Green mic: money in from a customer. A name that is not found is never made into a new card by itself: a list asks.
   const moneyIn = verb === 'income' || verb === 'goods' || (verb === null && mic === 'in');
-  let b = await resolvePerson(a.rest, moneyIn ? 'customer' : 'supplier', sentence), created = false;
+  if (mic === 'out' || moneyIn) {
+    const r = await customerFor(a.rest, sentence);
+    if (!r) { showMsg(t.pickCancelled); return; }
+    let item = a.item;
+    if (!item) { const left = r.byName ? withoutName(a.rest, r.box) : a.rest; if (left) item = await newItemQuestion(left); }
+    addTo(r.box, moneyIn && verb !== 'out' && verb !== 'pay' ? 'income' : 'job', a.amount, item, sentence, r.created);
+    return;
+  }
+  // green mic with "שילמתי" / "נתתי": a payment or a purchase (supplier side, as before)
+  let b = await resolvePerson(a.rest, 'supplier', sentence), created = false;
   if (b === false) { showMsg(t.pickCancelled); return; }
   const materials = /חומרים|הוצאות עבודה|לעבודה/.test(sentence);
   let kind;
-  if (moneyIn) kind = 'income';
-  else if (verb === 'pay') kind = 'pay';
+  if (verb === 'pay') kind = 'pay';
   else if (b && b.isCustomer && (!b.isSupplier || materials)) kind = 'job';
   else kind = !b && materials ? 'job' : 'buy';
   if (!b) {
+    if (!a.rest) { showMsg(t.heardWord + ' "' + sentence + '". ' + t.noName); return; }
     const n = newName(a.rest, sentence);
-    b = newBox(kind === 'income' || kind === 'job' ? 'customer' : 'supplier', n); S.boxes.push(b); rememberName(n); created = true;
+    b = newBox(kind === 'job' ? 'customer' : 'supplier', n); S.boxes.push(b); rememberName(n); created = true;
   }
   addTo(b, kind, a.amount, a.item, sentence, created, kind === 'buy' ? a.qty : undefined);
 }
@@ -2089,7 +2235,7 @@ function workCustomers(sentence) {
 }
 async function workFront(sentence) {
   const t = T(), list = workCustomers(sentence);
-  if (!list.length) { showMsg(t.heardWord + ' "' + sentence + '". ' + t.workNoName); return; }
+  if (!list.length) { const r = await askCustomer(''); if (!r) { showMsg(t.pickCancelled); return; } addWork(r.box, sentence); return; }
   const b = list.length === 1 ? list[0] : await pickCard(list, list.map(x => cleanName(x).split(' ')).reduce((a, ws) => a.filter(w => ws.includes(w))).join(' ') || sentence);
   if (!b) { showMsg(t.pickCancelled); return; }
   addWork(b, sentence);
@@ -2102,10 +2248,9 @@ async function setQuote(sentence, cardBox) {
   if (a.amount === null) { showMsg(t.heardWord + ' "' + sentence + '" ' + t.noAmount); return; }
   let b = cardBox || null, created = false, roleAdded = null;
   if (!b) {
-    if (!a.rest) { showMsg(t.heardWord + ' "' + sentence + '". ' + t.noName); return; }
-    b = await resolvePerson(a.rest, 'customer', sentence);
-    if (b === false) { showMsg(t.pickCancelled); return; }
-    if (!b) { const n = newName(a.rest, sentence); b = newBox('customer', n); S.boxes.push(b); rememberName(n); created = true; }
+    const r = await customerFor(a.rest, sentence);
+    if (!r) { showMsg(t.pickCancelled); return; }
+    b = r.box; created = r.created;
   }
   if (!b.isCustomer) { b.isCustomer = true; roleAdded = 'isCustomer'; }
   const old = num(b.price);
@@ -2282,8 +2427,13 @@ function verbOf(sentence) {
   const s = normalize(sentence), found = [];
   const at = (re, kind, rank) => { const m = re.exec(s); if (m) found.push({ kind: kind, i: m.index + (m[1] || '').length, rank: rank }); };
   at(GOODS_RE, 'goods', 0); at(INCOME_RE, 'income', 1); at(PAY_RE, 'pay', 2); at(OUT_RE, 'out', 3); // "נתנו לי" = items, not spending
+  // a sentence with a number or an amount is never work ("קיבלתי 1000 שקל" is money, even if a word looks like a work verb)
+  const hasNumber = /\d/.test(s) || MONEY_RE.test(s) || takeAmount(s.trim().split(' ').filter(Boolean)) !== null;
+  // a word of a card's name is a name, never a work verb ("וענונו" ends like "שייפנו")
+  const nameWords = new Set(); S.boxes.forEach(b => cleanName(b).split(' ').forEach(x => { if (x) nameWords.add(x); }));
+  const isName = w => nameWords.has(w) || (/^[למשו]\S{2,}/.test(w) && nameWords.has(w.slice(1)));
   let pos = 0;
-  for (const w of s.split(' ')) { if (w && (isWorkVerb(w) || isWorkNoun(w))) { found.push({ kind: 'work', i: pos, rank: 4 }); break; } pos += w.length + 1; }
+  if (!hasNumber) for (const w of s.split(' ')) { if (w && !isName(w) && (isWorkVerb(w) || isWorkNoun(w))) { found.push({ kind: 'work', i: pos, rank: 4 }); break; } pos += w.length + 1; }
   found.sort((a, b) => a.i - b.i || a.rank - b.rank);
   return found.length ? found[0].kind : null;
 }
@@ -2324,7 +2474,7 @@ function addWork(b, sentence) {
 }
 // The card mic and the red arrow: a field word fills that field; "קיבלתי ... 6 מזוזות" adds items;
 // otherwise an amount: job spending (a purchase on a supplier card; "שילמתי" = paid, "קיבלתי" = money in).
-function handleCard(sentence) {
+async function handleCard(sentence) {
   const t = T(), b = getBox(currentId);
   sentence = String(sentence || '').trim();
   if (!b || !sentence) return;
@@ -2356,7 +2506,10 @@ function handleCard(sentence) {
   else if (b.isCustomer && /מכרתי|received/.test(sentence)) kind = 'income';
   else if (b.isSupplier && (!b.isCustomer || /קניתי|קנייה|קניה|bought/.test(sentence))) kind = 'buy';
   else kind = 'job';
-  addTo(b, kind, a.amount, a.item || a.rest, sentence, false, kind === 'buy' ? a.qty : undefined);
+  // an item that is not on the list: one question, "פריט חדש, להוסיף לרשימה?"
+  const item = a.item || (a.rest ? await newItemQuestion(a.rest) : '');
+  if (!getBox(b.id)) return;
+  addTo(b, kind, a.amount, item, sentence, false, kind === 'buy' ? a.qty : undefined);
 }
 async function addMoney(kind) {
   const t = T(), b = getBox(currentId); if (!b) return;
@@ -2387,8 +2540,7 @@ function handleOwn(sentence) {
   const t = T();
   sentence = String(sentence || '').trim();
   if (!sentence) { showMsg(t.cantHear); return; }
-  const verb = verbOf(sentence);
-  if (verb === 'income' || verb === 'goods' || (verb === 'work' && workCustomers(sentence).length)) return handleFront(sentence, 'in');
+  // עסק is for the business's own things only: nothing here goes to a customer or a supplier card.
   const noInvoice = /(בלי|ללא|אין)\s+חשבונית/.test(sentence);
   const clean = sentence.replace(/(בלי|ללא|אין|עם)\s+חשבונית( מס)?/g, ' ');
   const toks = normalize(clean).trim().split(' ').filter(Boolean);
@@ -2396,16 +2548,18 @@ function handleOwn(sentence) {
   if (amount === null) { showMsg(t.heardWord + ' "' + sentence + '" ' + t.noAmount); return; }
   const found = takeItemAt(toks, [], S.expenseTypes);
   const rest = toks.filter(w => !FILLER.has(w) && numWord(w) === null && !['הוצאה', 'הוצאת', 'עסק', 'שילמתי', 'תשלום'].includes(w)).join(' ').trim();
-  const type = found ? found.name : rest || t.ownGeneral;
-  let addedType = null;
-  if (!found && rest && !S.expenseTypes.includes(type)) { S.expenseTypes.push(type); addedType = type; }
+  // The category (expense type) is optional and never asked: one from the list, or none ("ללא קטגוריה" in the summary).
+  const type = found ? found.name : '';
+  const addedType = null;
   const d = new Date();
   const e = { id: uid(), kind: 'own', type: type, amount: amount, note: sentence, date: d.toLocaleDateString(), day: dayKey(d), invoice: !noInvoice };
-  if (found && rest) e.detail = rest;
+  if (rest) e.detail = rest;
   S.own.push(e);
   save(); renderAll();
-  showMsg(t.saved + f2(amount) + ' - ' + type + (e.detail ? ' (' + e.detail + ')' : '') + (addedType ? ' \u00B7 ' + t.typeAdded(type) : ''), { own: true, entryId: e.id, addedType: addedType });
+  showMsg(t.saved + f2(amount) + ' - ' + (type || e.detail || catName(e)) + (type && e.detail ? ' (' + e.detail + ')' : ''), { own: true, entryId: e.id, addedType: addedType });
 }
+// The category to show: the expense type, or "ללא קטגוריה" (old lines saved as "כללי" have none either).
+function catName(e) { const t = T(); return e.type && e.type !== TEXT.he.ownGeneral && e.type !== TEXT.en.ownGeneral ? e.type : t.noCategory; }
 function renderOwnNumbers() {
   const tt = ownTotals();
   $('ownTotal').textContent = f2(tt.sum);
@@ -2426,7 +2580,7 @@ function renderOwn() {
   if (!S.own.length) { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 5; td.className = 'emptyCell'; td.textContent = t.ownEmpty; tr.appendChild(td); body.appendChild(tr); }
   S.own.slice().sort((a, b) => (b.day || '').localeCompare(a.day || '')).forEach(e => {
     const tr = document.createElement('tr');
-    const ty = document.createElement('td'); ty.textContent = e.type + (e.detail ? ' \u00B7 ' + e.detail : '');
+    const ty = document.createElement('td'); ty.textContent = (e.type && catName(e) === e.type ? e.type + (e.detail ? ' \u00B7 ' + e.detail : '') : e.detail || catName(e));
     const d = document.createElement('td'); d.className = 'd'; putDate(d, e.day, e.date);
     const am = document.createElement('td'); am.className = 'q personal'; am.textContent = '-' + f2(e.amount);
     const inv = document.createElement('td'); inv.className = 'q';
@@ -2450,7 +2604,7 @@ function renderOwnSummary() {
     const d = entryDate(e); if (!d) return;
     const k = periodKey(d, ownView);
     const per = periods[k] = periods[k] || {};
-    const r = per[e.type] = per[e.type] || { sum: 0, vat: 0, items: [] };
+    const c = catName(e), r = per[c] = per[c] || { sum: 0, vat: 0, items: [] };
     r.sum += num(e.amount); if (e.invoice) r.vat += vatIn(num(e.amount), S.ownPct); r.items.push(e);
   });
   boxEl.innerHTML = '';
@@ -2472,7 +2626,7 @@ function renderOwnSummary() {
     title.onclick = () => { periodFolds.set(foldKey, !open); renderOwnSummary(); };
     boxEl.appendChild(title);
     if (!open) return;
-    types.sort((a, b) => periods[k][b].sum - periods[k][a].sum).forEach(x => {
+    types.sort((a, b) => (a === t.noCategory) - (b === t.noCategory) || periods[k][b].sum - periods[k][a].sum).forEach(x => { // ללא קטגוריה last
       const r = periods[k][x];
       const openKey = foldKey + '|' + x, isOpen = openSummaryRows.has(openKey);
       const row = document.createElement('div');
@@ -2550,40 +2704,130 @@ $('nameMic').onclick = () => startVoice($('nameMic'), $('nameMicMsg'), text => {
 // Inside the Android app the page talks to the phone through native plugins. In a browser none of this runs.
 const NATIVE = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
 const nativePlugin = name => { try { return NATIVE && window.Capacitor.registerPlugin ? window.Capacitor.registerPlugin(name) : null; } catch (e) { return null; } };
-const NativeSpeech = nativePlugin('SpeechRecognition');
+const NativeVoice = nativePlugin('WhisperVoice'); // speech recognition built into the app (Whisper, offline)
 const NativeFiles = nativePlugin('Filesystem');
 const NativeShare = nativePlugin('Share');
 const NativeApp = nativePlugin('App');
-// The phone's own speech recognition. It returns the words when you pause, and can start again by itself:
+// Speech recognition inside the app (Whisper, works without internet, not the phone's speech service).
+// It records until you pause, then works out the words. It can start again by itself:
 // after "מייל" it beeps and listens again in English; after "טלפון" alone it listens again for the number.
+// Press the mic while it listens = finish now; press again while it works = cancel.
+const nativeLang = l => /^en/i.test(l || '') ? 'en' : 'he';
+const cleanSpoken = s => String(s || '').replace(/(\d),(?=\d{3}(\D|$))/g, '$1').replace(/₪/g, ' שקל ')
+  .replace(/[.,!?;:…]+(?=\s|$)/g, '').replace(/\s+/g, ' ').trim();
+// The app's own words, given to Whisper before it listens, so it writes them the app's way:
+// card names (newest last, they matter most), רשימת פריטים, expense types, the key verbs, money words.
+const HINT_VERBS = ['קיבלתי', 'נתתי', 'שילמתי', 'נכנס', 'שייפתי', 'סידרתי', 'החלפתי', 'צבעתי', 'תיקנתי', 'בדקתי', 'כתבתי', 'הצעת מחיר'];
+// Inside a card (card mic, row mics) the card is already known, so names are left out: Whisper tended to "continue"
+// the hint with a name at the end of the sentence ("קיבלתי אלף שקל, אמר").
+function voiceHint(withNames) {
+  const names = [];
+  S.boxes.forEach(b => { const n = cleanName(b); if (n && !names.includes(n)) names.push(n); });
+  // items as they are said: "שלוש מזוזות", not "מזוזה" (Whisper heard "מזר" when only the singular was in the hint)
+  const PLURALS = { 'ציצית': 'ציציות', 'טלית': 'טליתות', 'מזוזה': 'מזוזות', 'ספר תורה': 'ספרי תורה', 'קלף': 'קלפים' };
+  const head = (S.items || []).map(i => PLURALS[i] ? i + ', ' + PLURALS[i] : i).join(', ') + '. ' + (S.expenseTypes || []).slice(0, 12).join(', ') + '. ' + HINT_VERBS.join(', ') + '. מאה שקל, מאתיים שקל, שלוש מאות שקל, חמש מאות שקל, אלף שקל, 1000 שקל. ';
+  if (!withNames) return head.trim();
+  const keep = [];
+  for (let i = names.length - 1; i >= 0 && head.length + keep.join(', ').length + names[i].length < 420; i--) keep.unshift(names[i]);
+  return head + keep.join(', ') + '.';
+}
+// After hearing: each word goes to the closest word the app knows (card names, key verbs, money words) when it is
+// almost the same. Number words are not in the list ("שלום" must not become "שלוש") ("וענוןו" -> "וענונו", "כיבלתי" -> "קיבלתי", "שקי" after a number -> "שקל"). Other words stay as heard.
+const FINAL_FORMS = { 'ך': 'כ', 'ם': 'מ', 'ן': 'נ', 'ף': 'פ', 'ץ': 'צ' };
+const SOUND_ALIKE = ['כק', 'תט', 'אע', 'שס', 'וב', 'חכ'];
+const plainHeb = w => w.replace(/[ךםןףץ]/g, c => FINAL_FORMS[c]);
+function letterCost(a, b, alike) { return a === b ? 0 : (alike || SOUND_ALIKE).some(p => p.includes(a) && p.includes(b)) ? 0.5 : 1; }
+// Number words, for snapping misheard amounts ("מתיים" -> "מאתיים", "המשמות" -> "חמש מאות", "מרע שקל" -> "מאה שקל").
+// In a number, א / ה / ע sound alike ("מרע" -> "מאה"). Hundreds are also matched as one word ("המשמות").
+const NUM_ALIKE = SOUND_ALIKE.concat(['אהע', 'חה']);
+const HUNDREDS_OF = ['שלוש', 'ארבע', 'חמש', 'שש', 'שבע', 'שמונה', 'תשע'];
+function numberVocab() {
+  const v = Object.keys(UNITS).filter(w => /^[א-ת]+$/.test(w)).map(w => ({ key: w, out: w }));
+  ['מאות', 'אלף', 'אלפים'].forEach(w => v.push({ key: w, out: w }));
+  HUNDREDS_OF.forEach(u => { v.push({ key: u + 'מאות', out: u + ' מאות' }); v.push({ key: u + 'תאלפים', out: u + 'ת אלפים' }); });
+  return v;
+}
+// Right before "שקל" any number word can be meant; elsewhere only the compound amounts, nearly exact
+// ("מתיים", "המשמות"), so ordinary words stay ("שלום" is not "שלושים", "תמונות" is not "שמונת").
+const COMPOUND_NUMBERS = ['מאתיים', 'אלפיים'];
+function snapNumber(w, moneyNext) {
+  let best = null;
+  numberVocab().forEach(({ key, out }) => {
+    if (!moneyNext && !COMPOUND_NUMBERS.includes(key) && !/(מאות|אלפים)$/.test(key)) return;
+    const n = Math.max(w.length, key.length);
+    const c = wordCost(w, key, NUM_ALIKE), max = !moneyNext ? 1 : n <= 3 ? 1.5 : n <= 5 ? 1 : 1.5;
+    if (c <= max && (!best || c < best.c)) best = { c: c, out: out };
+  });
+  return best && best.c > 0 ? best.out : null;
+}
+function wordCost(a, b, alike) {
+  a = plainHeb(a); b = plainHeb(b);
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i].concat(Array(b.length).fill(0)));
+  const gap = c => alike && /[אהעיו]/.test(c) ? 0.5 : 1; // in numbers, a missing or extra silent letter costs less
+  for (let j = 1; j <= b.length; j++) d[0][j] = d[0][j - 1] + gap(b[j - 1]);
+  for (let i = 1; i <= a.length; i++) { d[i][0] = d[i - 1][0] + gap(a[i - 1]); for (let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i - 1][j] + gap(a[i - 1]), d[i][j - 1] + gap(b[j - 1]), d[i - 1][j - 1] + letterCost(a[i - 1], b[j - 1], alike)); }
+  return d[a.length][b.length];
+}
+function appVocab() {
+  const v = new Set(HINT_VERBS.join(' ').split(' ').concat(['שקל', 'שקלים', 'אלף', 'אלפים', 'מאות', 'נכנסו', 'קבלתי', 'שילמנו']));
+  S.boxes.forEach(b => cleanName(b).split(' ').forEach(w => { if (w.length >= 3 && /^[א-ת]+$/.test(w)) v.add(w); }));
+  return [...v];
+}
+function snapAppWords(text) {
+  const vocab = appVocab(), words = String(text || '').split(' ');
+  const isMoney = x => /^(ו?ב?)?(שקל|שקלים|ש"ח|שח)$/.test(x || '') || wordCost(x || '', 'שקל') <= 1;
+  return words.map((w, i) => {
+    if (!/^[א-ת]{3,}$/.test(w) || vocab.includes(w)) return w;            // numbers, short words, words the app knows
+    if (numWord(w) !== null) return w;                                     // already a number word ("אלפיים")
+    { const n = snapNumber(w, isMoney(words[i + 1])); if (n) return n; }   // a misheard amount
+    { const one = [w]; if (takeItemAt(one, [])) return w; }               // items: the app's item matching handles them
+    const afterNumber = i > 0 && (/\d/.test(words[i - 1]) || numWord(words[i - 1]) !== null);
+    let best = null;
+    const tries = [{ pre: '', core: w }];
+    if (w.length >= 4 && /^[והלמבשכ]/.test(w)) tries.push({ pre: w[0], core: w.slice(1) });
+    if (w.length >= 5 && /^(וה|ול|ומ|וב|וש|שה|מה|לה|כש)/.test(w)) tries.push({ pre: w.slice(0, 2), core: w.slice(2) });
+    tries.forEach(t => vocab.forEach(v => {
+      const c = wordCost(t.core, v), n = Math.max(t.core.length, v.length);
+      const ok = n <= 3 ? (c <= 0.5 || (afterNumber && /^שקל/.test(v) && c <= 1)) : n <= 5 ? c <= 1 : c <= 2;
+      if (ok && (!best || c < best.c || (c === best.c && t.pre.length < best.pre.length))) best = { c: c, pre: t.pre, v: v };
+    }));
+    return best ? best.pre + best.v : w;
+  }).join(' ');
+}
 async function nativeVoice(btn, msgEl, onText, opts) {
   const t = T(), front = msgEl === $('startMsg');
   const say = s => { if (front) showMsg(s); else msgEl.textContent = s; };
-  try {
-    let perm = await NativeSpeech.checkPermissions();
-    if (perm.speechRecognition !== 'granted') perm = await NativeSpeech.requestPermissions();
-    if (perm.speechRecognition !== 'granted') { say(t.micBlocked); return; }
-  } catch (e) { say(t.micBlocked); return; }
-  try { const av = await NativeSpeech.available(); if (!av.available) { say(t.noVoiceApp); return; } } catch (e) {}
-  let stopped = false;
-  const listenOnce = async lang => {
-    listening = { stop: () => { stopped = true; NativeSpeech.stop().catch(() => {}); } };
+  let stopped = false, blocked = false;
+  const listenOnce = async (lang, heard) => {
+    listening = { stop: () => { stopped = true; NativeVoice.stop().catch(() => {}); } };
     btn.classList.add('listening');
+    let sub = null;
     try {
-      const r = await NativeSpeech.start({ language: lang, maxResults: 1, partialResults: false, popup: false });
-      return (r && r.matches && r.matches[0]) || '';
-    } catch (e) { return ''; } finally { btn.classList.remove('listening'); listening = null; }
+      sub = await NativeVoice.addListener('voiceState', e => {
+        if (e.state === 'listening') say(heard);
+        else if (e.state === 'processing') say(t.processing);
+      });
+      const r = await NativeVoice.start(lang === 'he' ? { language: lang, prompt: voiceHint(msgEl !== $('heard')) } : { language: lang });
+      const got = cleanSpoken(r && r.text), snapped = lang === 'he' ? snapAppWords(got) : got;
+      console.log('[voice] heard "' + got + '"' + (snapped !== got ? ' -> "' + snapped + '"' : ''));
+      return snapped;
+    } catch (e) {
+      if (e && e.code === 'not_granted') blocked = true;
+      return '';
+    } finally { if (sub) sub.remove(); btn.classList.remove('listening'); listening = null; }
   };
   say(t.listening);
-  let text = await listenOnce(opts.lang || 'he-IL');
-  if (!text) { say(stopped ? '' : t.cantHear); return; }
+  let text = await listenOnce(nativeLang(opts.lang), t.listening);
+  if (!text) { say(blocked ? t.micBlocked : stopped ? '' : t.cantHear); return; }
   if (opts.emailSwitch && saysEmail(text) && !fieldOf(text).value) {
     beep(); say(t.emailListening);
-    const en = await listenOnce('en-US');
+    await new Promise(r => setTimeout(r, 350)); // so the beep is not recorded
+    const en = await listenOnce('en', t.emailListening);
     if (en) text = 'email ' + en;
   } else if (opts.holdIf && opts.holdIf(text)) {
     say(t.listening);
-    const more = await listenOnce(opts.lang || 'he-IL');
+    const more = await listenOnce(nativeLang(opts.lang), t.listening);
     if (more) text += ' ' + more;
   }
   onText(text.trim());
@@ -2627,7 +2871,7 @@ function startVoice(btn, msgEl, onText, opts) {
   opts = opts || {};
   const t = T(), lang = opts.lang || 'he-IL';
   if (listening) { listening.stop(); return; }
-  if (NativeSpeech) { unlockSound(); nativeVoice(btn, msgEl, onText, opts); return; } // Android app
+  if (NativeVoice) { unlockSound(); nativeVoice(btn, msgEl, onText, opts); return; } // Android app
   unlockSound(); // sound is allowed only after a press, so get it ready now
   const front = msgEl === $('startMsg');
   if (front) clearTimeout(hintTimer);
@@ -2722,7 +2966,7 @@ function startVoice(btn, msgEl, onText, opts) {
 $('startRed').onclick = () => startVoice($('startRed'), $('startMsg'), s => handleFront(s, 'out'));
 $('startGreen').onclick = () => startVoice($('startGreen'), $('startMsg'), s => handleFront(s, 'in'));
 $('startPurple').onclick = async () => {
-  if (!dictation && !SR) { const n = await nameDialog(''); if (n) newCardByName(n, true); return; }
+  if (!NativeVoice && !dictation && !SR) { const n = await nameDialog(''); if (n) newCardByName(n, true); return; }
   startVoice($('startPurple'), $('startMsg'), s => newCardByName(s, true));
 };
 $('micBtn').onclick = () => startVoice($('micBtn'), $('heard'), handleCard, { emailSwitch: true, holdIf: text => { const fl = fieldOf(text); return !!fl && !fl.value; } });
@@ -2731,11 +2975,21 @@ $('micBtn').onclick = () => startVoice($('micBtn'), $('heard'), handleCard, { em
 $('enterBtn').onclick = () => showPage('home');
 $('bizBtn').onclick = () => showPage('biz');
 $('ownBtn').onclick = () => showPage('own');
-$('toFront').onclick = () => { if (page === 'app') { closeApp(); return; } if (page === 'biz' || page === 'own') { showPage('home'); return; } showPage('start'); $('startMsg').textContent = T().startHint; };
+$('custBtn').onclick = () => showPage('cust');
+$('toFront').onclick = () => {
+  if (page === 'app') { closeApp(); return; }
+  if (page === 'settings') { if (settingsFrom === 'app' && getBox(settingsCard)) { currentId = settingsCard; showPage('app'); } else showPage(settingsFrom === 'app' ? returnPage : settingsFrom); if (page === 'start') $('startMsg').textContent = T().startHint; return; }
+  if (page === 'biz' || page === 'own' || page === 'cust') { showPage('home'); return; }
+  showPage('start'); $('startMsg').textContent = T().startHint;
+};
+// הגדרות: the button on the left of the clock, or the clock itself
+let settingsCard = null;
+const openSettings = () => { if (page === 'settings') return; settingsFrom = page; settingsCard = currentId; showPage('settings'); };
+$('setBtn').onclick = openSettings;
+$('tbClock').onclick = openSettings;
 $('titleEdit').onclick = () => renameBox(currentId);
 $('homeAdd').onclick = async () => { const n = await nameDialog(''); if (n) newCardByName(n, false, 'customer'); };
 $('bizAdd').onclick = async () => { const n = await nameDialog(''); if (n) newCardByName(n, false, 'supplier'); };
-$('bkBtn').onclick = () => { $('bm').hidden = !$('bm').hidden; };
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]'); if (!el) return;
   const act = el.dataset.act;
@@ -2906,7 +3160,7 @@ $('excelBtn').onclick = async () => {
   }));
   (S.own || []).forEach(e => {
     const hd = dayToDate(e.day) ? hebDate(dayToDate(e.day)) : '', a = num(e.amount);
-    rows.push({ day: e.day || '', r: [e.day || '', hd, t.kinds.own, t.ownBtn, '', e.type + (e.detail ? ' - ' + e.detail : ''), e.note || '', -a, num(S.ownPct), e.invoice ? r2(-vatIn(a, S.ownPct)) : 0, e.invoice ? x.yes : x.no] });
+    rows.push({ day: e.day || '', r: [e.day || '', hd, t.kinds.own, t.ownBtn, '', catName(e) + (e.detail ? ' - ' + e.detail : ''), e.note || '', -a, num(S.ownPct), e.invoice ? r2(-vatIn(a, S.ownPct)) : 0, e.invoice ? x.yes : x.no] });
   });
   rows.sort((p, q) => p.day.localeCompare(q.day)); goods.sort((p, q) => p.day.localeCompare(q.day));
   const ws = XLSX.utils.aoa_to_sheet([[x.date, x.hebDate, x.type, x.card, x.cardKind, x.item, x.said, x.amount, x.pct, x.vat, x.inv]].concat(rows.map(r => r.r)));
