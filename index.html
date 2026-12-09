@@ -910,7 +910,7 @@ body:not(.compactBoxes) #custHome .emptyGroup, body:not(.compactBoxes) #suppHome
 (function () {
 'use strict';
 // ================= Saved on this device =================
-const APP_VERSION = '1.1.8'; // the one place for the version; shown small at the bottom of the front page
+const APP_VERSION = '1.1.9'; // the one place for the version; shown small at the bottom of the front page
 const KEY = 'melechet-sofer-v2', OLD_KEY = 'melechet-sofer-v1';
 const DEFAULT_ITEMS = ['ציצית', 'טלית', 'תפילין', 'מזוזה', 'ספר תורה', 'בתים', 'רצועות', 'קלף'];
 const DEFAULT_TYPES = ['שכירות', 'חשמל', 'מים', 'ארנונה', 'גז', 'טלפון', 'אינטרנט', 'דלק', 'ביטוח', 'רואה חשבון', 'ציוד משרדי', 'דואר ומשלוחים', 'פרסום', 'משכורת', 'עמלות בנק'];
@@ -2995,6 +2995,19 @@ function saysEmail(text) { const fl = fieldOf(text); return !!fl && fl.f === 'em
 let dictation = null, listening = null, stopTimer = null;
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 try { if (window.claude && typeof window.claude.use === 'function') Promise.resolve(window.claude.use('dictation')).then(d => { dictation = d; }).catch(() => {}); } catch (e) {}
+// iPhone Safari: a new listening can start with the sentence that was heard last time, before anything new is said.
+// That old sentence is dropped: when it comes again right at the start, or when the new words begin with it.
+let lastHeard = { text: '', at: 0 };
+const staleKey = x => normalize(x).trim();
+function isStale(tr, startedAt) {
+  const k = staleKey(tr);
+  return !!k && k === staleKey(lastHeard.text) && Date.now() - lastHeard.at < 120000 && Date.now() - startedAt < 1000;
+}
+function dropStale(got) {
+  const k = staleKey(lastHeard.text), g = staleKey(got);
+  if (!k || Date.now() - lastHeard.at > 120000 || g === k || !g.startsWith(k + ' ')) return got;
+  return g.slice(k.length).trim();
+}
 function startVoice(btn, msgEl, onText, opts) {
   opts = opts || {};
   const t = T(), lang = opts.lang || 'he-IL';
@@ -3058,6 +3071,7 @@ function startVoice(btn, msgEl, onText, opts) {
   const finishAll = () => { if (listening === mine) listening = null; btn.classList.remove('listening'); };
   const run = (recLang, onWords, onEnd) => {
     const rec = new SR();
+    const startedAt = Date.now();
     rec.lang = recLang; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 1;
     let got = '';
     const later = ms => { clearTimeout(stopTimer); stopTimer = setTimeout(() => { try { rec.stop(); } catch (e) {} }, ms); };
@@ -3070,13 +3084,18 @@ function startVoice(btn, msgEl, onText, opts) {
       if (me.dropped) return;
       let interim = '';
       for (let i = e.resultIndex; i < e.results.length; i++) {
-        if (e.results[i].isFinal) got += ' ' + e.results[i][0].transcript; else interim += e.results[i][0].transcript;
+        if (e.results[i].isFinal) {
+          const tr = e.results[i][0].transcript;
+          if (isStale(tr, startedAt)) continue; // the iPhone sometimes gives the last sentence again
+          got += ' ' + tr;
+        } else interim += e.results[i][0].transcript;
       }
+      got = dropStale(got);
       if (onWords(got.trim(), interim)) { clearTimeout(stopTimer); try { rec.stop(); } catch (e2) {} return; }
       later(interim ? 4000 : (recLang === lang ? waitAfter(got) : 2500));
     };
     rec.onerror = e => { failed = true; if (!got.trim() && e.error === 'not-allowed') say(t.micBlocked); };
-    rec.onend = () => { if (me.dropped) { btn.classList.remove('listening'); return; } clearTimeout(stopTimer); onEnd(got.trim()); }; // a dropped mic says nothing
+    rec.onend = () => { if (me.dropped) { btn.classList.remove('listening'); return; } clearTimeout(stopTimer); got = dropStale(got); if (got.trim()) lastHeard = { text: got.trim(), at: Date.now() }; onEnd(got.trim()); }; // a dropped mic says nothing
     rec.start();
   };
   const startEnglish = hebrewSoFar => {
