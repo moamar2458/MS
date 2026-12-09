@@ -803,7 +803,7 @@ body:not(.compactBoxes) #custHome .emptyGroup, body:not(.compactBoxes) #suppHome
   <h1 data-t="settingsTitle"></h1>
   <div id="fileBar">
     <div id="bm">
-      <div class="itemsRow"><button class="fileBtn load" type="button" id="itemsBtn" data-t="itemsBtn"></button><button class="itemsMic" type="button" id="itemsMic" aria-label="מיקרופון"><svg class="micSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></svg></button></div>
+      <button class="fileBtn load" type="button" id="itemsBtn" data-t="itemsBtn"></button>
       <button class="fileBtn" type="button" id="bizSetBtn" data-t="bizSetBtn"></button>
       <button class="fileBtn excel" type="button" id="excelBtn" data-t="excelBtn"></button>
       <button class="fileBtn excel" type="button" id="importBtn" data-t="importBtn"></button>
@@ -908,7 +908,7 @@ body:not(.compactBoxes) #custHome .emptyGroup, body:not(.compactBoxes) #suppHome
 (function () {
 'use strict';
 // ================= Saved on this device =================
-const APP_VERSION = '1.1.5'; // the one place for the version; shown small at the bottom of the front page
+const APP_VERSION = '1.1.6'; // the one place for the version; shown small at the bottom of the front page
 const KEY = 'melechet-sofer-v2', OLD_KEY = 'melechet-sofer-v1';
 const DEFAULT_ITEMS = ['ציצית', 'טלית', 'תפילין', 'מזוזה', 'ספר תורה', 'בתים', 'רצועות', 'קלף'];
 const DEFAULT_TYPES = ['שכירות', 'חשמל', 'מים', 'ארנונה', 'גז', 'טלפון', 'אינטרנט', 'דלק', 'ביטוח', 'רואה חשבון', 'ציוד משרדי', 'דואר ומשלוחים', 'פרסום', 'משכורת', 'עמלות בנק'];
@@ -1034,7 +1034,7 @@ const TEXT = {
     okBtn: 'אישור', cancelBtn: 'ביטול', closeBtn: 'סגירה', renamePrompt: 'שם הכרטיס', nameTyping: 'הקלידו שם', savedNames: 'שמות שמורים (לחצו לבחירה):',
     noSaved: 'עדיין אין שמות שמורים.', noMatch: 'אין שם שמור שמתאים. לחצו אישור כדי לשמור שם חדש.', forgetName: 'מחיקת השם מהרשימה',
     removeSure: 'למחוק את הכרטיס הזה עם כל הנתונים שלו?', rename: 'שינוי שם', removeBox: 'מחיקת הכרטיס', delSure: 'למחוק את השורה הזו?',
-    itemsTitle: 'רשימת פריטים', newItemPh: 'פריט חדש, למשל: מגילת אסתר',
+    itemsTitle: 'רשימת פריטים', newItemPh: 'פריט חדש, למשל: מגילת אסתר', whichList: 'איזו רשימת פריטים?', listCust: 'פריטים של לקוחות', listSupp: 'פריטים של ספקים', listBiz: 'פריטים של העסק', suppItemsTitle: 'פריטים של ספקים', suppItemPh: 'פריט חדש, למשל: קלף', bizItemsTitle: 'פריטים של העסק',
     itemAdded: n => '"' + n + '" נוסף לרשימת הפריטים.', itemExists: n => '"' + n + '" כבר ברשימה.',
     dupExists: (n, r) => 'כבר יש כרטיס בשם "' + n + '" (' + r + ').\nאי אפשר לפתוח עוד כרטיס באותו שם.', dupOpen: 'פתיחת הכרטיס הקיים', dupOther: 'בחירת שם אחר',
     bizTitle: 'עסקי - סיכום כללי', bizIn: 'נכנס', bizOut: 'יצא', bizLeft: 'נשאר', bizVat: 'מע"מ לתשלום', bizEmpty: 'עדיין אין רישומים. אמרו במיקרופון הירוק או האדום פריט, שם וסכום.',
@@ -1096,7 +1096,7 @@ const TEXT = {
     okBtn: 'OK', cancelBtn: 'Cancel', closeBtn: 'Close', renamePrompt: 'Card name', nameTyping: 'Type a name', savedNames: 'Saved names (click to choose):',
     noSaved: 'No saved names yet.', noMatch: 'No saved name matches. Press OK to save a new name.', forgetName: 'Remove the name from the list',
     removeSure: 'Delete this card with all its data?', rename: 'Change the name', removeBox: 'Delete the card', delSure: 'Delete this line?',
-    itemsTitle: 'Item list', newItemPh: 'New item, e.g. Megillat Esther',
+    itemsTitle: 'Item list', newItemPh: 'New item, e.g. Megillat Esther', whichList: 'Which item list?', listCust: 'Customer items', listSupp: 'Supplier items', listBiz: 'Business items', suppItemsTitle: 'Supplier items', suppItemPh: 'New item, e.g. klaf', bizItemsTitle: 'Business items',
     itemAdded: n => '"' + n + '" was added to the item list.', itemExists: n => '"' + n + '" is already on the list.',
     dupExists: (n, r) => 'There is already a card named "' + n + '" (' + r + ').\nA second card with the same name cannot be opened.', dupOpen: 'Open the existing card', dupOther: 'Choose another name',
     bizTitle: 'Business - overall summary', bizIn: 'In', bizOut: 'Out', bizLeft: 'Left', bizVat: 'VAT to pay', bizEmpty: 'Nothing yet. On the green or red mic, say an item, a name and an amount.',
@@ -1860,7 +1860,7 @@ function better(x, y) { for (let k = 0; k < x.length; k++) if (x[k] !== y[k]) re
 function takeItemAt(toks, skip, fromList) {
   let best = null;
   const prot = protectedWords();
-  const items = (fromList || S.items || []).filter(i => !(skip || []).includes(i)).map(i => ({ name: i, key: plainLetters(i.toLowerCase().replace(/\s+/g, ' ')) }));
+  const items = (fromList || (S.items || []).concat((S.suppItems || []).filter(x => !(S.items || []).includes(x)))).filter(i => !(skip || []).includes(i)).map(i => ({ name: i, key: plainLetters(i.toLowerCase().replace(/\s+/g, ' ')) }));
   for (let len = 2; len >= 1; len--) {
     for (let i = 0; i + len <= toks.length; i++) {
       const phrase = plainLetters(toks.slice(i, i + len).join(' '));
@@ -3174,8 +3174,9 @@ document.addEventListener('input', e => {
 let listKey = 'items';
 function drawItems() {
   const chips = $('chips'); chips.innerHTML = '';
-  $('itemsBoxTitle').textContent = listKey === 'items' ? T().itemsTitle : T().typesTitle;
-  $('newItem').placeholder = listKey === 'items' ? T().newItemPh : T().newTypePh;
+  const t = T(), fromSettings = page === 'settings';
+  $('itemsBoxTitle').textContent = listKey === 'items' ? (fromSettings ? t.listCust : t.itemsTitle) : listKey === 'suppItems' ? t.suppItemsTitle : (fromSettings ? t.bizItemsTitle : t.typesTitle);
+  $('newItem').placeholder = listKey === 'items' ? t.newItemPh : listKey === 'suppItems' ? t.suppItemPh : t.newTypePh;
   S[listKey].forEach((it, i) => {
     const c = document.createElement('span'); c.className = 'chip'; c.textContent = it;
     const x = document.createElement('button'); x.type = 'button'; x.textContent = 'X';
@@ -3189,16 +3190,22 @@ function addItemBySpeech(text, msgEl, key) {
   const t = T(); key = key || listKey;
   const v = String(text || '').trim().replace(/[.!?,]+$/, '').replace(/^(פריט|פריט חדש|סוג|סוג הוצאה|תוסיף|תוסיפי|הוסף|להוסיף|add)\s+/i, '').trim();
   if (!v) { msgEl.textContent = t.cantHear; return; }
-  if (S[key].some(i => i === v)) { msgEl.textContent = (key === 'items' ? t.itemExists : t.typeExists)(v); return; }
+  if (S[key].some(i => i === v)) { msgEl.textContent = (key !== 'expenseTypes' ? t.itemExists : t.typeExists)(v); return; }
   S[key].push(v); save();
   if ($('itemsOverlay').classList.contains('show')) drawItems();
-  msgEl.textContent = (key === 'items' ? t.itemAdded : t.typeAdded)(v);
+  msgEl.textContent = (key !== 'expenseTypes' ? t.itemAdded : t.typeAdded)(v);
 }
 function openList(key) { listKey = key; drawItems(); $('itemMsg').textContent = ''; $('itemsOverlay').classList.add('show'); $('newItem').focus(); }
-$('itemsMic').onclick = () => startVoice($('itemsMic'), $('fileMsg'), text => addItemBySpeech(text, $('fileMsg'), 'items'));
 $('typesMic').onclick = () => startVoice($('typesMic'), $('typesMsg'), text => addItemBySpeech(text, $('typesMsg'), 'expenseTypes'));
 $('itemMic2').onclick = () => startVoice($('itemMic2'), $('itemMsg'), text => addItemBySpeech(text, $('itemMsg')));
-$('itemsBtn').onclick = () => openList('items');
+$('itemsBtn').onclick = async () => {
+  const t = T();
+  const k = await listPick({ title: t.whichList, items: [
+    { label: t.listCust, value: 'items', say: ['לקוחות', 'לקוח'] },
+    { label: t.listSupp, value: 'suppItems', say: ['ספקים', 'ספק'] },
+    { label: t.listBiz, value: 'expenseTypes', say: ['עסק', 'העסק'] }] });
+  if (k) openList(k);
+};
 $('typesBtn').onclick = () => openList('expenseTypes');
 $('itemsClose').onclick = () => { $('itemsOverlay').classList.remove('show'); if (page === 'own') renderOwn(); };
 $('addItem').onclick = addItem;
@@ -3221,7 +3228,7 @@ async function saveFile(name, data, title) {
 }
 function stamp() { return dayKey(new Date()); }
 $('saveFileBtn').onclick = async () => {
-  const data = JSON.stringify({ app: 'melechet-sofer-all', saved: new Date().toISOString(), boxes: S.boxes, items: S.items, names: S.names, own: S.own, expenseTypes: S.expenseTypes, ownPct: S.ownPct }, null, 1);
+  const data = JSON.stringify({ app: 'melechet-sofer-all', saved: new Date().toISOString(), boxes: S.boxes, items: S.items, suppItems: S.suppItems, names: S.names, own: S.own, expenseTypes: S.expenseTypes, ownPct: S.ownPct }, null, 1);
   const r = await saveFile('melechet-sofer-backup-' + stamp() + '.json', data);
   $('fileMsg').textContent = r === 'saved' || r === 'shared' ? T().fileSaved : T().saveCancelled;
 };
@@ -3248,6 +3255,7 @@ $('fileInput').onchange = ev => {
       S.boxes.push(b); have.add(fingerprint(b)); added++;
     });
     (data.items || []).forEach(i => { if (typeof i === 'string' && i && !S.items.includes(i)) S.items.push(i); });
+    (data.suppItems || []).forEach(i => { if (typeof i === 'string' && i && !S.suppItems.includes(i)) S.suppItems.push(i); });
     (data.expenseTypes || []).forEach(i => { if (typeof i === 'string' && i && !S.expenseTypes.includes(i)) S.expenseTypes.push(i); });
     const haveOwn = new Set(S.own.map(e => e.id));
     (data.own || []).forEach(e => { if (e && e.id && !haveOwn.has(e.id) && num(e.amount)) { S.own.push(e); haveOwn.add(e.id); } });
@@ -3561,6 +3569,7 @@ S = load();
 S.lang = 'he'; // the app is Hebrew only
 if (!Array.isArray(S.own)) S.own = [];
 if (!Array.isArray(S.expenseTypes)) S.expenseTypes = DEFAULT_TYPES.slice();
+if (!Array.isArray(S.suppItems)) S.suppItems = [];
 if (S.ownPct === undefined) S.ownPct = 18;
 save();
 applyLang();
