@@ -570,6 +570,11 @@ button.rowMic.listening { background: var(--listen); color: #FFFFFF; }
 .dialogButtons .cancelBtn { background: var(--muted); }
 .chip { min-height: 40px; border: 1px solid var(--line); border-radius: 12px; background: #FFFFFF; }
 .chip button { min-width: 32px; min-height: 32px; border-radius: 8px; background: var(--line2); color: var(--ink); }
+#chips.itemList { display: flex; flex-direction: column; flex-wrap: nowrap; gap: 6px; max-height: 52vh; overflow-y: auto; }
+.itemRow { display: flex; flex: none; align-items: center; gap: 8px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 12px; background: #FFFFFF; }
+.itemRow .itemName { flex: 1; font-size: 16px; font-weight: 600; }
+.itemRow .itemPrice { width: 92px; min-height: 38px; font-size: 16px; text-align: center; border: 1px solid var(--line); border-radius: 10px; padding: 2px 6px; background: var(--surface); }
+.itemRow button { min-width: 36px; min-height: 36px; border: none; border-radius: 8px; background: var(--line2); color: var(--ink); cursor: pointer; }
 .enMic { min-height: 44px; border-radius: 12px; background: var(--blue); }
 .importPreview { color: var(--green); }
 .importPreview.bad { color: var(--red); }
@@ -656,6 +661,12 @@ body:not(.compactBoxes) #custHome .emptyGroup, body:not(.compactBoxes) #suppHome
 #cardCards .card.leftCard h3 { color: var(--muted); font-size: 15px; font-weight: 700; }
 #cardCards .card.leftCard .total { font-size: 24px; }
 #cardCards.hasOpen .card.leftCard { grid-row: 3; }
+#cardCards .card.leftCard.half { grid-column: 1; padding: 8px 10px; }
+#cardCards .card.leftCard.half .total { font-size: 19px; }
+#cardCards .card.discCard { grid-column: 2; grid-row: 2; min-height: 0; padding: 6px 10px; background: #FFF6E0; border: 1px solid #E8D29A; display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 6px; cursor: text; }
+#cardCards.hasOpen .card.discCard { grid-row: 3; }
+#cardCards .card.discCard h3 { color: #8A6A1E; font-size: 15px; font-weight: 700; margin: 0; }
+#cardCards .card.discCard .discBox { width: 0; flex: 1; max-width: 110px; min-height: 36px; font-size: 17px; font-weight: 700; text-align: center; border: 1px solid #E8D29A; border-radius: 10px; background: #FFFFFF; padding: 2px 6px; }
 #cardCards .card.leftCard.owedFill { background: linear-gradient(to left, #DDF0E2 var(--paid), var(--surface) var(--paid)); transition: background .3s; }
 [dir=ltr] #cardCards .card.leftCard.owedFill { background: linear-gradient(to right, #DDF0E2 var(--paid), var(--surface) var(--paid)); }
 #cardCards .card.clickCard { cursor: pointer; }
@@ -910,7 +921,7 @@ body:not(.compactBoxes) #custHome .emptyGroup, body:not(.compactBoxes) #suppHome
 (function () {
 'use strict';
 // ================= Saved on this device =================
-const APP_VERSION = '1.1.12'; // the one place for the version; shown small at the bottom of the front page
+const APP_VERSION = '1.1.13'; // the one place for the version; shown small at the bottom of the front page
 const KEY = 'melechet-sofer-v2', OLD_KEY = 'melechet-sofer-v1';
 const DEFAULT_ITEMS = ['ציצית', 'טלית', 'תפילין', 'מזוזה', 'ספר תורה', 'בתים', 'רצועות', 'קלף'];
 const DEFAULT_TYPES = ['שכירות', 'חשמל', 'מים', 'ארנונה', 'גז', 'טלפון', 'אינטרנט', 'דלק', 'ביטוח', 'רואה חשבון', 'ציוד משרדי', 'דואר ומשלוחים', 'פרסום', 'משכורת', 'עמלות בנק'];
@@ -995,7 +1006,7 @@ const TEXT = {
   he: {
     appName: 'מלאכת סופר', startExpenses: 'הוצאות', startIncome: 'הכנסות', startNewCard: 'כרטיס חדש', startHint: 'שם ספק / לקוח',
     enterBtn: 'ניהול כספים', bizBtn: 'ספקים', ownBtn: 'עסק', custBtn: 'לקוחות', settingsTitle: 'הגדרות', incomeList: 'רשימת הכנסות', versionWord: 'גרסה',
-    noCategory: 'ללא קטגוריה', whoTitle: 'של איזה לקוח?', whoText: n => 'לא מצאתי לקוח בשם "' + n + '". זה לקוח מהרשימה, או לקוח חדש?\nלחצו על השם, או אמרו את השם, או אמרו "לקוח חדש".',
+    noCategory: 'ללא קטגוריה', discountLbl: 'הנחה', pricePh: 'מחיר', workItemsOut: ' · נוסף להוצאות: ', whoTitle: 'של איזה לקוח?', whoText: n => 'לא מצאתי לקוח בשם "' + n + '". זה לקוח מהרשימה, או לקוח חדש?\nלחצו על השם, או אמרו את השם, או אמרו "לקוח חדש".',
     whoTextNoName: 'לא שמעתי שם של לקוח. זה לקוח מהרשימה, או לקוח חדש?\nלחצו על השם, או אמרו את השם, או אמרו "לקוח חדש".', newCustomerBtn: '+ לקוח חדש', newCustomerWords: ['לקוח חדש', 'לקוחה חדשה', 'חדש', 'חדשה'],
     newItemAsk: 'פריט חדש, להוסיף לרשימה?', yesWord: 'כן', noWord: 'לא', yesWords: ['כן', 'להוסיף', 'תוסיף', 'תוסיפי', 'בטח', 'כן להוסיף'], noWords: ['לא', 'לא להוסיף', 'לא צריך'],
     ownTitle: 'עסק - הוצאות העסק', ownHint: 'לחצו ואמרו סוג הוצאה וסכום, למשל "חשמל 450" או "דלק 200 בלי חשבונית"',
@@ -1057,7 +1068,7 @@ const TEXT = {
   en: {
     appName: 'Melechet Sofer', startExpenses: 'Expenses', startIncome: 'Income', startNewCard: 'New card', startHint: 'Supplier / customer name',
     enterBtn: 'Money management', bizBtn: 'Suppliers', ownBtn: 'Business', custBtn: 'Customers', settingsTitle: 'Settings', incomeList: 'Money in', versionWord: 'Version',
-    noCategory: 'No category', whoTitle: 'Which customer?', whoText: n => 'I found no customer called "' + n + '". Is it a customer from the list, or a new customer?\nTap the name, say the name, or say "new customer".',
+    noCategory: 'No category', discountLbl: 'Discount', pricePh: 'Price', workItemsOut: ' · Added to spending: ', whoTitle: 'Which customer?', whoText: n => 'I found no customer called "' + n + '". Is it a customer from the list, or a new customer?\nTap the name, say the name, or say "new customer".',
     whoTextNoName: 'I did not hear a customer name. Is it a customer from the list, or a new customer?\nTap the name, say the name, or say "new customer".', newCustomerBtn: '+ New customer', newCustomerWords: ['new customer', 'new'],
     newItemAsk: 'New item, add it to the list?', yesWord: 'Yes', noWord: 'No', yesWords: ['yes', 'add', 'add it'], noWords: ['no', 'do not add'],
     ownTitle: 'Business - own spending', ownHint: 'Press and say a spending type and an amount, e.g. "electricity 450"',
@@ -1145,7 +1156,8 @@ function boxTotals(b) {
   t.owed = Math.max(t.buy - t.pay, 0);
   // what the customer still owes: full price (quote) - money in
   t.price = num(b.price);
-  t.custOwed = b.isCustomer && t.price > 0 ? Math.max(t.price - t.income, 0) : 0;
+  t.discount = b.isCustomer ? num(b.discount) : 0;
+  t.custOwed = b.isCustomer && t.price > 0 ? Math.max(t.price - t.discount - t.income, 0) : 0;
   // + they owe me, - I owe them
   t.balance = t.custOwed - (b.isSupplier ? t.buy - t.pay : 0);
   return t;
@@ -1485,7 +1497,8 @@ async function finishJob() {
 function priceBarHtml(tt) {
   const t = T();
   if (!(tt.price > 0)) return `<div class="pbTrack"><div class="pbRed">${esc(t.priceHint)}</div></div>`;
-  const ratio = Math.min(Math.max(tt.income / tt.price, 0), 1), pct = Math.round(ratio * 1000) / 10;
+  const due = Math.max(tt.price - (tt.discount || 0), 0.01);
+  const ratio = Math.min(Math.max(tt.income / due, 0), 1), pct = Math.round(ratio * 1000) / 10;
   const g = `<span>${esc(t.paid)}</span><b dir="ltr">${f2(tt.income)}</b>`, r = `<span>${esc(t.owes)}</span><b dir="ltr">${f2(tt.custOwed)}</b>`;
   const gIn = ratio >= 0.32, rIn = ratio <= 0.68;
   return `<div class="pbTrack"><div class="pbGreen" style="width:${pct}%">${gIn ? g : ''}</div>${ratio < 1 ? `<div class="pbRed">${rIn ? r : ''}</div>` : ''}</div>`
@@ -1519,7 +1532,8 @@ function renderCard() {
         <div class="card clickCard outCard moneyInCard${L('out')}" data-act="cardOpen" data-v="out" role="button" tabindex="0" aria-expanded="${open === 'out'}">
           <h3>${esc(t.colJob)}</h3><div class="total personal">${f2(tt.job)}</div>
         </div>
-        <div class="card leftCard"><h3>${esc(t.colLeft)}</h3><div class="total job" id="tLeftC">${f2(tt.left)}</div></div>
+        <div class="card leftCard half"><h3>${esc(t.colLeft)}</h3><div class="total job" id="tLeftC">${f2(tt.left)}</div></div>
+        <label class="card discCard"><h3>${esc(t.discountLbl)}</h3><input type="number" class="discBox" data-f="discount" min="0" step="any" inputmode="decimal" dir="ltr" value="${num(b.discount) || ''}" placeholder="0"></label>
         ${open ? `<div class="card lBody ${open === 'in' ? 'inBody' : 'outBody'}">${body}</div>` : ''}
       </div>
       <div class="card tenBar tenWide">
@@ -1689,9 +1703,9 @@ function drawEntryTable(b, kind, table) {
   rows.slice().reverse().forEach(e => {
     const tr = document.createElement('tr');
     const q = document.createElement('td'); q.className = 'q'; q.textContent = e.qty || 1;
-    const it = document.createElement('td'); it.textContent = e.item || e.note || '';
+    const it = document.createElement('td'); it.textContent = (kind === 'job' && e.qty > 1 && e.item ? e.qty + ' \u00D7 ' : '') + (e.item || e.note || '');
     const d = document.createElement('td'); d.className = 'd'; putDate(d, e.day, e.date);
-    const am = document.createElement('td'); am.className = 'q personal'; am.textContent = '-' + f2(e.amount);
+    const am = document.createElement('td'); am.className = 'q personal'; am.textContent = e.amount == null || e.amount === '' ? '\u2014' : '-' + f2(e.amount); // no price yet: a dash
     const inv = document.createElement('td'); inv.className = 'q';
     if (money) {
       const ch = document.createElement('input'); ch.type = 'checkbox'; ch.checked = !!e.invoice; ch.id = 'inv-' + e.id; ch.setAttribute('aria-label', t.invoice);
@@ -2249,7 +2263,7 @@ function doUndo(u) {
     if (u.addedType) S.expenseTypes = S.expenseTypes.filter(x => x !== u.addedType);
     save(); renderAll(); showMsg(T().undone); return;
   }
-  if (b && u.fields) { Object.assign(b, u.fields); save(); renderAll(); showMsg(T().undone); return; }
+  if (b && u.fields) { Object.assign(b, u.fields); if (u.entryIds && u.entryIds.length) b.entries = b.entries.filter(e => !u.entryIds.includes(e.id)); save(); renderAll(); showMsg(T().undone); return; }
   if (b && u.field) {
     b[u.field] = u.old;
     if (u.roleAdded) b[u.roleAdded] = false;
@@ -2551,7 +2565,10 @@ function verbOf(sentence) {
   const at = (re, kind, rank) => { const m = re.exec(s); if (m) found.push({ kind: kind, i: m.index + (m[1] || '').length, rank: rank }); };
   at(GOODS_RE, 'goods', 0); at(INCOME_RE, 'income', 1); at(PAY_RE, 'pay', 2); at(OUT_RE, 'out', 3); // "נתנו לי" = items, not spending
   // a sentence with a number or an amount is never work ("קיבלתי 1000 שקל" is money, even if a word looks like a work verb)
-  const hasNumber = /\d/.test(s) || MONEY_RE.test(s) || takeAmount(s.trim().split(' ').filter(Boolean)) !== null;
+  // a number right before an item is how many, not money ("החלפתי שתי מזוזות" is still work)
+  const left = s.trim().split(' ').filter(Boolean);
+  for (let n = 0; n < 12; n++) { const f = takeItemAt(left, []); if (!f) break; let j = f.i; while (j > 0 && isQtyWord(left[j - 1])) j--; left.splice(j, f.i - j); }
+  const hasNumber = /\d/.test(left.join(' ')) || MONEY_RE.test(s) || takeAmount(left) !== null;
   // a word of a card's name is a name, never a work verb ("וענונו" ends like "שייפנו")
   const nameWords = new Set(); S.boxes.forEach(b => cleanName(b).split(' ').forEach(x => { if (x) nameWords.add(x); }));
   const isName = w => nameWords.has(w) || (/^[למשו]\S{2,}/.test(w) && nameWords.has(w.slice(1)));
@@ -2587,13 +2604,37 @@ function isWorkVerb(w) {
   return /תי$/.test(w) || (w.length >= 5 && /נו$/.test(w));
 }
 function fitWorkBox(el) { if (!el) return; el.style.height = 'auto'; el.style.height = Math.max(96, el.scrollHeight + 2) + 'px'; }
-// Added under what is already written, with undo.
+// The fixed price of an item from רשימת פריטים (customers first, then suppliers), or null.
+function itemPrice(item) { const p = (S.prices.items || {})[item] || (S.prices.suppItems || {})[item]; return p > 0 ? p : null; }
+// Items named in a work sentence, with how many ("החלפתי שתי מזוזות" -> 2 מזוזה).
+function workItems(sentence) {
+  const toks = normalize(sentence).trim().split(' ').filter(Boolean), list = [];
+  for (let n = 0; n < 12; n++) {
+    const f = takeItemAt(toks, []);
+    if (!f) break;
+    let j = f.i;
+    while (j > 0 && isQtyWord(toks[j - 1])) j--;
+    const qt = toks.splice(j, f.i - j);
+    const qty = !qt.length || /^זוג(ות)?$/.test(qt.join(' ')) ? 1 : (takeAmount(qt.filter(w => !/^זוג(ות)?$/.test(w))) || 1);
+    list.push({ item: f.name, qty: Math.min(qty, MAX_QTY) });
+  }
+  return list;
+}
+// Added under what is already written, with undo. An item in it was taken from the shop: it goes to הוצאות too,
+// at its fixed price from רשימת פריטים (no fixed price: no amount, it can be filled in later).
 function addWork(b, sentence) {
   const t = T(), old = b.workDone || '';
   const text = sentence.trim().replace(/\s+/g, ' ');
   b.workDone = old.trim() ? old.replace(/\s+$/, '') + '\n' + text : text;
+  const ids = [], said = [];
+  if (b.isCustomer) workItems(text).forEach(x => {
+    const p = itemPrice(x.item);
+    const e = newEntry('job', p !== null ? p * x.qty : null, x.item, text, null, x.qty);
+    e.qty = x.qty; b.entries.push(e); ids.push(e.id);
+    said.push((x.qty > 1 ? x.qty + ' \u00D7 ' : '') + x.item + (p !== null ? ' ' + f2(p * x.qty) : ''));
+  });
   save(); renderAll();
-  showMsg(t.workSaved + text + (page !== 'app' ? ' (' + boxLabel(b) + ')' : ''), { boxId: b.id, fields: { workDone: old } });
+  showMsg(t.workSaved + text + (said.length ? t.workItemsOut + said.join(', ') : '') + (page !== 'app' ? ' (' + boxLabel(b) + ')' : ''), { boxId: b.id, fields: { workDone: old }, entryIds: ids });
 }
 // The card mic and the red arrow: a field word fills that field; "קיבלתי ... 6 מזוזות" adds items;
 // otherwise an amount: job spending (a purchase on a supplier card; "שילמתי" = paid, "קיבלתי" = money in).
@@ -3218,7 +3259,7 @@ document.addEventListener('input', e => {
   }
   const f = e.target.dataset && e.target.dataset.f;
   if (f === 'workDone') fitWorkBox(e.target);
-  if (f) { b[f] = f === 'price' ? num(e.target.value) : e.target.value; save(); if (f === 'price' || f === 'name') updateCardNumbers(); }
+  if (f) { b[f] = f === 'price' || f === 'discount' ? num(e.target.value) : e.target.value; save(); if (f === 'price' || f === 'discount' || f === 'name') updateCardNumbers(); }
 });
 
 // ----- item list and expense types (one box, two lists) -----
@@ -3228,11 +3269,18 @@ function drawItems() {
   const t = T(), fromSettings = page === 'settings';
   $('itemsBoxTitle').textContent = listKey === 'items' ? (fromSettings ? t.listCust : t.itemsTitle) : listKey === 'suppItems' ? t.suppItemsTitle : (fromSettings ? t.bizItemsTitle : t.typesTitle);
   $('newItem').placeholder = listKey === 'items' ? t.newItemPh : listKey === 'suppItems' ? t.suppItemPh : t.newTypePh;
+  // a list: the item, a box for its fixed price (optional), and X
+  chips.className = 'chips itemList';
+  const prices = S.prices[listKey] || (S.prices[listKey] = {});
   S[listKey].forEach((it, i) => {
-    const c = document.createElement('span'); c.className = 'chip'; c.textContent = it;
+    const c = document.createElement('div'); c.className = 'itemRow';
+    const n = document.createElement('span'); n.className = 'itemName'; n.textContent = it;
+    const p = document.createElement('input'); p.type = 'number'; p.className = 'itemPrice'; p.min = '0'; p.step = 'any'; p.inputMode = 'decimal'; p.dir = 'ltr';
+    p.placeholder = t.pricePh; p.value = prices[it] > 0 ? prices[it] : ''; p.setAttribute('aria-label', t.pricePh + ' ' + it);
+    p.oninput = () => { const v = num(p.value); if (v > 0) prices[it] = v; else delete prices[it]; save(); };
     const x = document.createElement('button'); x.type = 'button'; x.textContent = 'X';
-    x.onclick = () => { S[listKey].splice(i, 1); save(); drawItems(); };
-    c.appendChild(x); chips.appendChild(c);
+    x.onclick = () => { S[listKey].splice(i, 1); delete prices[it]; save(); drawItems(); };
+    c.appendChild(n); c.appendChild(p); c.appendChild(x); chips.appendChild(c);
   });
 }
 function addItem() { const v = $('newItem').value.trim(); if (!v) return; if (!S[listKey].includes(v)) S[listKey].push(v); $('newItem').value = ''; save(); drawItems(); $('newItem').focus(); }
@@ -3279,7 +3327,7 @@ async function saveFile(name, data, title) {
 }
 function stamp() { return dayKey(new Date()); }
 $('saveFileBtn').onclick = async () => {
-  const data = JSON.stringify({ app: 'melechet-sofer-all', saved: new Date().toISOString(), boxes: S.boxes, items: S.items, suppItems: S.suppItems, names: S.names, own: S.own, expenseTypes: S.expenseTypes, ownPct: S.ownPct }, null, 1);
+  const data = JSON.stringify({ app: 'melechet-sofer-all', saved: new Date().toISOString(), boxes: S.boxes, items: S.items, suppItems: S.suppItems, prices: S.prices, names: S.names, own: S.own, expenseTypes: S.expenseTypes, ownPct: S.ownPct }, null, 1);
   const r = await saveFile('melechet-sofer-backup-' + stamp() + '.json', data);
   $('fileMsg').textContent = r === 'saved' || r === 'shared' ? T().fileSaved : T().saveCancelled;
 };
@@ -3307,6 +3355,7 @@ $('fileInput').onchange = ev => {
     });
     (data.items || []).forEach(i => { if (typeof i === 'string' && i && !S.items.includes(i)) S.items.push(i); });
     (data.suppItems || []).forEach(i => { if (typeof i === 'string' && i && !S.suppItems.includes(i)) S.suppItems.push(i); });
+    if (data.prices && typeof data.prices === 'object') ['items', 'suppItems', 'expenseTypes'].forEach(k => { const src = data.prices[k]; if (src && typeof src === 'object') Object.keys(src).forEach(n => { if (num(src[n]) > 0 && !(S.prices[k][n] > 0)) S.prices[k][n] = num(src[n]); }); });
     (data.expenseTypes || []).forEach(i => { if (typeof i === 'string' && i && !S.expenseTypes.includes(i)) S.expenseTypes.push(i); });
     const haveOwn = new Set(S.own.map(e => e.id));
     (data.own || []).forEach(e => { if (e && e.id && !haveOwn.has(e.id) && num(e.amount)) { S.own.push(e); haveOwn.add(e.id); } });
@@ -3621,6 +3670,8 @@ S.lang = 'he'; // the app is Hebrew only
 if (!Array.isArray(S.own)) S.own = [];
 if (!Array.isArray(S.expenseTypes)) S.expenseTypes = DEFAULT_TYPES.slice();
 if (!Array.isArray(S.suppItems)) S.suppItems = [];
+if (!S.prices || typeof S.prices !== 'object') S.prices = {};
+['items', 'suppItems', 'expenseTypes'].forEach(k => { if (!S.prices[k] || typeof S.prices[k] !== 'object') S.prices[k] = {}; });
 if (S.ownPct === undefined) S.ownPct = 18;
 save();
 applyLang();
