@@ -615,7 +615,7 @@ button.rowMic.listening { background: var(--listen); color: #FFFFFF; }
 /* ===== Customer cards as square tiles (like the Money Tracker) ===== */
 body:not(.compactBoxes) #custHome { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px; padding: 0; background: transparent; border: none; border-radius: 0; overflow: visible; }
 body:not(.compactBoxes) #custHome .tile { position: relative; aspect-ratio: 1 / 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center;
-  padding: 30px 6px 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; }
+  padding: 10px 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; }
 body:not(.compactBoxes) #custHome .tile:hover { background: #FFFFFF; border-color: var(--blue); }
 body:not(.compactBoxes) #custHome .tile .name { font-size: 16px; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
 body:not(.compactBoxes) #custHome .tile .num { font-size: 20px; justify-self: auto; }
@@ -625,6 +625,7 @@ body:not(.compactBoxes) #custHome .tile .rename { inset-inline-start: 4px; inset
 body:not(.compactBoxes) #custHome .tile .removeTile { inset-inline-end: 4px; inset-inline-start: auto; }
 body:not(.compactBoxes) #custHome .emptyGroup { grid-column: 1 / -1; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; }
 #pickTitle[hidden] { display: none; }
+.delCardBtn { display: block; margin: 14px auto 6px; min-height: 44px; padding: 0 20px; font-size: 15px; font-weight: 600; border: 1px solid var(--red); border-radius: 12px; background: var(--surface); color: var(--red); cursor: pointer; }
 #pageTitle { cursor: pointer; border-bottom: 2px dotted var(--line); padding: 0 4px; }
 #pageTitle:hover { border-bottom-color: var(--blue); }
 
@@ -886,7 +887,7 @@ body:not(.compactBoxes) #custHome .emptyGroup { grid-column: 1 / -1; background:
 (function () {
 'use strict';
 // ================= Saved on this device =================
-const APP_VERSION = '1.0.7'; // the one place for the version; shown small at the bottom of the front page
+const APP_VERSION = '1.0.8'; // the one place for the version; shown small at the bottom of the front page
 const KEY = 'melechet-sofer-v2', OLD_KEY = 'melechet-sofer-v1';
 const DEFAULT_ITEMS = ['ציצית', 'טלית', 'תפילין', 'מזוזה', 'ספר תורה', 'בתים', 'רצועות', 'קלף'];
 const DEFAULT_TYPES = ['שכירות', 'חשמל', 'מים', 'ארנונה', 'גז', 'טלפון', 'אינטרנט', 'דלק', 'ביטוח', 'רואה חשבון', 'ציוד משרדי', 'דואר ומשלוחים', 'פרסום', 'משכורת', 'עמלות בנק'];
@@ -1290,10 +1291,12 @@ function renderTiles(el, role) {
     const remove = document.createElement('button');
     remove.type = 'button'; remove.className = 'removeTile'; remove.title = t.removeBox; remove.textContent = 'X';
     remove.onclick = ev => { ev.stopPropagation(); removeBox(b.id); };
-    tile.append(rename, cell(boxLabel(b), 'name'));
+    if (role === 'supplier') tile.appendChild(rename);
+    tile.appendChild(cell(boxLabel(b), 'name'));
     if (role === 'supplier') tile.appendChild(cell(f2(tt.owed), 'num')); // customer tiles show no amount
     if (b.isCustomer && b.isSupplier) tile.appendChild(cell(t.bothWord, 'bothTag'));
-    tile.append(cell(t.opened + showDate(createdDay(b), b.created), 'opened'), remove);
+    tile.appendChild(cell(t.opened + showDate(createdDay(b), b.created), 'opened'));
+    if (role === 'supplier') tile.appendChild(remove);
     el.appendChild(tile);
   });
 }
@@ -1554,7 +1557,8 @@ function renderCard() {
       </div>
       ${C ? `<div class="infoGrid"><label class="wide">${esc(t.priceLbl)}<input id="${pre}-price" data-f="price" type="number" inputmode="decimal" min="0" dir="ltr" value="${num(b.price) || ''}" placeholder="0"></label></div>
         <div class="priceBar" id="priceBar">${priceBarHtml(tt)}</div>` : ''}
-    </div>`;
+    </div>
+    <button type="button" class="delCardBtn" data-act="delCard">${esc(t.removeBox)}</button>`;
   $('cardBody').innerHTML = html;
   const fill = (id, kind) => {
     const el = $(id); if (!el) return;
@@ -3079,6 +3083,7 @@ document.addEventListener('click', e => {
   else if (act === 'add') addMoney(el.dataset.k);
   else if (act === 'addGoods') addGoodsTyped();
   else if (act === 'finish') finishJob();
+  else if (act === 'delCard') removeBox(currentId);
   else if (act === 'role') {
     const b = getBox(currentId); if (!b) return;
     const key = el.dataset.v === 'supplier' ? 'isSupplier' : 'isCustomer', other = key === 'isSupplier' ? 'isCustomer' : 'isSupplier';
