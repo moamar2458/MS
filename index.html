@@ -803,12 +803,12 @@ body:not(.compactBoxes) #custHome .emptyGroup, body:not(.compactBoxes) #suppHome
   <h1 data-t="settingsTitle"></h1>
   <div id="fileBar">
     <div id="bm">
+      <div class="itemsRow"><button class="fileBtn load" type="button" id="itemsBtn" data-t="itemsBtn"></button><button class="itemsMic" type="button" id="itemsMic" aria-label="מיקרופון"><svg class="micSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></svg></button></div>
       <button class="fileBtn" type="button" id="bizSetBtn" data-t="bizSetBtn"></button>
       <button class="fileBtn excel" type="button" id="excelBtn" data-t="excelBtn"></button>
       <button class="fileBtn excel" type="button" id="importBtn" data-t="importBtn"></button>
       <input type="file" id="importFile" accept=".xlsx,.xls,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" hidden>
       <button class="fileBtn" type="button" id="saveFileBtn" data-t="saveFile"></button>
-      <div class="itemsRow"><button class="fileBtn load" type="button" id="itemsBtn" data-t="itemsBtn"></button><button class="itemsMic" type="button" id="itemsMic" aria-label="מיקרופון"><svg class="micSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></svg></button></div>
       <button class="fileBtn load" type="button" id="loadFileBtn" data-t="loadFile"></button>
       <input type="file" id="fileInput" accept=".json,application/json" hidden>
     </div>
@@ -908,7 +908,7 @@ body:not(.compactBoxes) #custHome .emptyGroup, body:not(.compactBoxes) #suppHome
 (function () {
 'use strict';
 // ================= Saved on this device =================
-const APP_VERSION = '1.1.4'; // the one place for the version; shown small at the bottom of the front page
+const APP_VERSION = '1.1.5'; // the one place for the version; shown small at the bottom of the front page
 const KEY = 'melechet-sofer-v2', OLD_KEY = 'melechet-sofer-v1';
 const DEFAULT_ITEMS = ['ציצית', 'טלית', 'תפילין', 'מזוזה', 'ספר תורה', 'בתים', 'רצועות', 'קלף'];
 const DEFAULT_TYPES = ['שכירות', 'חשמל', 'מים', 'ארנונה', 'גז', 'טלפון', 'אינטרנט', 'דלק', 'ביטוח', 'רואה חשבון', 'ציוד משרדי', 'דואר ומשלוחים', 'פרסום', 'משכורת', 'עמלות בנק'];
