@@ -1090,7 +1090,7 @@ body:not(.compactBoxes) #custHome .emptyGroup, body:not(.compactBoxes) #suppHome
 (function () {
 'use strict';
 // ================= Saved on this device =================
-const APP_VERSION = '1.1.37'; // the one place for the version; shown small at the bottom of the front page
+const APP_VERSION = '1.1.38'; // the one place for the version; shown small at the bottom of the front page
 const KEY = 'melechet-sofer-v2', OLD_KEY = 'melechet-sofer-v1';
 const DEFAULT_ITEMS = ['ציצית', 'טלית', 'תפילין', 'מזוזה', 'ספר תורה', 'בתים', 'רצועות', 'קלף'];
 const DEFAULT_TYPES = ['שכירות', 'חשמל', 'מים', 'ארנונה', 'גז', 'טלפון', 'אינטרנט', 'דלק', 'ביטוח', 'רואה חשבון', 'ציוד משרדי', 'דואר ומשלוחים', 'פרסום', 'משכורת', 'עמלות בנק'];
@@ -1176,7 +1176,7 @@ const TEXT = {
   he: {
     appName: 'מלאכת סופר', startExpenses: 'הוצאות', startIncome: 'הכנסות', startNewCard: 'כרטיס / כרטיס חדש', readyMsgLbl: 'הודעת "העבודה מוכנה" ללקוח (וואטסאפ)', readyMsgPh: 'שלום {שם}, העבודה מוכנה. אפשר לבוא לאסוף.', readyMsgHint: 'כותבים פעם אחת. {שם} מתחלף בשם הלקוח.', readyAsk: n => 'לשלוח ל' + n + ' הודעת "העבודה מוכנה" בוואטסאפ?', readySend: 'כן, לשלוח', readySkip: 'לא', readyNoPhone: n => 'אין טלפון ל' + n + '. ההודעה לא נשלחה.', readyDefault: 'שלום {שם}, העבודה מוכנה. אפשר לבוא לאסוף.', cardPickNew: 'כרטיס חדש', cardWhich: 'איזה כרטיס?', noAppFor: 'לא נמצאה בטלפון אפליקציה שפותחת את זה.', onlyInApp: 'אנשי קשר והשיחה האחרונה עובדים רק באפליקציה לאנדרואיד.', noLastCall: 'לא נמצאה שיחה אחרונה.', noCallPerm: 'אין הרשאה לרשימת השיחות.', noContactPerm: 'אין הרשאה לאנשי הקשר.', contactNotFound: n => 'לא מצאתי באנשי הקשר את ' + n + '.', contactWhich: 'איזה איש קשר?', sayNameToo: 'אמרו גם את השם, למשל: השיחה האחרונה משה כהן.', cardFromCall: (n, p) => 'נפתח כרטיס ל' + n + ' עם הטלפון ' + p, phoneAddedTo: n => 'הטלפון נוסף לכרטיס של ' + n, cardOrNewText: 'אמרו שם, או לחצו \"חדש\" והקלידו. שם שיש לו כרטיס פותח אותו, שם חדש פותח כרטיס חדש. באפליקציה אפשר גם: \"השיחה האחרונה משה כהן\" או \"מאנשי קשר דני רופ\".', startHint: 'שם ספק / לקוח',
     enterBtn: 'ניהול כספים', bizBtn: 'ספקים', ownBtn: 'עסק', custBtn: 'לקוחות', settingsTitle: 'הגדרות', incomeList: 'רשימת הכנסות', versionWord: 'גרסה',
-    noCategory: 'ללא קטגוריה', discountLbl: 'הנחה', discountSaved: a => 'נרשמה הנחה: ' + a, ownBoxTitle: 'הוצאות', ownTableTitle: 'הוצאות עסק', pricePh: 'מחיר', workItemsOut: ' · נוסף להוצאות: ', whoTitle: 'של איזה לקוח?', whoText: n => 'לא מצאתי לקוח בשם "' + n + '". זה לקוח מהרשימה, או לקוח חדש?\nלחצו על השם, או אמרו את השם, או אמרו "לקוח חדש".',
+    noCategory: 'ללא קטגוריה', noPrice: 'בלי מחיר (אפשר להוסיף אחר כך)', discountLbl: 'הנחה', discountSaved: a => 'נרשמה הנחה: ' + a, ownBoxTitle: 'הוצאות', ownTableTitle: 'הוצאות עסק', pricePh: 'מחיר', workItemsOut: ' · נוסף להוצאות: ', whoTitle: 'של איזה לקוח?', whoText: n => 'לא מצאתי לקוח בשם "' + n + '". זה לקוח מהרשימה, או לקוח חדש?\nלחצו על השם, או אמרו את השם, או אמרו "לקוח חדש".',
     whoTextNoName: 'לא שמעתי שם של לקוח. זה לקוח מהרשימה, או לקוח חדש?\nלחצו על השם, או אמרו את השם, או אמרו "לקוח חדש".', newCustomerBtn: '+ לקוח חדש', newCustomerWords: ['לקוח חדש', 'לקוחה חדשה', 'חדש', 'חדשה'],
     whatForTitle: n => 'על מה ה-' + n + ' שקל?', whatForText: 'אמרו על מה (המיקרופון פתוח), לחצו על אחד מהרשימה, או ביטול.', newItemAsk: 'פריט חדש, להוסיף לרשימה?', newItemSayAgain: 'אפשר גם להגיד שוב את המילה הנכונה, או "ביטול".', cancelWords: ['ביטול', 'בטל', 'תבטל', 'תבטלי', 'לבטל', 'בטלי'], yesWord: 'כן', noWord: 'לא', yesWords: ['כן', 'להוסיף', 'תוסיף', 'תוסיפי', 'בטח', 'כן להוסיף'], noWords: ['לא', 'לא להוסיף', 'לא צריך'],
     ownTitle: 'עסק - הוצאות העסק', ownHint: 'לחצו ואמרו סוג הוצאה וסכום, למשל "חשמל 450" או "דלק 200 בלי חשבונית"',
@@ -1240,7 +1240,7 @@ const TEXT = {
   en: {
     appName: 'Melechet Sofer', startExpenses: 'Expenses', startIncome: 'Income', startNewCard: 'Card / new card', readyMsgLbl: '"Job ready" message to the customer (WhatsApp)', readyMsgPh: 'Hi {name}, your job is ready to pick up.', readyMsgHint: 'Write it once. {name} becomes the customer\'s name.', readyAsk: n => 'Send ' + n + ' a "job ready" WhatsApp message?', readySend: 'Yes, send', readySkip: 'No', readyNoPhone: n => 'No phone for ' + n + '. The message was not sent.', readyDefault: 'Hi {name}, your job is ready to pick up.', cardPickNew: 'New card', cardWhich: 'Which card?', noAppFor: 'No app on the phone can open this.', onlyInApp: 'Contacts and the last call work only in the Android app.', noLastCall: 'No last call found.', noCallPerm: 'No permission for the call log.', noContactPerm: 'No permission for contacts.', contactNotFound: n => n + ' was not found in contacts.', contactWhich: 'Which contact?', sayNameToo: 'Say the name too, e.g.: last call Moshe Cohen.', cardFromCall: (n, p) => 'New card for ' + n + ' with phone ' + p, phoneAddedTo: n => 'Phone added to ' + n + '\'s card', cardOrNewText: 'Say a name, or tap "New" and type it. A name that has a card opens it; a new name makes a new card.', startHint: 'Supplier / customer name',
     enterBtn: 'Money management', bizBtn: 'Suppliers', ownBtn: 'Business', custBtn: 'Customers', settingsTitle: 'Settings', incomeList: 'Money in', versionWord: 'Version',
-    noCategory: 'No category', discountLbl: 'Discount', discountSaved: a => 'Discount saved: ' + a, ownBoxTitle: 'Spending', ownTableTitle: 'Business spending', pricePh: 'Price', workItemsOut: ' · Added to spending: ', whoTitle: 'Which customer?', whoText: n => 'I found no customer called "' + n + '". Is it a customer from the list, or a new customer?\nTap the name, say the name, or say "new customer".',
+    noCategory: 'No category', noPrice: 'no price (add it later)', discountLbl: 'Discount', discountSaved: a => 'Discount saved: ' + a, ownBoxTitle: 'Spending', ownTableTitle: 'Business spending', pricePh: 'Price', workItemsOut: ' · Added to spending: ', whoTitle: 'Which customer?', whoText: n => 'I found no customer called "' + n + '". Is it a customer from the list, or a new customer?\nTap the name, say the name, or say "new customer".',
     whoTextNoName: 'I did not hear a customer name. Is it a customer from the list, or a new customer?\nTap the name, say the name, or say "new customer".', newCustomerBtn: '+ New customer', newCustomerWords: ['new customer', 'new'],
     whatForTitle: n => 'What were the ' + n + ' for?', whatForText: 'Say what it was for (the mic is on), tap one from the list, or Cancel.', newItemAsk: 'New item, add it to the list?', newItemSayAgain: 'You can also say the right word again, or "cancel".', cancelWords: ['cancel', 'stop'], yesWord: 'Yes', noWord: 'No', yesWords: ['yes', 'add', 'add it'], noWords: ['no', 'do not add'],
     ownTitle: 'Business - own spending', ownHint: 'Press and say a spending type and an amount, e.g. "electricity 450"',
@@ -2881,7 +2881,7 @@ function addTo(b, kind, amount, item, sentence, createdBox, qty, ownPrice) {
   b.entries.push(e);
   save(); renderAll();
   const many = (kind === 'buy' || kind === 'job') && qty > 1 ? qty + ' \u00D7 ' : ''; // the amount is the whole line's, the count goes with the item
-  const what = kind === 'goods' ? qty + ' \u00D7 ' + item : f2(amount) + ' - ' + t.kinds[kind] + (item ? ' - ' + many + item : many ? ' - ' + many.trim() : '');
+  const what = kind === 'goods' ? qty + ' \u00D7 ' + item : (amount == null ? t.noPrice : f2(amount)) + ' - ' + t.kinds[kind] + (item ? ' - ' + many + item : many ? ' - ' + many.trim() : '');
   const text = (createdBox ? t.newCardAdded + boxLabel(b) + '. ' : '') + (roleAdded ? t.alsoRole(boxLabel(b), role === 'isSupplier' ? t.supplierWord : t.customerWord) : '') + t.saved + what + ' (' + boxLabel(b) + ')';
   showMsg(text, { boxId: b.id, entryId: e.id, createdBox: !!createdBox, roleAdded: roleAdded });
 }
@@ -2970,7 +2970,9 @@ async function handleFront(sentence, mic) {
   }
   const a = analyzeQty(sentence);
   const fixed = a.amount === null && a.item && mic === 'out' ? itemPrice(a.item) : null; // red mic, no price said: the fixed price
-  if (a.amount === null && fixed === null) { showMsg(t.heardWord + ' "' + sentence + '" ' + t.noAmount); return; } // an item without an amount is never money
+  // spending (red mic, or "נתתי") may have no price: it is saved without one, the price can be added later
+  const spendNoPrice = (mic === 'out' || verb === 'out') && verb !== 'income' && verb !== 'pay' && !!(a.item || a.rest);
+  if (a.amount === null && fixed === null && !spendNoPrice) { showMsg(t.heardWord + ' "' + sentence + '" ' + t.noAmount); return; } // an item without an amount is never money
   // Red mic (הוצאות): for now ONLY customers - job spending on a customer's card. It never opens or uses a supplier card.
   // Green mic: money in from a customer. A name that is not found is never made into a new card by itself: a list asks.
   const moneyIn = verb === 'income' || verb === 'goods' || (verb === null && mic === 'in');
@@ -2989,9 +2991,11 @@ async function handleFront(sentence, mic) {
     if (!r) { showMsg(t.pickCancelled); return; }
     if (!item) { const left = itemWords || (r.byName ? withoutName(nameRest, r.box) : ''); if (left) item = await newItemQuestion(left); }
     const kindF = moneyIn && verb !== 'out' && verb !== 'pay' ? 'income' : 'job';
-    if (item === '' && kindF === 'job') item = await askWhatFor(a.amount !== null ? a.amount : fixed, 'items'); // spending: what was it for?
+    const unitF = a.amount !== null ? a.amount : fixed;
+    if (item === '' && kindF === 'job' && unitF === null) { showMsg(cancelLine(r) && t.heardWord + ' "' + sentence + '" ' + t.noAmount); return; } // no item and no price: nothing to save
+    if (item === '' && kindF === 'job') item = await askWhatFor(unitF, 'items'); // spending: what was it for?
     if (item === null) { showMsg(cancelLine(r)); return; }
-    if (kindF === 'job') { const q = a.qty || 1, unit = a.amount !== null ? a.amount : fixed; addTo(r.box, 'job', unit * q, item, sentence, r.created, q, a.amount !== null); return; }
+    if (kindF === 'job') { const q = a.qty || 1; addTo(r.box, 'job', unitF === null ? null : unitF * q, item, sentence, r.created, q, a.amount !== null); return; }
     if (a.amount === null) { showMsg(t.heardWord + ' "' + sentence + '" ' + t.noAmount); return; }
     addTo(r.box, kindF, a.amount, item, sentence, r.created);
     return;
@@ -3014,6 +3018,7 @@ async function handleFront(sentence, mic) {
   if (!sItem && sni.item) sItem = await newItemQuestion(sni.item);
   if (sItem === '' && (kind === 'buy' || kind === 'job') && a.amount !== null) sItem = await askWhatFor(a.amount, 'items'); // what was it for?
   if (sItem === null) { showMsg(cancelLine({ created: created, box: b })); return; }
+  if (a.amount === null && !sItem) { showMsg(cancelLine({ created: created, box: b }) && t.heardWord + ' "' + sentence + '" ' + t.noAmount); return; }
   addTo(b, kind, a.amount, sItem, sentence, created, kind === 'buy' ? a.qty : undefined);
 }
 // A work sentence on a front mic: find the customer named in it, then add it to "העבודה שבוצעה".
@@ -3425,7 +3430,9 @@ async function handleCard(sentence) {
   }
   // spending with no price said: the item's fixed price from רשימת פריטים
   const fixed = a.amount === null && a.item && verb !== 'income' && verb !== 'goods' && b.isCustomer ? itemPrice(a.item) : null;
-  if (a.amount === null && fixed === null) { setHeard(t.heardWord + ' "' + sentence + '" ' + t.noAmount); return; } // an item without an amount is never money
+  // spending or a purchase with no price: saved without one (the price can be added later); money in always needs an amount
+  const spendNoPrice = verb !== 'income' && verb !== 'goods' && verb !== 'pay' && !!(a.item || a.rest);
+  if (a.amount === null && fixed === null && !spendNoPrice) { setHeard(t.heardWord + ' "' + sentence + '" ' + t.noAmount); return; } // an item without an amount is never money
   let kind;
   if (supOnly) kind = verb === 'pay' ? 'pay' : 'buy';
   else if (verb === 'income' || verb === 'goods') kind = 'income'; // "נכנס 1000", "קיבלתי 500": money in (a supplier card becomes a customer too)
@@ -3437,12 +3444,14 @@ async function handleCard(sentence) {
   // an item that is not on the list: one question, "פריט חדש, להוסיף לרשימה?"
   let item = a.item || (a.rest ? await newItemQuestion(a.rest) : '');
   // spending with an amount and no item ("200 שקל"): ask what it was for
-  if (item === '' && (kind === 'job' || kind === 'buy')) item = await askWhatFor(a.amount !== null ? a.amount : fixed, 'items');
+  const unitC = a.amount !== null ? a.amount : fixed;
+  if (item === '' && unitC === null) { setHeard(t.heardWord + ' "' + sentence + '" ' + t.noAmount); return; }
+  if (item === '' && (kind === 'job' || kind === 'buy')) item = await askWhatFor(unitC, 'items');
   if (item === null) { setHeard(t.pickCancelled); return; }
   if (!getBox(b.id)) return;
   // spending: the price said (or the fixed price) for one, times how many
-  if (kind === 'job') { const q = a.qty || 1, unit = a.amount !== null ? a.amount : fixed; addTo(b, 'job', unit * q, item, sentence, false, q, a.amount !== null); return; }
-  if (a.amount === null) { setHeard(t.heardWord + ' "' + sentence + '" ' + t.noAmount); return; }
+  if (kind === 'job') { const q = a.qty || 1; addTo(b, 'job', unitC === null ? null : unitC * q, item, sentence, false, q, a.amount !== null); return; }
+  if (a.amount === null && kind !== 'buy') { setHeard(t.heardWord + ' "' + sentence + '" ' + t.noAmount); return; }
   addTo(b, kind, a.amount, item, sentence, false, kind === 'buy' ? a.qty : undefined);
 }
 async function addMoney(kind) {
@@ -3450,7 +3459,7 @@ async function addMoney(kind) {
   const answer = await askText(kind === 'pay' ? t.payPlaceholder : kind === 'job' ? t.jobPlaceholder : kind === 'buy' ? t.buyPlaceholder : t.addPlaceholder, '');
   if (answer === null || !answer.trim()) return;
   const a = analyzeQty(answer, true); // typed into a money box: a number is the amount
-  if (a.amount === null) { setHeard(t.notNumber); return; }
+  if (a.amount === null && !((kind === 'job' || kind === 'buy') && (a.item || a.rest))) { setHeard(t.notNumber); return; } // spending may have no price yet
   addTo(b, kind, a.amount, a.item || a.rest, answer.trim(), false, kind === 'buy' ? a.qty : undefined);
 }
 async function addGoodsTyped() {
@@ -3492,7 +3501,6 @@ async function handleOwn(sentence, quiet) {
   const clean = sentence.replace(/(בלי|ללא|אין|עם)\s+חשבונית( מס)?/g, ' ');
   const toks = normalize(clean).trim().split(' ').filter(Boolean);
   const amount = takeAmount(toks);
-  if (amount === null) { if (!quiet) showMsg(t.heardWord + ' "' + sentence + '" ' + t.noAmount); return null; }
   const found = takeItemAt(toks, [], S.expenseTypes);
   let rest = toks.filter(w => !FILLER.has(w) && numWord(w) === null && !['הוצאה', 'הוצאת', 'עסק', 'שילמתי', 'תשלום'].includes(w)).join(' ').trim();
   // The category (expense type) is optional and never asked: one from the list, or none ("ללא קטגוריה" in the summary).
@@ -3504,6 +3512,8 @@ async function handleOwn(sentence, quiet) {
     if (ans !== rest) rest = ans; // the right word said again ("מים" after "מייל"): that type, no new one
     if (S.expenseTypes.includes(rest)) type = rest;
   }
+  // no amount and no words: nothing to save. Words with no amount: saved with no price, it can be added later.
+  if (amount === null && !type && !rest) { if (!quiet) showMsg(t.heardWord + ' "' + sentence + '" ' + t.noAmount); return null; }
   // only an amount ("200 שקל"): ask what it was for, never "ללא קטגוריה" by itself
   if (!type && !rest) {
     const ans = await askWhatFor(amount, 'expenseTypes');
@@ -3517,7 +3527,7 @@ async function handleOwn(sentence, quiet) {
   S.own.push(e);
   save(); renderAll();
   if (quiet) return e;
-  showMsg(t.saved + f2(amount) + ' - ' + (type || e.detail || catName(e)) + (type && e.detail ? ' (' + e.detail + ')' : ''), { own: true, entryId: e.id, addedType: addedType });
+  showMsg(t.saved + (amount === null ? t.noPrice : f2(amount)) + ' - ' + (type || e.detail || catName(e)) + (type && e.detail ? ' (' + e.detail + ')' : ''), { own: true, entryId: e.id, addedType: addedType });
 }
 // A type just added to סוגי הוצאות: lines saved with that word and no type now belong to it.
 function linkType(v) {
@@ -3565,7 +3575,7 @@ function renderOwn() {
     const tr = document.createElement('tr');
     const ty = document.createElement('td'); ty.textContent = (e.type && catName(e) === e.type ? e.type + (e.detail ? ' \u00B7 ' + e.detail : '') : e.detail || catName(e));
     const d = document.createElement('td'); d.className = 'd'; putDate(d, e.day, e.date);
-    const am = document.createElement('td'); am.className = 'q personal'; am.textContent = '-' + f2(e.amount);
+    const am = document.createElement('td'); am.className = 'q personal'; am.textContent = e.amount == null || e.amount === '' ? '\u2014' : '-' + f2(e.amount); // no price yet: a dash
     const inv = document.createElement('td'); inv.className = 'q';
     const ch = document.createElement('input'); ch.type = 'checkbox'; ch.checked = !!e.invoice; ch.id = 'oinv-' + e.id; ch.setAttribute('aria-label', t.invoice);
     ch.onchange = () => { e.invoice = ch.checked; save(); renderOwnNumbers(); renderOwnSummary(); };
