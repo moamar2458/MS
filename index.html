@@ -115,17 +115,25 @@ body.compactBoxes .groupTitle { margin-top: 4px; font-size: 14px; }
 .histRow button { padding: 3px 8px; font-size: 13px; border: none; border-radius: 6px; background: #4a6cf7; color: white; cursor: pointer; }
 .panelTitle { cursor: pointer; user-select: none; }
 /* סיכום העבודה open: two tabs on top; the chosen one opens down into the table as one shape */
-#jobSummary .sumTabs, #jobSummary .sumBody { display: none; }
-body #jobSummary.panel:not(.closed) { border: none; background: transparent; padding: 0; }
-#jobSummary:not(.closed) > .panelTitle { display: none; }
-#jobSummary:not(.closed) .sumTabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end; padding: 0 18px; }
-#jobSummary:not(.closed) .sumBody { display: block; background: var(--surface); border: 2px solid var(--ink); border-radius: 20px; padding: 14px; position: relative; z-index: 1; }
-#jobSummary .sumTab { min-height: 52px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--muted); font-family: var(--body); font-size: 16px; font-weight: 700; cursor: pointer; margin-bottom: 8px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 10px; }
-#jobSummary .sumTab::before { content: ''; width: 10px; height: 10px; border-radius: 5px; background: var(--goldLine); flex: none; }
-#jobSummary .sumTab[data-v=owed]::before { background: var(--red); }
-#jobSummary .sumTab.active { color: var(--ink); border: 2px solid var(--ink); border-bottom: none; border-end-start-radius: 0; border-end-end-radius: 0; margin-bottom: -2px; padding-bottom: 2px; position: relative; z-index: 2; min-height: 58px; }
-#jobSummary .sumPart { display: none; }
-#jobSummary.tabSummary .sumSummary, #jobSummary.tabOwed .sumOwed { display: block; }
+#jobSummary .sumTabs, #suppSummary .sumTabs, #jobSummary .sumBody, #suppSummary .sumBody { display: none; }
+body #jobSummary.panel:not(.closed), body #suppSummary.panel:not(.closed) { border: none; background: transparent; padding: 0; }
+#jobSummary:not(.closed) > .panelTitle, #suppSummary:not(.closed) > .panelTitle { display: none; }
+#jobSummary:not(.closed) .sumTabs, #suppSummary:not(.closed) .sumTabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end; padding: 0 30px; }
+#jobSummary:not(.closed) .sumBody, #suppSummary:not(.closed) .sumBody { display: block; background: var(--surface); border: 2px solid var(--ink); border-radius: 18px; padding: 14px; position: relative; z-index: 1; }
+#jobSummary .sumTab, #suppSummary .sumTab { min-height: 52px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--muted); font-family: var(--body); font-size: 16px; font-weight: 700; cursor: pointer; margin-bottom: 8px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 10px; }
+#jobSummary .sumTab::before, #suppSummary .sumTab::before { content: ''; width: 10px; height: 10px; border-radius: 5px; background: var(--goldLine); flex: none; }
+#jobSummary .sumTab[data-v=owed]::before, #suppSummary .sumTab[data-v=owed]::before { background: var(--red); }
+#jobSummary .sumTab.active, #suppSummary .sumTab.active { color: var(--ink); border: 2px solid var(--ink); border-bottom: none; border-end-start-radius: 0; border-end-end-radius: 0; margin-bottom: -2px; padding-bottom: 2px; position: relative; z-index: 2; min-height: 58px; }
+#jobSummary .sumPart, #suppSummary .sumPart { display: none; }
+#jobSummary.tabSummary .sumSummary, #suppSummary.tabSummary .sumSummary, #jobSummary.tabOwed .sumOwed, #suppSummary.tabOwed .sumOwed { display: block; }
+/* 1.1.33: the open tab flows into the table with rounded inside corners (no sharp corner anywhere) */
+#jobSummary .sumTab, #suppSummary .sumTab { position: relative; }
+#jobSummary .sumTab .flare, #suppSummary .sumTab .flare { display: none; }
+#jobSummary .sumTab.active .flare, #suppSummary .sumTab.active .flare { display: block; position: absolute; bottom: 0; width: 12px; height: 12px; pointer-events: none;
+  background: radial-gradient(circle at var(--fx) 0, transparent 9.5px, var(--ink) 10px, var(--ink) 11.5px, var(--surface) 12px); }
+#jobSummary .sumTab.active .flare.r, #suppSummary .sumTab.active .flare.r { right: -12px; --fx: 100%; }
+#jobSummary .sumTab.active .flare.l, #suppSummary .sumTab.active .flare.l { left: -12px; --fx: 0%; }
+#jobSummary .sumTab > span, #suppSummary .sumTab > span { pointer-events: none; }
 .owedRow { display: grid; grid-template-columns: minmax(0, 1.45fr) repeat(4, minmax(0, 1fr)); gap: 3px; align-items: center; padding: 9px 2px; border-bottom: 1px solid var(--line2); font-size: 13px; }
 .owedRow.head .num { white-space: normal; line-height: 1.15; }
 .owedRow .num { text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -146,7 +154,8 @@ body #jobSummary.panel:not(.closed) { border: none; background: transparent; pad
 .owedLink { display: block; text-align: center; padding: 10px; border-radius: 10px; background: var(--greenSoft); color: var(--greenText); font-weight: 700; text-decoration: none; border: 1px solid #B9DCC4; }
 .owedLink.mail { background: var(--blueSoft); color: var(--blue); border-color: #C5D0E6; }
 .owedLink.done { opacity: .5; }
-#jobSummary.tabOwed .sumBody { padding: 12px 8px; }
+#jobSummary.tabOwed .sumBody, #suppSummary.tabOwed .sumBody { padding: 12px 8px; }
+.owedRow.supRow { grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr)); }
 .owedRow.head { font-size: 13px; color: var(--muted); font-weight: 700; padding-top: 0; }
 .owedRow.clickRow { cursor: pointer; }
 .owedRow.clickRow:hover { background: var(--redSoft); }
@@ -823,10 +832,11 @@ body:not(.compactBoxes) #custHome .emptyGroup, body:not(.compactBoxes) #suppHome
 #cardCards .vatBox h3 { margin-inline-start: auto !important; padding-inline-start: 2px; }
 #cardCards .vatBox .pctBox { width: 23px; height: 28px; font-size: 13px; padding: 0 1px; }
 #cardCards .vatBox h3 { font-size: 10.5px; flex: none; }
-#cardCards .vatBox .amount { font-size: 18px; margin-inline-start: 5px; font-weight: 700; flex: none; letter-spacing: -.3px; }
+#cardCards .vatBox .amount { font-size: 18px; margin-inline-start: 0; font-weight: 700; flex: none; letter-spacing: -.3px; }
 #cardCards .vatBox.vatOff h3, #cardCards .vatBox.vatOff .amount { opacity: .45; }
 #cardCards .vatBox .amount { direction: ltr; unicode-bidi: isolate; }
 #cardCards .vatBox .amount small { font-size: .55em; }
+#cardCards .vatBox h3 { padding-inline-end: 7px; }
 @media (max-width: 420px) { #app .col.in, #app .col.out { padding-left: 3px; padding-right: 3px; } }
 
 </style>
@@ -862,12 +872,21 @@ body:not(.compactBoxes) #custHome .emptyGroup, body:not(.compactBoxes) #suppHome
   <div class="home" id="suppHome"></div>
   <div class="summaryBox panel closed" id="suppSummary">
     <h2 class="sideTitle jobColor panelTitle" data-act="panel" data-v="supp" data-t="suppSummaryTitle"></h2>
-    <div class="viewTabs">
-      <button type="button" class="viewTab" data-act="bizView" data-v="day" data-t="daily"></button>
-      <button type="button" class="viewTab" data-act="bizView" data-v="week" data-t="weekly"></button>
-      <button type="button" class="viewTab" data-act="bizView" data-v="month" data-t="monthly"></button>
+    <div class="sumTabs">
+      <button type="button" class="sumTab" data-act="suppTab" data-v="summary"><span data-t="suppSummaryTitle"></span><i class="flare r"></i><i class="flare l"></i></button>
+      <button type="button" class="sumTab" data-act="suppTab" data-v="owed"><span data-t="suppOwedTitle"></span><i class="flare r"></i><i class="flare l"></i></button>
     </div>
-    <div class="summaryList" id="suppSummaryList"></div>
+    <div class="sumBody">
+      <div class="sumPart sumSummary">
+        <div class="viewTabs">
+          <button type="button" class="viewTab" data-act="bizView" data-v="day" data-t="daily"></button>
+          <button type="button" class="viewTab" data-act="bizView" data-v="week" data-t="weekly"></button>
+          <button type="button" class="viewTab" data-act="bizView" data-v="month" data-t="monthly"></button>
+        </div>
+        <div class="summaryList" id="suppSummaryList"></div>
+      </div>
+      <div class="sumPart sumOwed"><div class="summaryList" id="suppOwedList"></div></div>
+    </div>
   </div>
 </div>
 
@@ -916,8 +935,8 @@ body:not(.compactBoxes) #custHome .emptyGroup, body:not(.compactBoxes) #suppHome
   <div class="summaryBox panel closed" id="jobSummary">
     <h2 class="sideTitle jobColor panelTitle" data-act="panel" data-v="summary" data-t="jobSummaryTitle"></h2>
     <div class="sumTabs">
-      <button type="button" class="sumTab" data-act="sumTab" data-v="summary" data-t="jobSummaryTitle"></button>
-      <button type="button" class="sumTab" data-act="sumTab" data-v="owed" data-t="owedTitle"></button>
+      <button type="button" class="sumTab" data-act="sumTab" data-v="summary"><span data-t="jobSummaryTitle"></span><i class="flare r"></i><i class="flare l"></i></button>
+      <button type="button" class="sumTab" data-act="sumTab" data-v="owed"><span data-t="owedTitle"></span><i class="flare r"></i><i class="flare l"></i></button>
     </div>
     <div class="sumBody">
       <div class="sumPart sumSummary">
@@ -1048,7 +1067,7 @@ body:not(.compactBoxes) #custHome .emptyGroup, body:not(.compactBoxes) #suppHome
 (function () {
 'use strict';
 // ================= Saved on this device =================
-const APP_VERSION = '1.1.32'; // the one place for the version; shown small at the bottom of the front page
+const APP_VERSION = '1.1.33'; // the one place for the version; shown small at the bottom of the front page
 const KEY = 'melechet-sofer-v2', OLD_KEY = 'melechet-sofer-v1';
 const DEFAULT_ITEMS = ['ציצית', 'טלית', 'תפילין', 'מזוזה', 'ספר תורה', 'בתים', 'רצועות', 'קלף'];
 const DEFAULT_TYPES = ['שכירות', 'חשמל', 'מים', 'ארנונה', 'גז', 'טלפון', 'אינטרנט', 'דלק', 'ביטוח', 'רואה חשבון', 'ציוד משרדי', 'דואר ומשלוחים', 'פרסום', 'משכורת', 'עמלות בנק'];
@@ -1143,7 +1162,7 @@ const TEXT = {
     typeAdded: n => '"' + n + '" נוסף לסוגי ההוצאות.', typeExists: n => '"' + n + '" כבר ברשימה.',
     colType: 'סוג', colAmount: 'סכום', newCardBtn: '+ כרטיס חדש', newCardTitle: 'כרטיס חדש', newWordBtn: 'חדש', newCardText: 'לחצו "חדש" והקלידו שם, או אמרו "חדש" ואת השם, למשל: חדש דני מנדלסון.', newSupplierBtn: '+ כרטיס ספק חדש', customers: 'לקוחות', suppliers: 'ספקים',
     noCustomers: 'עדיין אין לקוחות.', noSuppliers: 'עדיין אין ספקים.', opened: 'נפתח ב-',
-    jobSummaryTitle: 'סיכום העבודה', owedTitle: 'לקוחות חייבים', owedCust: 'לקוח', owedAmt: 'חייב', owedToPay: 'מחיר עבודה', owedPaid: 'שילם', owedSpent: 'הוצאות', owedAll: 'סמן הכל',
+    jobSummaryTitle: 'סיכום העבודה', owedTitle: 'לקוחות חייבים', suppOwedTitle: 'חייב לספקים', suppOwedSupp: 'ספק', suppOwedNone: 'אין חוב לאף ספק כרגע.', owedCust: 'לקוח', owedAmt: 'חייב', owedToPay: 'מחיר עבודה', owedPaid: 'שילם', owedSpent: 'הוצאות', owedAll: 'סמן הכל',
     owedMsgPh: 'הודעה ללקוחות שסומנו. אפשר לכתוב {שם} ו-{סכום}, למשל: שלום {שם}, נשאר לתשלום {סכום} ש"ח.', owedWa: 'וואטסאפ', owedEmail: 'מייל', owedSubject: 'תשלום',
     owedPickFirst: 'סמנו קודם לקוחות ברשימה.', owedWriteFirst: 'כתבו קודם הודעה.', owedNoPhone: 'אין טלפון ל: ', owedNoEmail: 'אין מייל ל: ', owedTapEach: 'לחצו על כל לקוח לשליחה:', owedNone: 'אף לקוח לא חייב כרגע.', historyTitle: 'היסטוריה - עבודות שהסתיימו', daily: 'יומי', weekly: 'שבועי', monthly: 'חודשי',
     suppSummaryTitle: 'סיכום ספקים', colBought: 'קניות', colPaid: 'שילמתי', colOwed: 'נשאר לשלם', colVatIn: 'מע"מ לקיזוז',
@@ -1169,7 +1188,7 @@ const TEXT = {
     addPlaceholder: 'הוסיפו סכום (אפשר גם פריט, למשל "תפילין 1200")', jobPlaceholder: 'הוסיפו הוצאת עבודה (אפשר גם פריט, למשל "בתים 300")', buyPlaceholder: 'הוסיפו קנייה: כמות, פריט וסכום, למשל "2 קלף 1200"', payPlaceholder: 'כמה שילמתי לספק?',
     editTitle: 'תיקון', editByVoice: 'תיקון בקול', changed: 'שונה: ', editNames: { qty: 'כמות', item: 'פריט', amount: 'סכום', type: 'סוג' }, editHow: 'לא הבנתי מה לשנות. אמרו למשל: "כמות 3", "פריט קלף", "סכום 1200".', editPrompt: 'תקנו את הסכום (כרגע ', editQty: 'תקנו את הכמות (כרגע ', notNumber: 'זה לא מספר, שום דבר לא השתנה.', corrected: 'תוקן ל-',
     typeFirst: 'הקלידו פריט וסכום ואז לחצו על החץ.', saved: 'נשמר: ', undo: 'ביטול', undone: 'בוטל. שום דבר לא נשמר.',
-    heardWord: 'שמעתי', noAmount: 'אבל לא מצאתי סכום. נסו שוב.', listening: 'מקשיב...', processing: 'רגע, מבין מה נאמר...', cantHear: 'לא שמעתי. נסו שוב.',
+    numAsk: n => 'המספר ' + n + ' - זה סכום בשקלים או כמות?', numMoney: n => n + ' שקל', numQty: n => 'כמות ' + n, heardWord: 'שמעתי', noAmount: 'אבל לא מצאתי סכום. נסו שוב.', listening: 'מקשיב...', processing: 'רגע, מבין מה נאמר...', cantHear: 'לא שמעתי. נסו שוב.',
     noVoice: 'זיהוי קול לא נתמך כאן. הקלידו ולחצו על החץ.', noVoiceApp: 'זיהוי הדיבור של הטלפון לא זמין. בדקו שאפליקציית Google מותקנת ושיש בה עברית.', micBlocked: 'אין גישה למיקרופון. אפשרו אותו בתפריט ההרשאות של הדף.',
     newCardAdded: 'נפתח כרטיס חדש: ', alsoRole: (n, r) => n + ' הוא עכשיו גם ' + r + '. ',
     noName: 'שמעתי סכום אבל לא שם. אמרו גם שם.', noItem: 'לא מצאתי פריט מהרשימה.', fieldNames: { phone: 'טלפון', email: 'מייל', address: 'כתובת' },
@@ -1207,7 +1226,7 @@ const TEXT = {
     typeAdded: n => '"' + n + '" was added to the spending types.', typeExists: n => '"' + n + '" is already on the list.',
     colType: 'Type', colAmount: 'Amount', newCardBtn: '+ New card', newCardTitle: 'New card', newWordBtn: 'New', newCardText: 'Tap "New" and type a name, or say "new" and the name, e.g.: new Danny Mendelson.', newSupplierBtn: '+ New supplier card', customers: 'Customers', suppliers: 'Suppliers',
     noCustomers: 'No customers yet.', noSuppliers: 'No suppliers yet.', opened: 'Opened on ',
-    jobSummaryTitle: 'Job summary', owedTitle: 'Customers who owe', owedCust: 'Customer', owedAmt: 'Owes', owedToPay: 'Job price', owedPaid: 'Paid', owedSpent: 'Spent', owedAll: 'Select all',
+    jobSummaryTitle: 'Job summary', owedTitle: 'Customers who owe', suppOwedTitle: 'I owe suppliers', suppOwedSupp: 'Supplier', suppOwedNone: 'No supplier is owed anything right now.', owedCust: 'Customer', owedAmt: 'Owes', owedToPay: 'Job price', owedPaid: 'Paid', owedSpent: 'Spent', owedAll: 'Select all',
     owedMsgPh: 'A message to the ticked customers. You can write {name} and {amount}, e.g.: Hi {name}, {amount} is still due.', owedWa: 'WhatsApp', owedEmail: 'Email', owedSubject: 'Payment',
     owedPickFirst: 'Tick customers on the list first.', owedWriteFirst: 'Write a message first.', owedNoPhone: 'No phone for: ', owedNoEmail: 'No email for: ', owedTapEach: 'Tap each customer to send:', owedNone: 'No customer owes anything right now.', historyTitle: 'History - finished jobs', daily: 'Daily', weekly: 'Weekly', monthly: 'Monthly',
     suppSummaryTitle: 'Supplier summary', colBought: 'Bought', colPaid: 'Paid', colOwed: 'Left to pay', colVatIn: 'VAT to deduct',
@@ -1233,7 +1252,7 @@ const TEXT = {
     addPlaceholder: 'Add an amount (you can add an item, e.g. "tefillin 1200")', jobPlaceholder: 'Add job spending (you can add an item, e.g. "batim 300")', buyPlaceholder: 'Add a purchase (you can add an item, e.g. "klaf 1200")', payPlaceholder: 'How much did I pay the supplier?',
     editTitle: 'Correct', editByVoice: 'Correct by voice', changed: 'Changed: ', editNames: { qty: 'quantity', item: 'item', amount: 'amount', type: 'type' }, editHow: 'I did not understand what to change. Say for example: "quantity 3", "item parchment", "amount 1200".', editPrompt: 'Correct the amount (now ', editQty: 'Correct the quantity (now ', notNumber: 'That is not a number, nothing changed.', corrected: 'Corrected to ',
     typeFirst: 'Type an item and amount, then press the arrow.', saved: 'Saved: ', undo: 'Undo', undone: 'Undone. Nothing was saved.',
-    heardWord: 'I heard', noAmount: 'but found no amount. Try again.', listening: 'Listening...', processing: 'One moment, working out the words...', cantHear: 'I did not hear anything. Try again.',
+    numAsk: n => 'The number ' + n + ' - is it money or how many?', numMoney: n => n + ' shekels', numQty: n => n + ' items', heardWord: 'I heard', noAmount: 'but found no amount. Try again.', listening: 'Listening...', processing: 'One moment, working out the words...', cantHear: 'I did not hear anything. Try again.',
     noVoice: 'Voice is not supported here. Type and press the arrow.', noVoiceApp: 'The phone speech recognition is not available. Check that the Google app is installed with Hebrew.', micBlocked: 'No access to the microphone. Allow it in the page permissions menu.',
     newCardAdded: 'New card opened: ', alsoRole: (n, r) => n + ' is now also a ' + r.toLowerCase() + '. ',
     noName: 'I heard an amount but no name. Say a name too.', noItem: 'No item from the list was found.', fieldNames: { phone: 'phone', email: 'email', address: 'address' },
@@ -1503,6 +1522,9 @@ function applyPanels() {
   document.querySelectorAll('[data-act=sumTab]').forEach(b => { b.classList.toggle('active', b.dataset.v === sumTab); b.setAttribute('aria-pressed', b.dataset.v === sumTab); });
   $('historyBox').classList.toggle('closed', openPanel !== 'history');
   $('suppSummary').classList.toggle('closed', !suppPanelOpen);
+  $('suppSummary').classList.toggle('tabSummary', suppTab === 'summary');
+  $('suppSummary').classList.toggle('tabOwed', suppTab === 'owed');
+  document.querySelectorAll('[data-act=suppTab]').forEach(b => { b.classList.toggle('active', b.dataset.v === suppTab); b.setAttribute('aria-pressed', b.dataset.v === suppTab); });
   $('ownSummary').classList.toggle('closed', !ownPanelOpen);
   document.querySelectorAll('[data-act=ownView]').forEach(b => b.classList.toggle('active', b.dataset.v === ownView));
   document.body.classList.toggle('compactBoxes', (page === 'cust' && openPanel !== null) || (page === 'biz' && suppPanelOpen));
@@ -1625,7 +1647,7 @@ function renderSideSummary(boxEl, side, view, rerender) {
     boxEl.appendChild(total);
   });
 }
-let sumTab = 'summary';
+let sumTab = 'summary', suppTab = 'summary';
 function renderSummaries() { renderSideSummary($('jobSummaryList'), 'customer', jobView, renderSummaries); renderOwed(); }
 // לקוחות חייבים: job price - discount - paid, right now; only who owes more than 0 (no job price = not on it)
 const owedSel = new Set();
@@ -2136,7 +2158,33 @@ async function removeBox(id) {
 }
 
 // ----- suppliers page: its own summary -----
-function renderBiz() { renderSideSummary($('suppSummaryList'), 'supplier', bizView, renderBiz); }
+function renderBiz() { renderSideSummary($('suppSummaryList'), 'supplier', bizView, renderBiz); renderSuppOwed(); }
+// חייב לספקים: what I bought - what I paid, right now; only suppliers I owe more than 0
+function renderSuppOwed() {
+  const t = T(), el = $('suppOwedList'); if (!el) return;
+  el.innerHTML = '';
+  const list = S.boxes.filter(b => hasRole(b, 'supplier')).map(b => ({ b, tt: boxTotals(b) })).filter(x => x.tt.buy - x.tt.pay > 0.005)
+    .sort((x, y) => (y.tt.buy - y.tt.pay) - (x.tt.buy - x.tt.pay));
+  if (!list.length) { el.appendChild(cell(t.suppOwedNone, 'owedEmpty')); return; }
+  const f2 = v => { const r = Math.round(v * 100) / 100; return Number.isInteger(r) ? r.toLocaleString('en-US') : r.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+  const head = document.createElement('div'); head.className = 'owedRow supRow head';
+  head.append(cell(t.suppOwedSupp, 'owedNameCell'), cell(t.colBought, 'num'), cell(t.colPaid, 'num'), cell(t.owedAmt, 'num'));
+  el.appendChild(head);
+  const sum = { a: 0, p: 0, o: 0 };
+  list.forEach(({ b, tt }) => {
+    const o = tt.buy - tt.pay; sum.a += tt.buy; sum.p += tt.pay; sum.o += o;
+    const r = document.createElement('div'); r.className = 'owedRow supRow clickRow'; r.setAttribute('role', 'button'); r.tabIndex = 0;
+    const nm = document.createElement('div'); nm.className = 'owedNameCell';
+    const name = document.createElement('span'); name.className = 'owedName'; name.textContent = boxLabel(b); nm.append(name);
+    r.append(nm, cell(f2(tt.buy), 'num personal'), cell(f2(tt.pay), 'num income'), cell(f2(o), 'num owedAmt'));
+    r.onclick = () => openApp(b.id);
+    r.onkeydown = e => { if (e.key === 'Enter' && e.target === r) openApp(b.id); };
+    el.appendChild(r);
+  });
+  const tot = document.createElement('div'); tot.className = 'owedRow supRow totalRow';
+  tot.append(cell(t.totalLabel, 'owedNameCell'), cell(f2(sum.a), 'num'), cell(f2(sum.p), 'num'), cell(f2(sum.o), 'num owedAmt'));
+  el.appendChild(tot);
+}
 
 // ================= Understanding Hebrew: item, name, amount =================
 const UNITS = { 'אפס': 0, 'אחד': 1, 'אחת': 1, 'שתיים': 2, 'שתים': 2, 'שניים': 2, 'שנים': 2, 'שני': 2, 'שתי': 2, 'שלוש': 3, 'שלושה': 3, 'שלושת': 3, 'שלש': 3,
@@ -2742,7 +2790,8 @@ function addTo(b, kind, amount, item, sentence, createdBox, qty, ownPrice) {
   if (ownPrice) e.ownPrice = true; // a price that was said: a new fixed price does not change it
   b.entries.push(e);
   save(); renderAll();
-  const what = kind === 'goods' ? qty + ' \u00D7 ' + item : ((kind === 'buy' || kind === 'job') && qty > 1 ? qty + ' \u00D7 ' : '') + f2(amount) + ' - ' + t.kinds[kind] + (item ? ' - ' + item : '');
+  const many = (kind === 'buy' || kind === 'job') && qty > 1 ? qty + ' \u00D7 ' : ''; // the amount is the whole line's, the count goes with the item
+  const what = kind === 'goods' ? qty + ' \u00D7 ' + item : f2(amount) + ' - ' + t.kinds[kind] + (item ? ' - ' + many + item : many ? ' - ' + many.trim() : '');
   const text = (createdBox ? t.newCardAdded + boxLabel(b) + '. ' : '') + (roleAdded ? t.alsoRole(boxLabel(b), role === 'isSupplier' ? t.supplierWord : t.customerWord) : '') + t.saved + what + ' (' + boxLabel(b) + ')';
   showMsg(text, { boxId: b.id, entryId: e.id, createdBox: !!createdBox, roleAdded: roleAdded });
 }
@@ -3135,6 +3184,50 @@ function setDiscount(b, sentence) {
 }
 // The card mic and the red arrow: a field word fills that field; "קיבלתי ... 6 מזוזות" adds items;
 // otherwise an amount: job spending (a purchase on a supplier card; "שילמתי" = paid, "קיבלתי" = money in).
+// On a card: the whole item phrase, never cut down to a known item inside it
+// ("חמש קלפים למזוזה חמש מאות שקל" = item "קלפים למזוזה", not "מזוזה"). Numbers are found as spans; a span with שקל is money.
+const CARD_EXTRA_FILLER = new Set(['היום', 'אתמול', 'עוד', 'גם', 'רק', 'יחידות', 'יחידה', 'ליחידה', 'כל', 'אחד', 'אחת', 'זוג', 'זוגות', 'בסה"כ', 'סה"כ', 'buy', 'bought']);
+function cardPhrase(sentence, b) {
+  const toks = normalize(sentence).trim().split(' ').filter(Boolean), spans = [], inSpan = new Set();
+  for (let k = 0; k < toks.length;) {
+    if (!isQtyWord(toks[k]) || toks[k] === 'זוג' || toks[k] === 'זוגות') { k++; continue; }
+    let e = k; while (e + 1 < toks.length && isQtyWord(toks[e + 1]) && toks[e + 1] !== 'זוג' && toks[e + 1] !== 'זוגות') e++;
+    const v = takeAmount(toks.slice(k, e + 1));
+    const cur = (e + 1 < toks.length && CURRENCY.has(toks[e + 1])) || (k > 0 && CURRENCY.has(toks[k - 1]) && !(k > 1 && isQtyWord(toks[k - 2])));
+    if (v !== null) spans.push({ v: v, cur: cur });
+    for (let i = k; i <= e; i++) inSpan.add(i);
+    k = e + 1;
+  }
+  const words = toks.filter((w, i) => !inSpan.has(i) && !CURRENCY.has(w) && !FILLER.has(w) && !CARD_EXTRA_FILLER.has(w) && w !== '|');
+  const phrase = withoutName(words.join(' '), b).replace(/(^|\s)(קניתי|קנינו|קנייה|קניה|נתנו לי|נתן לי|הביאו לי|הביא לי)(?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!phrase) return { spans: spans, item: '', rest: '' };
+  // the whole phrase is one item on the list (or several items, each whole: "מזוזה ותפילין")
+  const left = phrase.split(' '), found = [];
+  for (let n = 0; n < 4 && left.length; n++) { const f = takeItemAt(left, found); if (!f) break; found.push(f.name); }
+  if (found.length && !left.filter(w => w !== 'ו').length) return { spans: spans, item: found.join(' + '), rest: '' };
+  return { spans: spans, item: '', rest: phrase }; // not on the list as a whole: asked "פריט חדש, להוסיף לרשימה?"
+}
+// Which number is money and which is how many. Two numbers: the one with שקל is money, the other how many.
+// One number: with שקל money; without, how many (a money verb, or no item at all, makes it money). Unclear: ask.
+async function cardNumbers(ph, verb) {
+  const t = T(), sp = ph.spans, hasItem = !!(ph.item || ph.rest);
+  let amount = null, qty = 1;
+  const askNum = async v => choose(t.numAsk(v), [{ label: t.numMoney(v), value: 'money', cls: 'strong' }, { label: t.numQty(v), value: 'qty' }, { label: t.cancelBtn, value: null }]);
+  if (!sp.length) return { amount: null, qty: 1 };
+  const money = sp.filter(s => s.cur), plain = sp.filter(s => !s.cur);
+  if (money.length) { amount = money[0].v; if (plain.length) qty = plain[0].v; }
+  else if (sp.length >= 2) {
+    const [x, y] = sp;
+    if (x.v === y.v) { const c = await askNum(x.v); if (!c) return null; if (c === 'money') { amount = x.v; qty = y.v; } else { qty = x.v; amount = y.v; } }
+    else { amount = Math.max(x.v, y.v); qty = Math.min(x.v, y.v); }
+  } else {
+    const v = sp[0].v;
+    if (!hasItem || verb === 'pay' || verb === 'income') amount = v;
+    else if (v < MAX_QTY) qty = v;
+    else { const c = await askNum(v); if (!c) return null; if (c === 'money') amount = v; else qty = v; }
+  }
+  return { amount: amount, qty: qty || 1 };
+}
 async function handleCard(sentence) {
   const t = T(), b = getBox(currentId);
   sentence = String(sentence || '').trim();
@@ -3157,19 +3250,32 @@ async function handleCard(sentence) {
   // several things in one sentence ("מזוזה 70, בתים 300"): each is its own line
   const parts = splitAmounts(sentence);
   if (parts) { for (const p of parts) await handleCard(p); return; }
-  // items: after "קיבלתי", or items said with no verb on a customer card ("תפילין ושלוש מזוזות")
-  if (verb === 'goods' || (verb === null && b.isCustomer)) {
+  // a supplier's card: what is said there is what I bought from them (מה קניתי), or a payment to them - never a sale
+  const supOnly = b.isSupplier && !b.isCustomer;
+  const ph = cardPhrase(sentence, b);
+  // items: after "קיבלתי", or items said with no verb on a customer card ("תפילין ושלוש מזוזות").
+  // Only when every item word is on the list; a longer phrase ("קלפים למזוזה") is never cut down to "מזוזה".
+  if (!supOnly && !ph.rest && (verb === 'goods' || (verb === null && b.isCustomer))) {
     const g = itemsOnly(sentence) || (verb === 'goods' ? goodsList(sentence, true) : null);
     if (g) { addGoods(b, g, sentence, false); return; }
     const u = verb === 'goods' ? unknownGoods(sentence, b) : null;
     if (u) { const item = await newItemQuestion(u.item); if (getBox(b.id)) addGoods(b, { list: [{ qty: u.qty, item: item }], rest: '' }, sentence, false); return; }
   }
-  const a = analyzeQty(sentence);
+  const nums = await cardNumbers(ph, verb);
+  if (!nums) { setHeard(t.pickCancelled); return; }
+  const a = { amount: nums.amount, qty: nums.qty, item: ph.item, rest: ph.rest };
+  // a customer's card, items with no money ("5 קלפים למזוזה"): items received
+  if (!supOnly && b.isCustomer && a.amount === null && (verb === null || verb === 'goods') && (a.item || a.rest)) {
+    const item = a.item || await newItemQuestion(a.rest);
+    if (getBox(b.id)) addGoods(b, { list: [{ qty: a.qty, item: item }], rest: '' }, sentence, false);
+    return;
+  }
   // spending with no price said: the item's fixed price from רשימת פריטים
   const fixed = a.amount === null && a.item && verb !== 'income' && verb !== 'goods' && b.isCustomer ? itemPrice(a.item) : null;
   if (a.amount === null && fixed === null) { setHeard(t.heardWord + ' "' + sentence + '" ' + t.noAmount); return; } // an item without an amount is never money
   let kind;
-  if (verb === 'income' || verb === 'goods') kind = 'income'; // "נכנס 1000", "קיבלתי 500": money in (a supplier card becomes a customer too)
+  if (supOnly) kind = verb === 'pay' ? 'pay' : 'buy';
+  else if (verb === 'income' || verb === 'goods') kind = 'income'; // "נכנס 1000", "קיבלתי 500": money in (a supplier card becomes a customer too)
   else if (verb === 'pay') kind = b.isSupplier ? 'pay' : 'job';
   else if (verb === 'out') kind = b.isCustomer ? 'job' : 'buy'; // "נתתי" = spending
   else if (b.isCustomer && /מכרתי|received/.test(sentence)) kind = 'income';
@@ -3917,7 +4023,8 @@ $('bizAdd').onclick = () => newCardWindow(false, 'supplier');
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]'); if (!el) return;
   const act = el.dataset.act;
-  if (act === 'panel' && el.dataset.v === 'supp') { suppPanelOpen = !suppPanelOpen; applyPanels(); }
+  if (act === 'panel' && el.dataset.v === 'supp') { suppPanelOpen = !suppPanelOpen; suppTab = 'summary'; applyPanels(); }
+  else if (act === 'suppTab') { if (suppTab === el.dataset.v) suppPanelOpen = false; else { suppTab = el.dataset.v; renderSuppOwed(); } applyPanels(); } // the open tab again: close
   else if (act === 'panel' && el.dataset.v === 'own') { ownPanelOpen = !ownPanelOpen; applyPanels(); }
   else if (act === 'ownView') { ownView = el.dataset.v; renderOwnSummary(); applyPanels(); }
   else if (act === 'sumTab') { if (sumTab === el.dataset.v) { openPanel = null; } else { sumTab = el.dataset.v; renderOwed(); } applyPanels(); } // the open tab again: close
