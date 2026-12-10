@@ -924,7 +924,7 @@ body:not(.compactBoxes) #custHome .emptyGroup, body:not(.compactBoxes) #suppHome
 (function () {
 'use strict';
 // ================= Saved on this device =================
-const APP_VERSION = '1.1.16'; // the one place for the version; shown small at the bottom of the front page
+const APP_VERSION = '1.1.17'; // the one place for the version; shown small at the bottom of the front page
 const KEY = 'melechet-sofer-v2', OLD_KEY = 'melechet-sofer-v1';
 const DEFAULT_ITEMS = ['ציצית', 'טלית', 'תפילין', 'מזוזה', 'ספר תורה', 'בתים', 'רצועות', 'קלף'];
 const DEFAULT_TYPES = ['שכירות', 'חשמל', 'מים', 'ארנונה', 'גז', 'טלפון', 'אינטרנט', 'דלק', 'ביטוח', 'רואה חשבון', 'ציוד משרדי', 'דואר ומשלוחים', 'פרסום', 'משכורת', 'עמלות בנק'];
@@ -1880,11 +1880,50 @@ function protectedWords() {
   return set;
 }
 function better(x, y) { for (let k = 0; k < x.length; k++) if (x[k] !== y[k]) return x[k] < y[k]; return false; }
+// The bones of a word, so every form of it is the same: "בדיקה", "בדיקת", "בדיקות", "לבדיקה", "לבדוק", "בדקתי" -> "בדק";
+// "מזוזה", "מזוזות" -> "מזז". Ending (תי, נו, ות, ים, ת, ה, י) off, then ו and י inside.
+function skel(w) {
+  w = plainLetters(w);
+  const m = w.replace(/(תי|נו|ות|ים|ת|ה|י)$/, '');
+  if (m.length >= 2) w = m;
+  return w[0] + w.slice(1).replace(/[וי]/g, '');
+}
+// The bones of a spoken word, also without one or two front letters (ו ה ב ל מ ש): "לבדיקה", "ובדיקת".
+function skels(w) {
+  const out = new Set([skel(w)]);
+  let x = plainLetters(w);
+  for (let k = 0; k < 2 && /^[והבלמש]/.test(x) && x.length > 3; k++) { x = x.slice(1); out.add(skel(x)); }
+  return out;
+}
+// An item of two words or more, said in any order and any form: "שלוש מזוזות לבדיקה", "לבדוק מזוזות" = "בדיקת מזוזה".
+// All of its words must be there (never only part of the name). Returns { name, i, removed } or null.
+function takeMultiItem(toks, items, prot) {
+  let best = null;
+  items.filter(it => it.key.includes(' ')).forEach(it => {
+    const words = it.key.split(' '), used = [];
+    for (const w of words) {
+      const sk = skel(w);
+      const idx = toks.findIndex((x, k) => !used.includes(k) && (plainLetters(x) === w || (!prot.has(plainLetters(x)) && skels(x).has(sk))));
+      if (idx < 0) return;
+      used.push(idx);
+    }
+    const lo = Math.min(...used), hi = Math.max(...used);
+    if (hi - lo > words.length + 2) return; // the words must be said together
+    const score = [-words.length, lo];
+    if (!best || better(score, best.score)) best = { name: it.name, used: used, score: score };
+  });
+  if (!best) return null;
+  const hi = Math.max(...best.used), before = best.used.filter(k => k < hi).length;
+  best.used.slice().sort((a, b) => b - a).forEach(k => toks.splice(k, 1));
+  return { name: best.name, i: hi - before, removed: best.used };
+}
 // The closest item from the list: exact first, then a near spelling. Returns {name, i} and removes it from toks.
 function takeItemAt(toks, skip, fromList) {
   let best = null;
   const prot = protectedWords();
   const items = (fromList || (S.items || []).concat((S.suppItems || []).filter(x => !(S.items || []).includes(x)))).filter(i => !(skip || []).includes(i)).map(i => ({ name: i, key: plainLetters(i.toLowerCase().replace(/\s+/g, ' ')) }));
+  const multi = takeMultiItem(toks, items, prot); // the full name of a longer item first ("בדיקת מזוזה" before "מזוזה")
+  if (multi) return multi;
   for (let len = 2; len >= 1; len--) {
     for (let i = 0; i + len <= toks.length; i++) {
       const phrase = plainLetters(toks.slice(i, i + len).join(' '));
@@ -2045,8 +2084,9 @@ function itemsOnly(sentence) {
   for (let n = 0; n < 12; n++) {
     const len0 = toks.length, f = takeItemAt(toks, []);
     if (!f) break;
-    const at = pos[f.i];
-    pos.splice(f.i, len0 - toks.length);
+    let at;
+    if (f.removed) { at = pos[Math.min(...f.removed)]; f.removed.slice().sort((a, b) => b - a).forEach(k => pos.splice(k, 1)); }
+    else { at = pos[f.i]; pos.splice(f.i, len0 - toks.length); }
     let j = f.i;
     while (j > 0 && isQtyWord(toks[j - 1])) j--;
     const qt = toks.splice(j, f.i - j); pos.splice(j, f.i - j);
@@ -2621,7 +2661,9 @@ function verbOf(sentence) {
   const nameWords = new Set(); S.boxes.forEach(b => cleanName(b).split(' ').forEach(x => { if (x) nameWords.add(x); }));
   const isName = w => nameWords.has(w) || (/^[למשו]\S{2,}/.test(w) && nameWords.has(w.slice(1)));
   let pos = 0;
-  if (!hasNumber) for (const w of s.split(' ')) { if (w && !isName(w) && (isWorkVerb(w) || isWorkNoun(w))) { found.push({ kind: 'work', i: pos, rank: 4 }); break; } pos += w.length + 1; }
+  // a work noun that is part of an item's name is the item ("מזוזות לבדיקה" = the item בדיקת מזוזה, not work done)
+  const leftSet = new Set(left);
+  if (!hasNumber) for (const w of s.split(' ')) { if (w && !isName(w) && (isWorkVerb(w) || (isWorkNoun(w) && leftSet.has(w)))) { found.push({ kind: 'work', i: pos, rank: 4 }); break; } pos += w.length + 1; }
   found.sort((a, b) => a.i - b.i || a.rank - b.rank);
   return found.length ? found[0].kind : null;
 }
@@ -3273,6 +3315,15 @@ $('setBtn').onclick = openSettings;
 $('tbClock').onclick = openSettings;
 // tap the card's name to change it (no pencil)
 $('pageTitle').onclick = () => renameBox(currentId);
+// A tap outside a window closes it, like its סגירה / ביטול button (a window with no such button stays: it needs an answer).
+let downOn = null;
+document.addEventListener('pointerdown', e => { downOn = e.target; }, true);
+document.addEventListener('click', e => {
+  const ov = e.target;
+  if (!ov.classList || !ov.classList.contains('overlay') || !ov.classList.contains('show') || downOn !== ov) return;
+  const close = [...ov.querySelectorAll('.dialogButtons .cancelBtn')].find(b => !b.hidden && b.offsetParent !== null);
+  if (close) close.click();
+});
 $('pageTitle').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); renameBox(currentId); } };
 $('homeAdd').onclick = async () => { const n = await nameDialog(''); if (n) newCardByName(n, false, 'customer'); };
 $('bizAdd').onclick = async () => { const n = await nameDialog(''); if (n) newCardByName(n, false, 'supplier'); };
