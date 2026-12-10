@@ -118,17 +118,35 @@ body.compactBoxes .groupTitle { margin-top: 4px; font-size: 14px; }
 #jobSummary .sumTabs, #jobSummary .sumBody { display: none; }
 body #jobSummary.panel:not(.closed) { border: none; background: transparent; padding: 0; }
 #jobSummary:not(.closed) > .panelTitle { display: none; }
-#jobSummary:not(.closed) .sumTabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end; }
+#jobSummary:not(.closed) .sumTabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end; padding: 0 18px; }
 #jobSummary:not(.closed) .sumBody { display: block; background: var(--surface); border: 2px solid var(--ink); border-radius: 20px; padding: 14px; position: relative; z-index: 1; }
-#jobSummary.tabSummary .sumBody { border-start-start-radius: 0; }
-#jobSummary.tabOwed .sumBody { border-start-end-radius: 0; }
 #jobSummary .sumTab { min-height: 52px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--muted); font-family: var(--body); font-size: 16px; font-weight: 700; cursor: pointer; margin-bottom: 8px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 10px; }
 #jobSummary .sumTab::before { content: ''; width: 10px; height: 10px; border-radius: 5px; background: var(--goldLine); flex: none; }
 #jobSummary .sumTab[data-v=owed]::before { background: var(--red); }
 #jobSummary .sumTab.active { color: var(--ink); border: 2px solid var(--ink); border-bottom: none; border-end-start-radius: 0; border-end-end-radius: 0; margin-bottom: -2px; padding-bottom: 2px; position: relative; z-index: 2; min-height: 58px; }
 #jobSummary .sumPart { display: none; }
 #jobSummary.tabSummary .sumSummary, #jobSummary.tabOwed .sumOwed { display: block; }
-.owedRow { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; padding: 10px 6px; border-bottom: 1px solid var(--line2); font-size: 15px; }
+.owedRow { display: grid; grid-template-columns: minmax(0, 1.45fr) repeat(4, minmax(0, 1fr)); gap: 3px; align-items: center; padding: 9px 2px; border-bottom: 1px solid var(--line2); font-size: 13px; }
+.owedRow.head .num { white-space: normal; line-height: 1.15; }
+.owedRow .num { text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.owedRow.sel { background: var(--goldSoft); }
+.owedNameCell { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.owedNameCell .owedName { overflow-wrap: anywhere; }
+.owedTick { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--ink); }
+.owedMsgBox { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.owedMsg { width: 100%; box-sizing: border-box; border: 1px solid var(--field); border-radius: 12px; padding: 8px 10px; font-family: var(--body); font-size: 15px; background: #FFFFFF; resize: vertical; }
+.owedSendBtns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.owedSendBtns button { min-height: 44px; border: none; border-radius: 12px; color: #fff; font-family: var(--body); font-size: 15px; font-weight: 700; cursor: pointer; }
+.owedSendBtns .owedWa { background: #1E7346; }
+.owedSendBtns .owedEmail { background: var(--blue); }
+.owedNote { font-size: 13px; color: var(--muted); }
+.owedNote:empty { display: none; }
+.owedLinks { display: flex; flex-direction: column; gap: 6px; }
+.owedLinks:empty { display: none; }
+.owedLink { display: block; text-align: center; padding: 10px; border-radius: 10px; background: var(--greenSoft); color: var(--greenText); font-weight: 700; text-decoration: none; border: 1px solid #B9DCC4; }
+.owedLink.mail { background: var(--blueSoft); color: var(--blue); border-color: #C5D0E6; }
+.owedLink.done { opacity: .5; }
+#jobSummary.tabOwed .sumBody { padding: 12px 8px; }
 .owedRow.head { font-size: 13px; color: var(--muted); font-weight: 700; padding-top: 0; }
 .owedRow.clickRow { cursor: pointer; }
 .owedRow.clickRow:hover { background: var(--redSoft); }
@@ -1009,7 +1027,7 @@ body:not(.compactBoxes) #custHome .emptyGroup, body:not(.compactBoxes) #suppHome
 (function () {
 'use strict';
 // ================= Saved on this device =================
-const APP_VERSION = '1.1.26'; // the one place for the version; shown small at the bottom of the front page
+const APP_VERSION = '1.1.27'; // the one place for the version; shown small at the bottom of the front page
 const KEY = 'melechet-sofer-v2', OLD_KEY = 'melechet-sofer-v1';
 const DEFAULT_ITEMS = ['ציצית', 'טלית', 'תפילין', 'מזוזה', 'ספר תורה', 'בתים', 'רצועות', 'קלף'];
 const DEFAULT_TYPES = ['שכירות', 'חשמל', 'מים', 'ארנונה', 'גז', 'טלפון', 'אינטרנט', 'דלק', 'ביטוח', 'רואה חשבון', 'ציוד משרדי', 'דואר ומשלוחים', 'פרסום', 'משכורת', 'עמלות בנק'];
@@ -1104,7 +1122,9 @@ const TEXT = {
     typeAdded: n => '"' + n + '" נוסף לסוגי ההוצאות.', typeExists: n => '"' + n + '" כבר ברשימה.',
     colType: 'סוג', colAmount: 'סכום', newCardBtn: '+ כרטיס חדש', newCardTitle: 'כרטיס חדש', newWordBtn: 'חדש', newCardText: 'לחצו "חדש" והקלידו שם, או אמרו "חדש" ואת השם, למשל: חדש דני מנדלסון.', newSupplierBtn: '+ כרטיס ספק חדש', customers: 'לקוחות', suppliers: 'ספקים',
     noCustomers: 'עדיין אין לקוחות.', noSuppliers: 'עדיין אין ספקים.', opened: 'נפתח ב-',
-    jobSummaryTitle: 'סיכום העבודה', owedTitle: 'לקוחות חייבים', owedCust: 'לקוח', owedAmt: 'חייב', owedNone: 'אף לקוח לא חייב כרגע.', historyTitle: 'היסטוריה - עבודות שהסתיימו', daily: 'יומי', weekly: 'שבועי', monthly: 'חודשי',
+    jobSummaryTitle: 'סיכום העבודה', owedTitle: 'לקוחות חייבים', owedCust: 'לקוח', owedAmt: 'חייב', owedToPay: 'היה לשלם', owedPaid: 'שילם', owedSpent: 'הוצאות', owedAll: 'סמן הכל',
+    owedMsgPh: 'הודעה ללקוחות שסומנו. אפשר לכתוב {שם} ו-{סכום}, למשל: שלום {שם}, נשאר לתשלום {סכום} ש"ח.', owedWa: 'וואטסאפ', owedEmail: 'מייל', owedSubject: 'תשלום',
+    owedPickFirst: 'סמנו קודם לקוחות ברשימה.', owedWriteFirst: 'כתבו קודם הודעה.', owedNoPhone: 'אין טלפון ל: ', owedNoEmail: 'אין מייל ל: ', owedTapEach: 'לחצו על כל לקוח לשליחה:', owedNone: 'אף לקוח לא חייב כרגע.', historyTitle: 'היסטוריה - עבודות שהסתיימו', daily: 'יומי', weekly: 'שבועי', monthly: 'חודשי',
     suppSummaryTitle: 'סיכום ספקים', colBought: 'קניות', colPaid: 'שילמתי', colOwed: 'נשאר לשלם', colVatIn: 'מע"מ לקיזוז',
     colIn: 'הכנסות', colJob: 'הוצאות', colLeft: 'נשאר', colVat: 'מע"מ', totalLabel: 'סה"כ', noPeriods: 'עדיין אין נתונים.', noSpending: 'אין רישומים בתקופה הזו.',
     noHistory: 'עדיין אין עבודות שהסתיימו.', finishedOn: 'הסתיים ב-', reopen: 'החזרה', reopenSure: 'להחזיר את העבודה הזו לעבודות הפעילות?',
@@ -1166,7 +1186,9 @@ const TEXT = {
     typeAdded: n => '"' + n + '" was added to the spending types.', typeExists: n => '"' + n + '" is already on the list.',
     colType: 'Type', colAmount: 'Amount', newCardBtn: '+ New card', newCardTitle: 'New card', newWordBtn: 'New', newCardText: 'Tap "New" and type a name, or say "new" and the name, e.g.: new Danny Mendelson.', newSupplierBtn: '+ New supplier card', customers: 'Customers', suppliers: 'Suppliers',
     noCustomers: 'No customers yet.', noSuppliers: 'No suppliers yet.', opened: 'Opened on ',
-    jobSummaryTitle: 'Job summary', owedTitle: 'Customers who owe', owedCust: 'Customer', owedAmt: 'Owes', owedNone: 'No customer owes anything right now.', historyTitle: 'History - finished jobs', daily: 'Daily', weekly: 'Weekly', monthly: 'Monthly',
+    jobSummaryTitle: 'Job summary', owedTitle: 'Customers who owe', owedCust: 'Customer', owedAmt: 'Owes', owedToPay: 'To pay', owedPaid: 'Paid', owedSpent: 'Spent', owedAll: 'Select all',
+    owedMsgPh: 'A message to the ticked customers. You can write {name} and {amount}, e.g.: Hi {name}, {amount} is still due.', owedWa: 'WhatsApp', owedEmail: 'Email', owedSubject: 'Payment',
+    owedPickFirst: 'Tick customers on the list first.', owedWriteFirst: 'Write a message first.', owedNoPhone: 'No phone for: ', owedNoEmail: 'No email for: ', owedTapEach: 'Tap each customer to send:', owedNone: 'No customer owes anything right now.', historyTitle: 'History - finished jobs', daily: 'Daily', weekly: 'Weekly', monthly: 'Monthly',
     suppSummaryTitle: 'Supplier summary', colBought: 'Bought', colPaid: 'Paid', colOwed: 'Left to pay', colVatIn: 'VAT to deduct',
     colIn: 'Income', colJob: 'Spending', colLeft: 'Left', colVat: 'VAT', totalLabel: 'Total', noPeriods: 'No data yet.', noSpending: 'Nothing in this period.',
     noHistory: 'No finished jobs yet.', finishedOn: 'Finished on ', reopen: 'Reopen', reopenSure: 'Move this job back to the active jobs?',
@@ -1584,25 +1606,98 @@ function renderSideSummary(boxEl, side, view, rerender) {
 let sumTab = 'summary';
 function renderSummaries() { renderSideSummary($('jobSummaryList'), 'customer', jobView, renderSummaries); renderOwed(); }
 // לקוחות חייבים: job price - discount - paid, right now; only who owes more than 0 (no job price = not on it)
+const owedSel = new Set();
+let owedMsg = '';
 function renderOwed() {
   const t = T(), el = $('owedList'); if (!el) return;
   el.innerHTML = '';
-  const list = S.boxes.filter(b => b.isCustomer).map(b => ({ b, owe: boxTotals(b).custOwed })).filter(x => x.owe > 0.005)
-    .sort((x, y) => y.owe - x.owe);
+  const list = S.boxes.filter(b => b.isCustomer).map(b => ({ b, tt: boxTotals(b) })).filter(x => x.tt.custOwed > 0.005)
+    .sort((x, y) => y.tt.custOwed - x.tt.custOwed);
+  [...owedSel].forEach(id => { if (!list.some(x => x.b.id === id)) owedSel.delete(id); });
+  const f2 = v => { const r = Math.round(v * 100) / 100; return Number.isInteger(r) ? r.toLocaleString('en-US') : r.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
   if (!list.length) { el.appendChild(cell(t.owedNone, 'owedEmpty')); return; }
+  // ✓ name | to pay (price - discount) | paid | my spending on the job | still owes
   const head = document.createElement('div'); head.className = 'owedRow head';
-  head.append(cell(t.owedCust), cell(t.owedAmt)); el.appendChild(head);
-  let sum = 0;
-  list.forEach(({ b, owe }) => {
-    sum += owe;
-    const r = document.createElement('div'); r.className = 'owedRow clickRow'; r.setAttribute('role', 'button'); r.tabIndex = 0;
-    r.append(cell(boxLabel(b), 'owedName'), cell(f2(owe), 'owedAmt'));
+  const all = document.createElement('input'); all.type = 'checkbox'; all.className = 'owedTick'; all.setAttribute('aria-label', t.owedAll);
+  all.checked = list.every(x => owedSel.has(x.b.id));
+  all.onchange = () => { list.forEach(x => all.checked ? owedSel.add(x.b.id) : owedSel.delete(x.b.id)); renderOwed(); };
+  const hn = document.createElement('div'); hn.className = 'owedNameCell'; hn.append(all, document.createTextNode(t.owedCust));
+  head.append(hn, cell(t.owedToPay, 'num'), cell(t.owedPaid, 'num'), cell(t.owedSpent, 'num'), cell(t.owedAmt, 'num'));
+  el.appendChild(head);
+  const sum = { p: 0, i: 0, j: 0, o: 0 };
+  list.forEach(({ b, tt }) => {
+    const toPay = Math.max(tt.price - tt.discount, 0);
+    sum.p += toPay; sum.i += tt.income; sum.j += tt.job; sum.o += tt.custOwed;
+    const r = document.createElement('div'); r.className = 'owedRow clickRow' + (owedSel.has(b.id) ? ' sel' : ''); r.setAttribute('role', 'button'); r.tabIndex = 0;
+    const ch = document.createElement('input'); ch.type = 'checkbox'; ch.className = 'owedTick'; ch.checked = owedSel.has(b.id); ch.setAttribute('aria-label', boxLabel(b));
+    ch.onclick = e => e.stopPropagation();
+    ch.onchange = () => { if (ch.checked) owedSel.add(b.id); else owedSel.delete(b.id); renderOwed(); };
+    const nm = document.createElement('div'); nm.className = 'owedNameCell';
+    const name = document.createElement('span'); name.className = 'owedName'; name.textContent = boxLabel(b);
+    nm.append(ch, name);
+    r.append(nm, cell(f2(toPay), 'num'), cell(f2(tt.income), 'num income'), cell(f2(tt.job), 'num personal'), cell(f2(tt.custOwed), 'num owedAmt'));
     r.onclick = () => openApp(b.id);
-    r.onkeydown = e => { if (e.key === 'Enter') openApp(b.id); };
+    r.onkeydown = e => { if (e.key === 'Enter' && e.target === r) openApp(b.id); };
     el.appendChild(r);
   });
   const tot = document.createElement('div'); tot.className = 'owedRow totalRow';
-  tot.append(cell(t.totalLabel), cell(f2(sum), 'owedAmt')); el.appendChild(tot);
+  tot.append(cell(t.totalLabel, 'owedNameCell'), cell(f2(sum.p), 'num'), cell(f2(sum.i), 'num'), cell(f2(sum.j), 'num'), cell(f2(sum.o), 'num owedAmt'));
+  el.appendChild(tot);
+  // a message to the ticked customers, by WhatsApp or email ({שם} and {סכום} are filled in for each one)
+  const box = document.createElement('div'); box.className = 'owedMsgBox';
+  const ta = document.createElement('textarea'); ta.className = 'owedMsg'; ta.rows = 3; ta.placeholder = t.owedMsgPh; ta.value = owedMsg;
+  ta.oninput = () => { owedMsg = ta.value; };
+  const btns = document.createElement('div'); btns.className = 'owedSendBtns';
+  const wa = document.createElement('button'); wa.type = 'button'; wa.className = 'owedWa'; wa.textContent = t.owedWa + (owedSel.size ? ' (' + owedSel.size + ')' : '');
+  const em = document.createElement('button'); em.type = 'button'; em.className = 'owedEmail'; em.textContent = t.owedEmail + (owedSel.size ? ' (' + owedSel.size + ')' : '');
+  const note = document.createElement('div'); note.className = 'owedNote'; note.id = 'owedNote';
+  const links = document.createElement('div'); links.className = 'owedLinks';
+  btns.append(wa, em);
+  box.append(ta, btns, note, links);
+  el.appendChild(box);
+  const chosen = () => list.filter(x => owedSel.has(x.b.id));
+  const fill = (x) => owedMsg.replace(/\{שם\}|\{name\}/g, boxLabel(x.b)).replace(/\{סכום\}|\{amount\}/g, f2(x.tt.custOwed));
+  const check = () => {
+    if (!chosen().length) { note.textContent = t.owedPickFirst; return false; }
+    if (!owedMsg.trim()) { note.textContent = t.owedWriteFirst; ta.focus(); return false; }
+    return true;
+  };
+  wa.onclick = () => {
+    links.innerHTML = ''; note.textContent = '';
+    if (!check()) return;
+    const ok = chosen().filter(x => waPhone(x.b.phone)), miss = chosen().filter(x => !waPhone(x.b.phone));
+    if (miss.length) note.textContent = t.owedNoPhone + miss.map(x => boxLabel(x.b)).join(', ');
+    if (!ok.length) return;
+    const url = x => 'https://wa.me/' + waPhone(x.b.phone) + '?text=' + encodeURIComponent(fill(x));
+    if (ok.length === 1) { window.open(url(ok[0]), '_blank'); return; }
+    // the phone opens one chat at a time: a button for each customer
+    note.textContent = (note.textContent ? note.textContent + ' · ' : '') + t.owedTapEach;
+    ok.forEach(x => { const a = document.createElement('a'); a.className = 'owedLink'; a.href = url(x); a.target = '_blank'; a.rel = 'noopener'; a.textContent = t.owedWa + ': ' + boxLabel(x.b);
+      a.onclick = () => a.classList.add('done'); links.appendChild(a); });
+  };
+  em.onclick = () => {
+    links.innerHTML = ''; note.textContent = '';
+    if (!check()) return;
+    const ok = chosen().filter(x => /\S+@\S+\.\S+/.test(x.b.email || '')), miss = chosen().filter(x => !/\S+@\S+\.\S+/.test(x.b.email || ''));
+    if (miss.length) note.textContent = t.owedNoEmail + miss.map(x => boxLabel(x.b)).join(', ');
+    if (!ok.length) return;
+    const url = x => 'mailto:' + encodeURIComponent(x.b.email.trim()) + '?subject=' + encodeURIComponent(t.owedSubject) + '&body=' + encodeURIComponent(fill(x));
+    if (ok.length === 1) { location.href = url(ok[0]); return; }
+    const personal = /\{שם\}|\{name\}|\{סכום\}|\{amount\}/.test(owedMsg);
+    if (!personal) { location.href = 'mailto:?bcc=' + ok.map(x => encodeURIComponent(x.b.email.trim())).join(',') + '&subject=' + encodeURIComponent(t.owedSubject) + '&body=' + encodeURIComponent(owedMsg); return; }
+    note.textContent = (note.textContent ? note.textContent + ' · ' : '') + t.owedTapEach;
+    ok.forEach(x => { const a = document.createElement('a'); a.className = 'owedLink mail'; a.href = url(x); a.textContent = t.owedEmail + ': ' + boxLabel(x.b);
+      a.onclick = () => a.classList.add('done'); links.appendChild(a); });
+  };
+}
+// 050-1234567 -> 972501234567 (WhatsApp wants the country code, no 0, no signs)
+function waPhone(p) {
+  let d = String(p || '').replace(/[^\d+]/g, '');
+  if (!d) return '';
+  if (d.startsWith('+')) d = d.slice(1);
+  else if (d.startsWith('00')) d = d.slice(2);
+  else if (d.startsWith('0')) d = '972' + d.slice(1);
+  return d.replace(/\D/g, '').length >= 9 ? d.replace(/\D/g, '') : '';
 }
 // ----- history: finished jobs -----
 function renderHistory() {
