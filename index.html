@@ -809,6 +809,18 @@ body:not(.compactBoxes) #custHome .emptyGroup, body:not(.compactBoxes) #suppHome
   .goodsTable td.a button.edit, .goodsTable td.a button.del { margin: 0 2px; min-width: 34px; min-height: 34px; }
   .goodsTable td.q input[type=checkbox] { width: 20px; height: 20px; }
 }
+/* 1.1.28: הנחה is a plain typed box like הצעת מחיר; מע"מ is one line, the size of נשאר */
+#cardCards .card.discCard { flex-direction: row; align-items: center; justify-content: space-between; gap: 6px; padding: 8px 10px; }
+#cardCards .card.discCard .discBox { max-width: 100px; min-height: 34px; }
+#cardCards .card.vatBox { flex-direction: row; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 1px; padding: 8px 3px; min-height: 52px; box-sizing: border-box; overflow: hidden; }
+#cardCards .vatBox .vatTick { padding: 0; gap: 1px; font-size: 11.5px; flex: none; }
+#cardCards .vatBox .vatTick input { width: 16px; height: 16px; }
+#cardCards .vatBox .vatPct { gap: 0; font-size: 12px; flex: none; }
+#cardCards .vatBox .pctBox { width: 26px; height: 28px; font-size: 13px; padding: 0 1px; }
+#cardCards .vatBox h3 { font-size: 11.5px; flex: none; }
+#cardCards .vatBox .amount { font-size: 13px; font-weight: 700; flex: none; letter-spacing: -.2px; }
+#cardCards .vatBox.vatOff h3, #cardCards .vatBox.vatOff .amount { opacity: .45; }
+
 </style>
 
 <div id="storeMsg"></div>
@@ -1027,7 +1039,7 @@ body:not(.compactBoxes) #custHome .emptyGroup, body:not(.compactBoxes) #suppHome
 (function () {
 'use strict';
 // ================= Saved on this device =================
-const APP_VERSION = '1.1.27'; // the one place for the version; shown small at the bottom of the front page
+const APP_VERSION = '1.1.28'; // the one place for the version; shown small at the bottom of the front page
 const KEY = 'melechet-sofer-v2', OLD_KEY = 'melechet-sofer-v1';
 const DEFAULT_ITEMS = ['ציצית', 'טלית', 'תפילין', 'מזוזה', 'ספר תורה', 'בתים', 'רצועות', 'קלף'];
 const DEFAULT_TYPES = ['שכירות', 'חשמל', 'מים', 'ארנונה', 'גז', 'טלפון', 'אינטרנט', 'דלק', 'ביטוח', 'רואה חשבון', 'ציוד משרדי', 'דואר ומשלוחים', 'פרסום', 'משכורת', 'עמלות בנק'];
@@ -1820,11 +1832,9 @@ function renderCard() {
             <div class="card leftCard half"><h3>${esc(t.colLeft)}</h3><div class="total job" id="tLeftC">${f2(tt.left)}</div></div>
           </div>
           <div class="lowerCol">
-            <div class="card discCard"><label class="discTop"><h3>${esc(t.discountLbl)}</h3><input type="number" class="discBox" id="discBox" data-f="discount" min="0" step="any" inputmode="decimal" dir="ltr" value="${num(b.discount) || ''}" placeholder="0"></label>
-              <div class="discWheel" id="discWheel" tabindex="0" aria-label="${esc(t.discountLbl)}"></div></div>
+            <label class="card discCard"><h3>${esc(t.discountLbl)}</h3><input type="number" class="discBox" id="discBox" data-f="discount" min="0" step="any" inputmode="decimal" dir="ltr" value="${num(b.discount) || ''}" placeholder="0"></label>
             <div class="card tenBar vatBox${b.noVat ? ' vatOff' : ''}">
-              <div class="vatTop">${vatTick(b)}<span class="vatPct"><input type="number" class="pctBox" id="pctC" min="0" max="100" step="any" inputmode="decimal" value="${b.pct}" ${b.noVat ? 'disabled' : ''}><span>%</span></span></div>
-              <div class="vatBottom"><h3>${esc(t.vatToPay)}</h3><div class="amount" id="tVatC">${f2(tt.vatCust)}</div></div>
+              ${vatTick(b)}<span class="vatPct"><input type="number" class="pctBox" id="pctC" min="0" max="100" step="any" inputmode="decimal" value="${b.pct}" ${b.noVat ? 'disabled' : ''}><span>%</span></span><h3>${esc(t.vatToPay)}</h3><div class="amount" id="tVatC">${f2(tt.vatCust)}</div>
             </div>
           </div>
         </div>
@@ -1894,11 +1904,10 @@ function renderCard() {
         <label>${esc(t.email)}<input id="${pre}-email" data-f="email" type="email" inputmode="email" dir="ltr" value="${esc(b.email)}"></label>
         <label class="wide">${esc(t.address)}<input id="${pre}-address" data-f="address" value="${esc(b.address)}"></label>
       </div>
-      ${C ? `<div class="priceBar" id="priceBar">${priceBarHtml(tt)}</div>` : ''}
     </div>
     <button type="button" class="delCardBtn" data-act="delCard">${esc(t.removeBox)}</button>`;
   $('cardBody').innerHTML = html;
-  syncWheel(b);
+  syncWheel(b); fitVat();
   const fill = (id, kind) => {
     const el = $(id); if (!el) return;
     const rows = b.entries.filter(e => e.kind === kind);
@@ -1970,6 +1979,11 @@ function rowMic(onText, msgId) {
 // Tables: items the customer gave me (quantity, item, date) and what I bought from a supplier
 // (quantity, item, date, amount, tax invoice). The title and + sit in the header row, above the X.
 // one tick per card: with or without מע"מ (off = no VAT at all for this card)
+function fitVat() {
+  const v = document.querySelector('#cardCards .vatBox'), a = $('tVatC'); if (!v || !a) return;
+  let f = 13; a.style.fontSize = f + 'px';
+  while (v.scrollWidth > v.clientWidth + 1 && f > 9) { f -= 0.5; a.style.fontSize = f + 'px'; }
+}
 function vatTick(b) { const t = T(); return `<label class="vatTick"><input type="checkbox" id="vatOn" ${b.noVat ? '' : 'checked'}><span>${esc(t.vatOnLbl)}</span></label>`; }
 function drawEntryTable(b, kind, table) {
   const t = T(), buy = kind === 'buy', job = kind === 'job', inc = kind === 'income', money = buy || job;
@@ -2065,7 +2079,7 @@ function paidPct(tt) { return tt.buy > 0 ? Math.max(0, Math.min(100, Math.round(
 function updateCardNumbers() {
   const b = getBox(currentId); if (!b) return;
   const tt = boxTotals(b);
-  if ($('tVatC')) $('tVatC').textContent = f2(tt.vatCust);
+  if ($('tVatC')) { $('tVatC').textContent = f2(tt.vatCust); fitVat(); }
   if ($('tAfterVat')) $('tAfterVat').textContent = f2(tt.left - tt.vatCust);
   if ($('tLeftC')) $('tLeftC').textContent = f2(tt.left);
   if ($('tVatS')) $('tVatS').textContent = f2(tt.vatBuy);
