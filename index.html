@@ -621,6 +621,7 @@ button.rowMic.listening { background: var(--listen); color: #FFFFFF; }
 .nameMic { flex: 0 0 48px; width: 48px; height: 48px; border-radius: 24px; background: var(--blue); font-size: 22px; display: flex; align-items: center; justify-content: center; }
 .nameMicMsg, .savedTitle { color: var(--muted); }
 .savedItem button.pick, #pickList button, #chooseList button { min-height: 48px; border: 1px solid var(--line); border-radius: 12px; background: #FFFFFF; color: var(--ink); }
+#pickList button.pickCancelItem { color: var(--red); }
 #chooseList button.strong, #pickList button.pickStrong { background: var(--ink); border-color: var(--ink); color: #FFFFFF; }
 #chooseList button.cancel { background: var(--muted); border-color: var(--muted); color: #FFFFFF; }
 .savedItem button.forget { min-width: 48px; border-radius: 12px; background: var(--line2); color: var(--ink); }
@@ -1089,7 +1090,7 @@ body:not(.compactBoxes) #custHome .emptyGroup, body:not(.compactBoxes) #suppHome
 (function () {
 'use strict';
 // ================= Saved on this device =================
-const APP_VERSION = '1.1.34'; // the one place for the version; shown small at the bottom of the front page
+const APP_VERSION = '1.1.35'; // the one place for the version; shown small at the bottom of the front page
 const KEY = 'melechet-sofer-v2', OLD_KEY = 'melechet-sofer-v1';
 const DEFAULT_ITEMS = ['ציצית', 'טלית', 'תפילין', 'מזוזה', 'ספר תורה', 'בתים', 'רצועות', 'קלף'];
 const DEFAULT_TYPES = ['שכירות', 'חשמל', 'מים', 'ארנונה', 'גז', 'טלפון', 'אינטרנט', 'דלק', 'ביטוח', 'רואה חשבון', 'ציוד משרדי', 'דואר ומשלוחים', 'פרסום', 'משכורת', 'עמלות בנק'];
@@ -1177,7 +1178,7 @@ const TEXT = {
     enterBtn: 'ניהול כספים', bizBtn: 'ספקים', ownBtn: 'עסק', custBtn: 'לקוחות', settingsTitle: 'הגדרות', incomeList: 'רשימת הכנסות', versionWord: 'גרסה',
     noCategory: 'ללא קטגוריה', discountLbl: 'הנחה', discountSaved: a => 'נרשמה הנחה: ' + a, ownBoxTitle: 'הוצאות', ownTableTitle: 'הוצאות עסק', pricePh: 'מחיר', workItemsOut: ' · נוסף להוצאות: ', whoTitle: 'של איזה לקוח?', whoText: n => 'לא מצאתי לקוח בשם "' + n + '". זה לקוח מהרשימה, או לקוח חדש?\nלחצו על השם, או אמרו את השם, או אמרו "לקוח חדש".',
     whoTextNoName: 'לא שמעתי שם של לקוח. זה לקוח מהרשימה, או לקוח חדש?\nלחצו על השם, או אמרו את השם, או אמרו "לקוח חדש".', newCustomerBtn: '+ לקוח חדש', newCustomerWords: ['לקוח חדש', 'לקוחה חדשה', 'חדש', 'חדשה'],
-    newItemAsk: 'פריט חדש, להוסיף לרשימה?', yesWord: 'כן', noWord: 'לא', yesWords: ['כן', 'להוסיף', 'תוסיף', 'תוסיפי', 'בטח', 'כן להוסיף'], noWords: ['לא', 'לא להוסיף', 'לא צריך'],
+    newItemAsk: 'פריט חדש, להוסיף לרשימה?', newItemSayAgain: 'אפשר גם להגיד שוב את המילה הנכונה, או "ביטול".', cancelWords: ['ביטול', 'בטל', 'תבטל', 'תבטלי', 'לבטל', 'בטלי'], yesWord: 'כן', noWord: 'לא', yesWords: ['כן', 'להוסיף', 'תוסיף', 'תוסיפי', 'בטח', 'כן להוסיף'], noWords: ['לא', 'לא להוסיף', 'לא צריך'],
     ownTitle: 'עסק - הוצאות העסק', ownHint: 'לחצו ואמרו סוג הוצאה וסכום, למשל "חשמל 450" או "דלק 200 בלי חשבונית"',
     ownTotalTitle: 'הוצאות העסק', ownSummaryTitle: 'סיכום הוצאות העסק', ownPieTitle: 'לאן הולך הכסף של העסק', ownEmpty: 'עדיין אין הוצאות עסק.', ownGeneral: 'כללי',
     ownAddPrompt: 'סוג ההוצאה וסכום, למשל: שכירות 3000', typesBtn: 'סוגי הוצאות', typesTitle: 'סוגי הוצאות', newTypePh: 'סוג חדש, למשל: ניקיון',
@@ -1241,7 +1242,7 @@ const TEXT = {
     enterBtn: 'Money management', bizBtn: 'Suppliers', ownBtn: 'Business', custBtn: 'Customers', settingsTitle: 'Settings', incomeList: 'Money in', versionWord: 'Version',
     noCategory: 'No category', discountLbl: 'Discount', discountSaved: a => 'Discount saved: ' + a, ownBoxTitle: 'Spending', ownTableTitle: 'Business spending', pricePh: 'Price', workItemsOut: ' · Added to spending: ', whoTitle: 'Which customer?', whoText: n => 'I found no customer called "' + n + '". Is it a customer from the list, or a new customer?\nTap the name, say the name, or say "new customer".',
     whoTextNoName: 'I did not hear a customer name. Is it a customer from the list, or a new customer?\nTap the name, say the name, or say "new customer".', newCustomerBtn: '+ New customer', newCustomerWords: ['new customer', 'new'],
-    newItemAsk: 'New item, add it to the list?', yesWord: 'Yes', noWord: 'No', yesWords: ['yes', 'add', 'add it'], noWords: ['no', 'do not add'],
+    newItemAsk: 'New item, add it to the list?', newItemSayAgain: 'You can also say the right word again, or "cancel".', cancelWords: ['cancel', 'stop'], yesWord: 'Yes', noWord: 'No', yesWords: ['yes', 'add', 'add it'], noWords: ['no', 'do not add'],
     ownTitle: 'Business - own spending', ownHint: 'Press and say a spending type and an amount, e.g. "electricity 450"',
     ownTotalTitle: 'Business spending', ownSummaryTitle: 'Business spending summary', ownPieTitle: 'Where the business money goes', ownEmpty: 'No business spending yet.', ownGeneral: 'General',
     ownAddPrompt: 'Spending type and amount, e.g. rent 3000', typesBtn: 'Spending types', typesTitle: 'Spending types', newTypePh: 'New type, e.g. cleaning',
@@ -2371,7 +2372,7 @@ function takeItemAt(toks, skip, fromList) {
 // Commas split first; inside a part with several amounts, each amount takes the words next to it
 // (the amount before or after its item). A number right before an item is how many, not an amount. null = one amount or none.
 const CURRENCY = new Set(['שקל', 'שקלים', 'ש"ח', 'שח', '₪', 'shekel', 'shekels']);
-function splitWords(toks) {
+function splitWords(toks, moneyOnly) {
   const isItemStart = k => { for (let n = 2; n >= 1; n--) { const ws = toks.slice(k, k + n); if (ws.length === n && takeItemAt(ws.slice(), [])) return true; } return false; };
   const spans = [];
   for (let k = 0; k < toks.length;) {
@@ -2379,7 +2380,9 @@ function splitWords(toks) {
     let e = k; while (e + 1 < toks.length && isQtyWord(toks[e + 1])) e++;
     const v = takeAmount(toks.slice(k, e + 1));
     let end = e; if (end + 1 < toks.length && CURRENCY.has(toks[end + 1])) end++;
-    if (end === e && v !== null && v < MAX_QTY && e + 1 < toks.length && isItemStart(e + 1)) { k = e + 1; continue; } // "שלוש מזוזות": how many
+    // "שלוש מזוזות": how many. Also before words not on the list, when the number starts the phrase ("שלושה ניירות 90 שקל")
+    const startsPhrase = !moneyOnly && (k === 0 || CURRENCY.has(toks[k - 1]) || FILLER.has(toks[k - 1])); // on עסק a number alone is money
+    if (end === e && v !== null && v < MAX_QTY && e + 1 < toks.length && (isItemStart(e + 1) || (startsPhrase && !isQtyWord(toks[e + 1]) && !CURRENCY.has(toks[e + 1])))) { k = e + 1; continue; }
     spans.push({ a: k, b: end, words: [] }); k = end + 1;
   }
   if (spans.length < 2) return null;
@@ -2395,11 +2398,11 @@ function splitWords(toks) {
   }
   return spans.map(sp => sp.words.join(' ') + ' ' + toks.slice(sp.a, sp.b + 1).join(' ')).map(x => x.trim());
 }
-function splitAmounts(sentence) {
+function splitAmounts(sentence, moneyOnly) {
   const raw = String(sentence || '');
   const parts = raw.split(/[,،]/).map(x => x.trim()).filter(Boolean);
   const out = [];
-  parts.forEach(p => { const toks = normalize(p).trim().split(' ').filter(Boolean); const sp = splitWords(toks); if (sp) out.push(...sp); else out.push(p); });
+  parts.forEach(p => { const toks = normalize(p).trim().split(' ').filter(Boolean); const sp = splitWords(toks, moneyOnly); if (sp) out.push(...sp); else out.push(p); });
   // only when there really are several amounts (every part has one)
   if (out.length < 2 || out.some(p => findAmount(p) === null)) return null;
   return out;
@@ -2659,8 +2662,16 @@ function listPick(o) {
       if (!pickResolve) return;
       let v = o.match ? o.match(text) : undefined;
       if (v === undefined || v === null) v = matchOption(o.items, text);
-      if (v !== undefined) pickResolve(v); else $('pickMsg').textContent = t.heardWord + ' "' + text + '". ' + t.pickNotFound;
+      if (v !== undefined) pickResolve(v); else $('pickMsg').textContent = t.heardWord + ' "' + text + '". ' + (o.notFound || t.pickNotFound);
     };
+    // o.keepListening: while the box is open the mic starts again by itself (after silence, or a word that fits nothing)
+    if (o.keepListening) {
+      let again = 0;
+      const keep = setInterval(() => {
+        if (!pickResolve || again >= 8) { clearInterval(keep); return; }
+        if (!listening && ov.classList.contains('show')) { again++; try { startVoice($('pickMic'), $('pickMsg'), hear); } catch (e) {} }
+      }, 1200);
+    }
     $('pickMic').onclick = () => startVoice($('pickMic'), $('pickMsg'), hear);
     $('pickCancel').onclick = () => pickResolve && pickResolve(null);
     ov.classList.add('show');
@@ -2738,13 +2749,30 @@ function withoutName(rest, b) {
   const isName = w => ws.includes(w) || ks.includes(soundKey(w));
   return String(rest || '').split(' ').filter(w => w && !isName(w) && !(/^[למשו]\S{2,}/.test(w) && isName(w.slice(1)))).join(' ').trim();
 }
-// An item that is not on רשימת פריטים: ONE question, "פריט חדש, להוסיף לרשימה?". Either way the line is saved with it.
+// An item that is not on רשימת פריטים: ONE question, "פריט חדש, להוסיף לרשימה?" - כן / לא / ביטול.
+// כן / לא: the line is saved with the word (כן also adds it to the list). ביטול (tapped or said): nothing is saved, returns null.
+// The mic stays on: saying the right word again ("מים" after it heard "מייל") swaps in that known item, with no new item added.
+// ביטול on "פריט חדש": nothing is saved, and a card made just now for this line goes away too
+function cancelLine(r) {
+  if (r && r.created) { S.boxes = S.boxes.filter(x => x !== r.box); save(); renderAll(); }
+  return T().pickCancelled;
+}
 async function newItemQuestion(word, key) {
   const t = T(); key = key || 'items';
   word = String(word || '').trim();
   if (!word || (S[key] || []).includes(word)) return word;
-  const v = await listPick({ title: '"' + word + '"', text: t.newItemAsk, noCancel: true,
-    items: [{ label: t.yesWord, value: 'yes', cls: 'pickStrong', say: t.yesWords }, { label: t.noWord, value: 'no', say: t.noWords }] });
+  const known = said => {
+    const toks = normalize(said).trim().split(' ').filter(w => w && !FILLER.has(w));
+    if (!toks.length) return null;
+    const left = toks.slice(), f = key === 'expenseTypes' ? takeItemAt(left, [], S.expenseTypes) : takeItemAt(left, []);
+    return f && !left.length ? f.name : null;
+  };
+  const items = [{ label: t.yesWord, value: 'yes', cls: 'pickStrong', say: t.yesWords }, { label: t.noWord, value: 'no', say: t.noWords },
+    { label: t.cancelBtn, value: 'cancel', cls: 'pickCancelItem', say: t.cancelWords }];
+  const v = await listPick({ title: '"' + word + '"', text: t.newItemAsk + ' ' + t.newItemSayAgain, noCancel: true, keepListening: true, items: items,
+    match: said => { const o = matchOption(items, said); if (o !== undefined) return o; const k = known(said); return k ? { swap: k } : undefined; } });
+  if (v && v.swap) return v.swap;
+  if (v === 'cancel' || v === null || v === undefined) return null;
   if (v === 'yes' && !S[key].includes(word)) { S[key].push(word); save(); if (key === 'expenseTypes') linkType(word); }
   return word;
 }
@@ -2870,6 +2898,7 @@ async function handleFront(sentence, mic) {
       const r = await customerFor(u.rest, sentence);
       if (!r) { showMsg(t.pickCancelled); return; }
       const item = await newItemQuestion(u.item);
+      if (item === null) { showMsg(cancelLine(r)); return; }
       if (!getBox(r.box.id)) return;
       addGoods(r.box, { list: [{ qty: u.qty, item: item }], rest: u.rest }, sentence, r.created);
       return;
@@ -2886,6 +2915,7 @@ async function handleFront(sentence, mic) {
     if (!r) { showMsg(t.pickCancelled); return; }
     let item = a.item;
     if (!item) { const left = r.byName ? withoutName(a.rest, r.box) : a.rest; if (left) item = await newItemQuestion(left); }
+    if (item === null) { showMsg(cancelLine(r)); return; }
     const kindF = moneyIn && verb !== 'out' && verb !== 'pay' ? 'income' : 'job';
     if (kindF === 'job') { const q = a.qty || 1, unit = a.amount !== null ? a.amount : fixed; addTo(r.box, 'job', unit * q, item, sentence, r.created, q, a.amount !== null); return; }
     if (a.amount === null) { showMsg(t.heardWord + ' "' + sentence + '" ' + t.noAmount); return; }
@@ -3302,7 +3332,7 @@ async function handleCard(sentence) {
     const g = itemsOnly(sentence) || (verb === 'goods' ? goodsList(sentence, true) : null);
     if (g) { addGoods(b, g, sentence, false); return; }
     const u = verb === 'goods' ? unknownGoods(sentence, b) : null;
-    if (u) { const item = await newItemQuestion(u.item); if (getBox(b.id)) addGoods(b, { list: [{ qty: u.qty, item: item }], rest: '' }, sentence, false); return; }
+    if (u) { const item = await newItemQuestion(u.item); if (item === null) { setHeard(t.pickCancelled); return; } if (getBox(b.id)) addGoods(b, { list: [{ qty: u.qty, item: item }], rest: '' }, sentence, false); return; }
   }
   const nums = await cardNumbers(ph, verb);
   if (!nums) { setHeard(t.pickCancelled); return; }
@@ -3310,6 +3340,7 @@ async function handleCard(sentence) {
   // a customer's card, items with no money ("5 קלפים למזוזה"): items received
   if (!supOnly && b.isCustomer && a.amount === null && (verb === null || verb === 'goods') && (a.item || a.rest)) {
     const item = a.item || await newItemQuestion(a.rest);
+    if (item === null) { setHeard(t.pickCancelled); return; }
     if (getBox(b.id)) addGoods(b, { list: [{ qty: a.qty, item: item }], rest: '' }, sentence, false);
     return;
   }
@@ -3326,6 +3357,7 @@ async function handleCard(sentence) {
   else kind = 'job';
   // an item that is not on the list: one question, "פריט חדש, להוסיף לרשימה?"
   const item = a.item || (a.rest ? await newItemQuestion(a.rest) : '');
+  if (item === null) { setHeard(t.pickCancelled); return; }
   if (!getBox(b.id)) return;
   // spending: the price said (or the fixed price) for one, times how many
   if (kind === 'job') { const q = a.qty || 1, unit = a.amount !== null ? a.amount : fixed; addTo(b, 'job', unit * q, item, sentence, false, q, a.amount !== null); return; }
@@ -3362,10 +3394,14 @@ async function handleOwn(sentence, quiet) {
   sentence = String(sentence || '').trim();
   if (!sentence) { showMsg(t.cantHear); return; }
   if (!quiet) {
-    const parts = splitAmounts(sentence);
+    const parts = splitAmounts(sentence, true);
     if (parts) {
       const got = [];
-      for (const p of parts) { const e = await handleOwn(p, true); if (e) got.push(e); }
+      for (const p of parts) {
+        const e = await handleOwn(p, true);
+        if (e === 'cancel') { S.own = S.own.filter(x => !got.includes(x)); save(); renderAll(); showMsg(t.pickCancelled); return; } // ביטול cancels the whole sentence
+        if (e) got.push(e);
+      }
       if (got.length) showMsg(t.saved + got.map(e => f2(e.amount) + ' - ' + (e.type || e.detail || catName(e))).join(', '), { own: true, entryIds: got.map(e => e.id) });
       return;
     }
@@ -3377,11 +3413,16 @@ async function handleOwn(sentence, quiet) {
   const amount = takeAmount(toks);
   if (amount === null) { if (!quiet) showMsg(t.heardWord + ' "' + sentence + '" ' + t.noAmount); return null; }
   const found = takeItemAt(toks, [], S.expenseTypes);
-  const rest = toks.filter(w => !FILLER.has(w) && numWord(w) === null && !['הוצאה', 'הוצאת', 'עסק', 'שילמתי', 'תשלום'].includes(w)).join(' ').trim();
+  let rest = toks.filter(w => !FILLER.has(w) && numWord(w) === null && !['הוצאה', 'הוצאת', 'עסק', 'שילמתי', 'תשלום'].includes(w)).join(' ').trim();
   // The category (expense type) is optional and never asked: one from the list, or none ("ללא קטגוריה" in the summary).
   let type = found ? found.name : '';
   // a word not on סוגי הוצאות: ask first, like everywhere else ("פריט חדש, להוסיף לרשימה?")
-  if (!type && rest) { await newItemQuestion(rest, 'expenseTypes'); if (S.expenseTypes.includes(rest)) type = rest; }
+  if (!type && rest) {
+    const ans = await newItemQuestion(rest, 'expenseTypes');
+    if (ans === null) { if (!quiet) showMsg(t.pickCancelled); return 'cancel'; } // ביטול: nothing is saved
+    if (ans !== rest) rest = ans; // the right word said again ("מים" after "מייל"): that type, no new one
+    if (S.expenseTypes.includes(rest)) type = rest;
+  }
   const addedType = null;
   const d = new Date();
   const e = { id: uid(), kind: 'own', type: type, amount: amount, note: sentence, date: d.toLocaleDateString(), day: dayKey(d), invoice: !noInvoice };
