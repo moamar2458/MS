@@ -744,7 +744,7 @@ body:not(.compactBoxes) #custHome .emptyGroup, body:not(.compactBoxes) #suppHome
 .discWheel .wRow { height: 34px; line-height: 34px; text-align: center; font-size: 17px; color: var(--muted); scroll-snap-align: center; font-variant-numeric: tabular-nums; }
 .discWheel .wRow.sel { color: #8A6A1E; font-weight: 700; font-size: 20px; }
 .discWheel.off { opacity: .4; pointer-events: none; }
-#cardCards .lowerCols { grid-column: 1 / -1; grid-row: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; }
+#cardCards .lowerCols { grid-column: 1 / -1; grid-row: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: start; }
 #cardCards.hasOpen .lowerCols { grid-row: 3; }
 #cardCards .lowerCol { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 #cardCards .lowerCol > .card { margin: 0; flex: none; min-height: 0; }
@@ -812,13 +812,15 @@ body:not(.compactBoxes) #custHome .emptyGroup, body:not(.compactBoxes) #suppHome
 /* 1.1.28: הנחה is a plain typed box like הצעת מחיר; מע"מ is one line, the size of נשאר */
 #cardCards .card.discCard { flex-direction: row; align-items: center; justify-content: space-between; gap: 6px; padding: 8px 10px; }
 #cardCards .card.discCard .discBox { max-width: 100px; min-height: 34px; }
-#cardCards .card.vatBox { flex-direction: row; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 1px; padding: 8px 3px; min-height: 52px; box-sizing: border-box; overflow: hidden; }
-#cardCards .vatBox .vatTick { padding: 0; gap: 1px; font-size: 11.5px; flex: none; }
-#cardCards .vatBox .vatTick input { width: 16px; height: 16px; }
-#cardCards .vatBox .vatPct { gap: 0; font-size: 12px; flex: none; }
-#cardCards .vatBox .pctBox { width: 26px; height: 28px; font-size: 13px; padding: 0 1px; }
-#cardCards .vatBox h3 { font-size: 11.5px; flex: none; }
-#cardCards .vatBox .amount { font-size: 13px; font-weight: 700; flex: none; letter-spacing: -.2px; }
+#cardCards .card.vatBox { flex-direction: row; flex-wrap: nowrap; align-items: center; justify-content: flex-start; gap: 0; padding: 8px 2px; min-height: 52px; box-sizing: border-box; overflow: hidden; }
+#cardCards .vatBox .vatTick { padding: 0; gap: 1px; font-size: 11px; flex: none; }
+#cardCards .vatBox .vatTick input { width: 15px; height: 15px; }
+#cardCards .vatBox .vatPct span { margin-inline-end: 0; }
+#cardCards .vatBox .vatPct { gap: 2px; font-size: 12px; flex: none; margin-inline-start: 0; }
+#cardCards .vatBox h3 { margin-inline-start: auto !important; padding-inline-start: 3px; }
+#cardCards .vatBox .pctBox { width: 24px; height: 28px; font-size: 13px; padding: 0 1px; }
+#cardCards .vatBox h3 { font-size: 10.5px; flex: none; }
+#cardCards .vatBox .amount { font-size: 15px; margin-inline-start: 1px; letter-spacing: -.4px; font-weight: 700; flex: none; letter-spacing: -.2px; }
 #cardCards .vatBox.vatOff h3, #cardCards .vatBox.vatOff .amount { opacity: .45; }
 
 </style>
@@ -1039,7 +1041,7 @@ body:not(.compactBoxes) #custHome .emptyGroup, body:not(.compactBoxes) #suppHome
 (function () {
 'use strict';
 // ================= Saved on this device =================
-const APP_VERSION = '1.1.28'; // the one place for the version; shown small at the bottom of the front page
+const APP_VERSION = '1.1.29'; // the one place for the version; shown small at the bottom of the front page
 const KEY = 'melechet-sofer-v2', OLD_KEY = 'melechet-sofer-v1';
 const DEFAULT_ITEMS = ['ציצית', 'טלית', 'תפילין', 'מזוזה', 'ספר תורה', 'בתים', 'רצועות', 'קלף'];
 const DEFAULT_TYPES = ['שכירות', 'חשמל', 'מים', 'ארנונה', 'גז', 'טלפון', 'אינטרנט', 'דלק', 'ביטוח', 'רואה חשבון', 'ציוד משרדי', 'דואר ומשלוחים', 'פרסום', 'משכורת', 'עמלות בנק'];
@@ -1134,7 +1136,7 @@ const TEXT = {
     typeAdded: n => '"' + n + '" נוסף לסוגי ההוצאות.', typeExists: n => '"' + n + '" כבר ברשימה.',
     colType: 'סוג', colAmount: 'סכום', newCardBtn: '+ כרטיס חדש', newCardTitle: 'כרטיס חדש', newWordBtn: 'חדש', newCardText: 'לחצו "חדש" והקלידו שם, או אמרו "חדש" ואת השם, למשל: חדש דני מנדלסון.', newSupplierBtn: '+ כרטיס ספק חדש', customers: 'לקוחות', suppliers: 'ספקים',
     noCustomers: 'עדיין אין לקוחות.', noSuppliers: 'עדיין אין ספקים.', opened: 'נפתח ב-',
-    jobSummaryTitle: 'סיכום העבודה', owedTitle: 'לקוחות חייבים', owedCust: 'לקוח', owedAmt: 'חייב', owedToPay: 'היה לשלם', owedPaid: 'שילם', owedSpent: 'הוצאות', owedAll: 'סמן הכל',
+    jobSummaryTitle: 'סיכום העבודה', owedTitle: 'לקוחות חייבים', owedCust: 'לקוח', owedAmt: 'חייב', owedToPay: 'מחיר עבודה', owedPaid: 'שילם', owedSpent: 'הוצאות', owedAll: 'סמן הכל',
     owedMsgPh: 'הודעה ללקוחות שסומנו. אפשר לכתוב {שם} ו-{סכום}, למשל: שלום {שם}, נשאר לתשלום {סכום} ש"ח.', owedWa: 'וואטסאפ', owedEmail: 'מייל', owedSubject: 'תשלום',
     owedPickFirst: 'סמנו קודם לקוחות ברשימה.', owedWriteFirst: 'כתבו קודם הודעה.', owedNoPhone: 'אין טלפון ל: ', owedNoEmail: 'אין מייל ל: ', owedTapEach: 'לחצו על כל לקוח לשליחה:', owedNone: 'אף לקוח לא חייב כרגע.', historyTitle: 'היסטוריה - עבודות שהסתיימו', daily: 'יומי', weekly: 'שבועי', monthly: 'חודשי',
     suppSummaryTitle: 'סיכום ספקים', colBought: 'קניות', colPaid: 'שילמתי', colOwed: 'נשאר לשלם', colVatIn: 'מע"מ לקיזוז',
@@ -1198,7 +1200,7 @@ const TEXT = {
     typeAdded: n => '"' + n + '" was added to the spending types.', typeExists: n => '"' + n + '" is already on the list.',
     colType: 'Type', colAmount: 'Amount', newCardBtn: '+ New card', newCardTitle: 'New card', newWordBtn: 'New', newCardText: 'Tap "New" and type a name, or say "new" and the name, e.g.: new Danny Mendelson.', newSupplierBtn: '+ New supplier card', customers: 'Customers', suppliers: 'Suppliers',
     noCustomers: 'No customers yet.', noSuppliers: 'No suppliers yet.', opened: 'Opened on ',
-    jobSummaryTitle: 'Job summary', owedTitle: 'Customers who owe', owedCust: 'Customer', owedAmt: 'Owes', owedToPay: 'To pay', owedPaid: 'Paid', owedSpent: 'Spent', owedAll: 'Select all',
+    jobSummaryTitle: 'Job summary', owedTitle: 'Customers who owe', owedCust: 'Customer', owedAmt: 'Owes', owedToPay: 'Job price', owedPaid: 'Paid', owedSpent: 'Spent', owedAll: 'Select all',
     owedMsgPh: 'A message to the ticked customers. You can write {name} and {amount}, e.g.: Hi {name}, {amount} is still due.', owedWa: 'WhatsApp', owedEmail: 'Email', owedSubject: 'Payment',
     owedPickFirst: 'Tick customers on the list first.', owedWriteFirst: 'Write a message first.', owedNoPhone: 'No phone for: ', owedNoEmail: 'No email for: ', owedTapEach: 'Tap each customer to send:', owedNone: 'No customer owes anything right now.', historyTitle: 'History - finished jobs', daily: 'Daily', weekly: 'Weekly', monthly: 'Monthly',
     suppSummaryTitle: 'Supplier summary', colBought: 'Bought', colPaid: 'Paid', colOwed: 'Left to pay', colVatIn: 'VAT to deduct',
@@ -1981,7 +1983,7 @@ function rowMic(onText, msgId) {
 // one tick per card: with or without מע"מ (off = no VAT at all for this card)
 function fitVat() {
   const v = document.querySelector('#cardCards .vatBox'), a = $('tVatC'); if (!v || !a) return;
-  let f = 13; a.style.fontSize = f + 'px';
+  let f = 15; a.style.fontSize = f + 'px';
   while (v.scrollWidth > v.clientWidth + 1 && f > 9) { f -= 0.5; a.style.fontSize = f + 'px'; }
 }
 function vatTick(b) { const t = T(); return `<label class="vatTick"><input type="checkbox" id="vatOn" ${b.noVat ? '' : 'checked'}><span>${esc(t.vatOnLbl)}</span></label>`; }
