@@ -628,6 +628,11 @@ button.rowMic.listening { background: var(--listen); color: #FFFFFF; }
 .tbLeft { justify-self: end; }
 .tbClock { justify-self: auto; background: none; border: none; padding: 0 2px; color: var(--ink); cursor: pointer; font-family: var(--body); min-height: 44px; }
 #toFront { position: static; display: none; }
+/* back: one box, the arrow and בס"ד inside it; a tap anywhere on it goes back */
+.tbRight #toFront { align-items: center; gap: 8px; height: 48px; min-width: 0; padding: 0 14px; border: 2px solid var(--goldLine); border-radius: 14px; background: var(--goldSoft); color: var(--gold); cursor: pointer; font-family: var(--body); line-height: 1; box-shadow: 0 1px 2px rgba(122, 90, 0, .15); }
+.tbRight #toFront:active { background: #F4E3B5; }
+#toFront .tbArrow { font-size: 22px; font-weight: 700; }
+#toFront .tbBsdIn { font-size: 15px; font-weight: 700; }
 .setBtn { width: 44px; height: 44px; padding: 0; display: flex; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); cursor: pointer; flex: none; }
 .setBtn svg { width: 22px; height: 22px; }
 .pageWrap, #app { padding-top: 6px; }
@@ -791,7 +796,7 @@ body:not(.compactBoxes) #custHome .emptyGroup, body:not(.compactBoxes) #suppHome
 <div id="storeMsg"></div>
 <!-- ===== Top bar, on every page: back + בס"ד | date | clock + settings (settings on the left of the clock) ===== -->
 <div class="startTopBar" id="topBar" dir="rtl">
-  <span class="tbRight"><button id="toFront" type="button" aria-label="חזרה">&#x21A9;</button><span class="tbBsd">בס"ד</span></span>
+  <span class="tbRight"><button id="toFront" type="button" aria-label="חזרה"><span class="tbArrow" aria-hidden="true">&#x21A9;</span><span class="tbBsdIn">בס"ד</span></button><span class="tbBsd" id="tbBsd">בס"ד</span></span>
   <span class="tbDate"><span id="tbHeb"></span><span id="tbGreg"></span></span>
   <span class="tbLeft"><button class="tbClock" id="tbClock" type="button" dir="ltr" aria-label="הגדרות"></button><button class="setBtn" id="setBtn" type="button" aria-label="הגדרות" title="הגדרות"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></span>
 </div>
@@ -1004,7 +1009,7 @@ body:not(.compactBoxes) #custHome .emptyGroup, body:not(.compactBoxes) #suppHome
 (function () {
 'use strict';
 // ================= Saved on this device =================
-const APP_VERSION = '1.1.25'; // the one place for the version; shown small at the bottom of the front page
+const APP_VERSION = '1.1.26'; // the one place for the version; shown small at the bottom of the front page
 const KEY = 'melechet-sofer-v2', OLD_KEY = 'melechet-sofer-v1';
 const DEFAULT_ITEMS = ['ציצית', 'טלית', 'תפילין', 'מזוזה', 'ספר תורה', 'בתים', 'רצועות', 'קלף'];
 const DEFAULT_TYPES = ['שכירות', 'חשמל', 'מים', 'ארנונה', 'גז', 'טלפון', 'אינטרנט', 'דלק', 'ביטוח', 'רואה חשבון', 'ציוד משרדי', 'דואר ומשלוחים', 'פרסום', 'משכורת', 'עמלות בנק'];
@@ -1368,7 +1373,8 @@ function showPage(p) {
   if (p === 'settings') $('fileMsg').textContent = '';
   if (p === 'own') $('ownMsg').innerHTML = '';
   if (p === 'start') drawBiz();
-  $('toFront').style.display = p === 'start' ? 'none' : 'block';
+  $('toFront').style.display = p === 'start' ? 'none' : 'inline-flex';
+  $('tbBsd').style.display = p === 'start' ? '' : 'none'; // with a back button, בס"ד sits inside it
   if (p !== 'app') currentId = null;
   if (p === 'app') { $('heard').innerHTML = ''; pendingField = null; }
   renderAll();
