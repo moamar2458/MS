@@ -1048,7 +1048,7 @@ body:not(.compactBoxes) #custHome .emptyGroup, body:not(.compactBoxes) #suppHome
 (function () {
 'use strict';
 // ================= Saved on this device =================
-const APP_VERSION = '1.1.31'; // the one place for the version; shown small at the bottom of the front page
+const APP_VERSION = '1.1.32'; // the one place for the version; shown small at the bottom of the front page
 const KEY = 'melechet-sofer-v2', OLD_KEY = 'melechet-sofer-v1';
 const DEFAULT_ITEMS = ['ציצית', 'טלית', 'תפילין', 'מזוזה', 'ספר תורה', 'בתים', 'רצועות', 'קלף'];
 const DEFAULT_TYPES = ['שכירות', 'חשמל', 'מים', 'ארנונה', 'גז', 'טלפון', 'אינטרנט', 'דלק', 'ביטוח', 'רואה חשבון', 'ציוד משרדי', 'דואר ומשלוחים', 'פרסום', 'משכורת', 'עמלות בנק'];
@@ -1132,7 +1132,7 @@ function save() {
 // ================= Words =================
 const TEXT = {
   he: {
-    appName: 'מלאכת סופר', startExpenses: 'הוצאות', startIncome: 'הכנסות', startNewCard: 'כרטיס / כרטיס חדש', readyMsgLbl: 'הודעת "העבודה מוכנה" ללקוח (וואטסאפ)', readyMsgPh: 'שלום {שם}, העבודה מוכנה. אפשר לבוא לאסוף.', readyMsgHint: 'כותבים פעם אחת. {שם} מתחלף בשם הלקוח.', readyAsk: n => 'לשלוח ל' + n + ' הודעת "העבודה מוכנה" בוואטסאפ?', readySend: 'כן, לשלוח', readySkip: 'לא', readyNoPhone: n => 'אין טלפון ל' + n + '. ההודעה לא נשלחה.', readyDefault: 'שלום {שם}, העבודה מוכנה. אפשר לבוא לאסוף.', cardPickNew: 'כרטיס חדש', cardWhich: 'איזה כרטיס?', cardOrNewText: 'אמרו שם או לחצו "חדש" והקלידו. יש כבר כרטיס בשם הזה? הוא ייפתח. אין? ייפתח כרטיס חדש.', startHint: 'שם ספק / לקוח',
+    appName: 'מלאכת סופר', startExpenses: 'הוצאות', startIncome: 'הכנסות', startNewCard: 'כרטיס / כרטיס חדש', readyMsgLbl: 'הודעת "העבודה מוכנה" ללקוח (וואטסאפ)', readyMsgPh: 'שלום {שם}, העבודה מוכנה. אפשר לבוא לאסוף.', readyMsgHint: 'כותבים פעם אחת. {שם} מתחלף בשם הלקוח.', readyAsk: n => 'לשלוח ל' + n + ' הודעת "העבודה מוכנה" בוואטסאפ?', readySend: 'כן, לשלוח', readySkip: 'לא', readyNoPhone: n => 'אין טלפון ל' + n + '. ההודעה לא נשלחה.', readyDefault: 'שלום {שם}, העבודה מוכנה. אפשר לבוא לאסוף.', cardPickNew: 'כרטיס חדש', cardWhich: 'איזה כרטיס?', noAppFor: 'לא נמצאה בטלפון אפליקציה שפותחת את זה.', onlyInApp: 'אנשי קשר והשיחה האחרונה עובדים רק באפליקציה לאנדרואיד.', noLastCall: 'לא נמצאה שיחה אחרונה.', noCallPerm: 'אין הרשאה לרשימת השיחות.', noContactPerm: 'אין הרשאה לאנשי הקשר.', contactNotFound: n => 'לא מצאתי באנשי הקשר את ' + n + '.', contactWhich: 'איזה איש קשר?', sayNameToo: 'אמרו גם את השם, למשל: השיחה האחרונה משה כהן.', cardFromCall: (n, p) => 'נפתח כרטיס ל' + n + ' עם הטלפון ' + p, phoneAddedTo: n => 'הטלפון נוסף לכרטיס של ' + n, cardOrNewText: 'אמרו שם, או לחצו \"חדש\" והקלידו. שם שיש לו כרטיס פותח אותו, שם חדש פותח כרטיס חדש. באפליקציה אפשר גם: \"השיחה האחרונה משה כהן\" או \"מאנשי קשר דני רופ\".', startHint: 'שם ספק / לקוח',
     enterBtn: 'ניהול כספים', bizBtn: 'ספקים', ownBtn: 'עסק', custBtn: 'לקוחות', settingsTitle: 'הגדרות', incomeList: 'רשימת הכנסות', versionWord: 'גרסה',
     noCategory: 'ללא קטגוריה', discountLbl: 'הנחה', discountSaved: a => 'נרשמה הנחה: ' + a, ownBoxTitle: 'הוצאות', ownTableTitle: 'הוצאות עסק', pricePh: 'מחיר', workItemsOut: ' · נוסף להוצאות: ', whoTitle: 'של איזה לקוח?', whoText: n => 'לא מצאתי לקוח בשם "' + n + '". זה לקוח מהרשימה, או לקוח חדש?\nלחצו על השם, או אמרו את השם, או אמרו "לקוח חדש".',
     whoTextNoName: 'לא שמעתי שם של לקוח. זה לקוח מהרשימה, או לקוח חדש?\nלחצו על השם, או אמרו את השם, או אמרו "לקוח חדש".', newCustomerBtn: '+ לקוח חדש', newCustomerWords: ['לקוח חדש', 'לקוחה חדשה', 'חדש', 'חדשה'],
@@ -1196,7 +1196,7 @@ const TEXT = {
     button: 'English', dir: 'rtl', locale: 'he-IL'
   },
   en: {
-    appName: 'Melechet Sofer', startExpenses: 'Expenses', startIncome: 'Income', startNewCard: 'Card / new card', readyMsgLbl: '"Job ready" message to the customer (WhatsApp)', readyMsgPh: 'Hi {name}, your job is ready to pick up.', readyMsgHint: 'Write it once. {name} becomes the customer\'s name.', readyAsk: n => 'Send ' + n + ' a "job ready" WhatsApp message?', readySend: 'Yes, send', readySkip: 'No', readyNoPhone: n => 'No phone for ' + n + '. The message was not sent.', readyDefault: 'Hi {name}, your job is ready to pick up.', cardPickNew: 'New card', cardWhich: 'Which card?', cardOrNewText: 'Say a name, or tap "New" and type it. A name that has a card opens it; a new name makes a new card.', startHint: 'Supplier / customer name',
+    appName: 'Melechet Sofer', startExpenses: 'Expenses', startIncome: 'Income', startNewCard: 'Card / new card', readyMsgLbl: '"Job ready" message to the customer (WhatsApp)', readyMsgPh: 'Hi {name}, your job is ready to pick up.', readyMsgHint: 'Write it once. {name} becomes the customer\'s name.', readyAsk: n => 'Send ' + n + ' a "job ready" WhatsApp message?', readySend: 'Yes, send', readySkip: 'No', readyNoPhone: n => 'No phone for ' + n + '. The message was not sent.', readyDefault: 'Hi {name}, your job is ready to pick up.', cardPickNew: 'New card', cardWhich: 'Which card?', noAppFor: 'No app on the phone can open this.', onlyInApp: 'Contacts and the last call work only in the Android app.', noLastCall: 'No last call found.', noCallPerm: 'No permission for the call log.', noContactPerm: 'No permission for contacts.', contactNotFound: n => n + ' was not found in contacts.', contactWhich: 'Which contact?', sayNameToo: 'Say the name too, e.g.: last call Moshe Cohen.', cardFromCall: (n, p) => 'New card for ' + n + ' with phone ' + p, phoneAddedTo: n => 'Phone added to ' + n + '\'s card', cardOrNewText: 'Say a name, or tap "New" and type it. A name that has a card opens it; a new name makes a new card.', startHint: 'Supplier / customer name',
     enterBtn: 'Money management', bizBtn: 'Suppliers', ownBtn: 'Business', custBtn: 'Customers', settingsTitle: 'Settings', incomeList: 'Money in', versionWord: 'Version',
     noCategory: 'No category', discountLbl: 'Discount', discountSaved: a => 'Discount saved: ' + a, ownBoxTitle: 'Spending', ownTableTitle: 'Business spending', pricePh: 'Price', workItemsOut: ' · Added to spending: ', whoTitle: 'Which customer?', whoText: n => 'I found no customer called "' + n + '". Is it a customer from the list, or a new customer?\nTap the name, say the name, or say "new customer".',
     whoTextNoName: 'I did not hear a customer name. Is it a customer from the list, or a new customer?\nTap the name, say the name, or say "new customer".', newCustomerBtn: '+ New customer', newCustomerWords: ['new customer', 'new'],
@@ -1691,11 +1691,11 @@ function renderOwed() {
     if (miss.length) note.textContent = t.owedNoPhone + miss.map(x => boxLabel(x.b)).join(', ');
     if (!ok.length) return;
     const url = x => 'https://wa.me/' + waPhone(x.b.phone) + '?text=' + encodeURIComponent(fill(x));
-    if (ok.length === 1) { window.open(url(ok[0]), '_blank'); return; }
+    if (ok.length === 1) { openExternal(url(ok[0])); return; }
     // the phone opens one chat at a time: a button for each customer
     note.textContent = (note.textContent ? note.textContent + ' · ' : '') + t.owedTapEach;
     ok.forEach(x => { const a = document.createElement('a'); a.className = 'owedLink'; a.href = url(x); a.target = '_blank'; a.rel = 'noopener'; a.textContent = t.owedWa + ': ' + boxLabel(x.b);
-      a.onclick = () => a.classList.add('done'); links.appendChild(a); });
+      a.onclick = ev => { a.classList.add('done'); if (NATIVE) { ev.preventDefault(); openExternal(a.href); } }; links.appendChild(a); });
   };
   em.onclick = () => {
     links.innerHTML = ''; note.textContent = '';
@@ -1704,13 +1704,19 @@ function renderOwed() {
     if (miss.length) note.textContent = t.owedNoEmail + miss.map(x => boxLabel(x.b)).join(', ');
     if (!ok.length) return;
     const url = x => 'mailto:' + encodeURIComponent(x.b.email.trim()) + '?subject=' + encodeURIComponent(t.owedSubject) + '&body=' + encodeURIComponent(fill(x));
-    if (ok.length === 1) { location.href = url(ok[0]); return; }
+    if (ok.length === 1) { openExternal(url(ok[0]), true); return; }
     const personal = /\{שם\}|\{name\}|\{סכום\}|\{amount\}/.test(owedMsg);
-    if (!personal) { location.href = 'mailto:?bcc=' + ok.map(x => encodeURIComponent(x.b.email.trim())).join(',') + '&subject=' + encodeURIComponent(t.owedSubject) + '&body=' + encodeURIComponent(owedMsg); return; }
+    if (!personal) { openExternal('mailto:?bcc=' + ok.map(x => encodeURIComponent(x.b.email.trim())).join(',') + '&subject=' + encodeURIComponent(t.owedSubject) + '&body=' + encodeURIComponent(owedMsg), true); return; }
     note.textContent = (note.textContent ? note.textContent + ' · ' : '') + t.owedTapEach;
     ok.forEach(x => { const a = document.createElement('a'); a.className = 'owedLink mail'; a.href = url(x); a.textContent = t.owedEmail + ': ' + boxLabel(x.b);
-      a.onclick = () => a.classList.add('done'); links.appendChild(a); });
+      a.onclick = ev => { a.classList.add('done'); if (NATIVE) { ev.preventDefault(); openExternal(a.href); } }; links.appendChild(a); });
   };
+}
+// WhatsApp / email links: in the Android app they go to the phone (WhatsApp, Gmail...), in a browser as before.
+function openExternal(url, sameTab) {
+  if (NATIVE && NativePhone) { NativePhone.openUrl({ url: url }).catch(() => showMsg(T().noAppFor)); return; }
+  if (sameTab) { location.href = url; return; }
+  if (!window.open(url, '_blank')) location.href = url;
 }
 // 050-1234567 -> 972501234567 (WhatsApp wants the country code, no 0, no signs)
 function waPhone(p) {
@@ -1771,8 +1777,7 @@ async function readyAlert(b) {
   const ph = waPhone(b.phone);
   if (!ph) { await askConfirm(t.readyNoPhone(name)); return; }
   const msg = (String(S.readyMsg || '').trim() || t.readyDefault).replace(/\{(שם|name)\}/g, name);
-  const url = 'https://wa.me/' + ph + '?text=' + encodeURIComponent(msg);
-  if (!window.open(url, '_blank')) location.href = url;
+  openExternal('https://wa.me/' + ph + '?text=' + encodeURIComponent(msg));
 }
 
 // ----- one card, full page: customer side, supplier side, or both -----
@@ -3424,7 +3429,8 @@ $('nameMic').onclick = () => startVoice($('nameMic'), $('nameMicMsg'), text => {
 // Inside the Android app the page talks to the phone through native plugins. In a browser none of this runs.
 const NATIVE = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
 const nativePlugin = name => { try { return NATIVE && window.Capacitor.registerPlugin ? window.Capacitor.registerPlugin(name) : null; } catch (e) { return null; } };
-const NativeVoice = nativePlugin('WhisperVoice'); // speech recognition built into the app (Whisper, offline)
+const NativeVoice = nativePlugin('GoogleVoice'); // the phone's own Google speech-to-text (Hebrew), turned into text; the app's rules do the rest
+const NativePhone = nativePlugin('PhoneData'); // call log, contacts, and opening WhatsApp / email on the phone
 const NativeFiles = nativePlugin('Filesystem');
 const NativeShare = nativePlugin('Share');
 const NativeApp = nativePlugin('App');
@@ -3529,7 +3535,7 @@ async function nativeVoice(btn, msgEl, onText, opts) {
         else if (e.state === 'processing') say(t.processing);
       });
       const r = await NativeVoice.start(lang === 'he' ? { language: lang, prompt: voiceHint(msgEl !== $('heard')) } : { language: lang });
-      const got = cleanSpoken(r && r.text), snapped = lang === 'he' ? snapAppWords(got) : got;
+      const got = cleanSpoken(r && r.text), snapped = got; // Google writes the words properly: no Whisper fixes, same as the web version
       console.log('[voice] heard "' + got + '"' + (snapped !== got ? ' -> "' + snapped + '"' : ''));
       return snapped;
     } catch (e) {
@@ -3561,6 +3567,8 @@ async function nativeSaveAndShare(name, data, title) {
   catch (e) { if (!/cancel/i.test(String(e && (e.message || e)))) throw e; return 'cancelled'; }
   return 'shared';
 }
+// In the app, the phone's file picker shows every file (a backup sent by WhatsApp may not be marked as JSON).
+if (NATIVE) $('fileInput').removeAttribute('accept');
 // The phone's back button goes back one page, like the red button.
 if (NativeApp) NativeApp.addListener('backButton', () => {
   const open = document.querySelector('.overlay.show');
@@ -3825,15 +3833,69 @@ async function newCardWindow(openIt, role, openExisting) {
   const NEW = { isNew: true };
   const v = await listPick({ title: openExisting ? t.startNewCard : t.newCardTitle, text: openExisting ? t.cardOrNewText : t.newCardText, items: [{ label: t.newWordBtn, value: NEW, cls: 'pickStrong', say: ['חדש', 'חדשה', 'new'] }],
     match: text => {
-      const name = String(text || '').replace(/[.!?,]+/g, ' ').replace(NEW_WORDS, ' ').replace(/\s+/g, ' ').trim();
-      return name ? { isNew: true, name: name } : (/(חדש|חדשה|new)/i.test(String(text || "")) ? NEW : undefined);
+      let s0 = String(text || '').replace(/[.!?,]+/g, ' ');
+      const how = openExisting && LAST_CALL_WORDS.test(s0) ? 'call' : openExisting && CONTACT_WORDS.test(s0) ? 'contact' : '';
+      if (how) s0 = s0.replace(how === 'call' ? LAST_CALL_WORDS : CONTACT_WORDS, ' ');
+      const saidNew = /(^|\s)(חדש|חדשה|new)(?=\s|$)/i.test(s0);
+      const name = s0.replace(NEW_WORDS, ' ').replace(/\s+/g, ' ').trim();
+      if (how) return { isNew: true, name: name, how: how };
+      return name ? { isNew: true, name: name, saidNew: saidNew } : (saidNew ? NEW : undefined);
     } });
   if (!v) return;
+  if (v.how === 'call') { cardFromLastCall(v.name); return; }
+  if (v.how === 'contact') { cardFromContact(v.name); return; }
   const name = v.name || await nameDialog('');
-  if (name) { if (openExisting) openOrNewCard(name); else newCardByName(name, openIt, role); }
+  if (name) { if (openExisting && !v.saidNew && v.name) openOrNewCard(name); else newCardByName(name, openIt || openExisting, role); }
 }
 $('homeAdd').onclick = () => newCardWindow(false, 'customer');
 $('readyMsgInput').oninput = e => { S.readyMsg = e.target.value; save(); };
+// Words in the new-card window: "השיחה האחרונה משה כהן" (the last caller's number) and "מאנשי קשר דני רופ" (from the phone's contacts).
+const LAST_CALL_WORDS = /(^|\s)(ה?שיחה ה?אחרונה|מה?שיחה ה?אחרונה|ה?מספר ה?אחרון|last call)(?=\s|$)/i;
+const CONTACT_WORDS = /(^|\s)(מ?אנשי ה?קשר|מ?איש ה?קשר|from contacts|contacts?)(?=\s|$)/i;
+// A card that already has this name gets the phone (when it has none) and opens; otherwise a new card.
+function cardWithDetails(name, d) {
+  const t = T(), k = nameKey(name);
+  const have = S.boxes.find(b => !b.finished && nameKey(b.name) === k) || S.boxes.find(b => nameKey(b.name) === k);
+  if (have) {
+    ['phone', 'email', 'address'].forEach(f => { if (d[f] && !String(have[f] || '').trim()) have[f] = d[f]; });
+    save(); openApp(have.id); if (d.phone) showMsg(t.phoneAddedTo(boxLabel(have))); return;
+  }
+  const b = newBox('customer', name);
+  ['phone', 'email', 'address'].forEach(f => { if (d[f]) b[f] = d[f]; });
+  S.boxes.push(b); rememberName(name); save(); openApp(b.id);
+}
+async function cardFromLastCall(name) {
+  const t = T();
+  if (!NativePhone) { showMsg(t.onlyInApp); return; }
+  let c;
+  try { c = await NativePhone.lastCall(); } catch (e) { showMsg(e && e.code === 'not_granted' ? t.noCallPerm : t.noLastCall); return; }
+  if (!c || !c.number) { showMsg(t.noLastCall); return; }
+  name = String(name || '').trim() || String(c.name || '').trim() || await nameDialog('');
+  if (!name) return;
+  cardWithDetails(name, { phone: c.number });
+}
+async function cardFromContact(name) {
+  const t = T();
+  if (!NativePhone) { showMsg(t.onlyInApp); return; }
+  name = String(name || '').trim() || await nameDialog('');
+  if (!name) return;
+  let list;
+  try { list = (await NativePhone.contacts()).contacts || []; } catch (e) { showMsg(e && e.code === 'not_granted' ? t.noContactPerm : t.contactNotFound(name)); return; }
+  // the same name matching as the cards: exact, whole words, part of a name, then a name that sounds alike
+  const fake = list.map((c, i) => ({ id: 'c' + i, name: c.name, c: c }));
+  const k = nameKey(name);
+  let found = fake.filter(x => nameKey(x.name) === k);
+  if (!found.length) found = fake.filter(x => { const n = nameKey(x.name); return (' ' + n + ' ').includes(' ' + k + ' ') || k.split(' ').every(w => (' ' + n + ' ').includes(' ' + w)); });
+  if (!found.length) { const rk = soundKey(k); if (rk) found = fake.filter(x => { const nk = soundKey(nameKey(x.name)); return nk && (nk === rk || nk.startsWith(rk) || rk.startsWith(nk)); }); }
+  if (!found.length) { showMsg(t.contactNotFound(name)); return; }
+  let pick = found[0];
+  if (found.length > 1) {
+    const id = await choose(t.contactWhich, found.slice(0, 8).map(x => ({ label: x.name + (x.c.phone ? ' · ' + x.c.phone : ''), value: x.id })).concat([{ label: t.cancelBtn, value: null, cls: 'cancel' }]));
+    if (!id) return;
+    pick = found.find(x => x.id === id);
+  }
+  cardWithDetails(pick.name, { phone: pick.c.phone || '', email: pick.c.email || '', address: pick.c.address || '' });
+}
 // "כרטיס / כרטיס חדש" on the front page: a name that already has a card opens it; a new name makes a new card.
 async function openOrNewCard(raw) {
   const t = T();
@@ -4016,7 +4078,7 @@ async function saveFile(name, data, title) {
 }
 function stamp() { return dayKey(new Date()); }
 $('saveFileBtn').onclick = async () => {
-  const data = JSON.stringify({ app: 'melechet-sofer-all', saved: new Date().toISOString(), boxes: S.boxes, items: S.items, suppItems: S.suppItems, prices: S.prices, names: S.names, own: S.own, expenseTypes: S.expenseTypes, ownPct: S.ownPct }, null, 1);
+  const data = JSON.stringify({ app: 'melechet-sofer-all', saved: new Date().toISOString(), boxes: S.boxes, items: S.items, suppItems: S.suppItems, prices: S.prices, names: S.names, own: S.own, expenseTypes: S.expenseTypes, ownPct: S.ownPct, bizName: S.bizName || '', logo: S.logo || '', readyMsg: S.readyMsg || '' }, null, 1);
   const r = await saveFile('melechet-sofer-backup-' + stamp() + '.json', data);
   $('fileMsg').textContent = r === 'saved' || r === 'shared' ? T().fileSaved : T().saveCancelled;
 };
@@ -4049,7 +4111,9 @@ $('fileInput').onchange = ev => {
     const haveOwn = new Set(S.own.map(e => e.id));
     (data.own || []).forEach(e => { if (e && e.id && !haveOwn.has(e.id) && num(e.amount)) { S.own.push(e); haveOwn.add(e.id); } });
     (data.names || []).forEach(n => { if (typeof n === 'string' && n) rememberName(n); });
-    save(); renderAll();
+    // settings: taken when this phone has none yet (a new app), never over what is already set here
+    ['bizName', 'logo', 'readyMsg'].forEach(k => { if (typeof data[k] === 'string' && data[k] && !String(S[k] || '').trim()) S[k] = data[k]; });
+    save(); applyLang();
     $('fileMsg').textContent = T().fileResult.replace('{added}', added).replace('{skipped}', skipped);
   };
   reader.readAsText(file);
