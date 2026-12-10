@@ -668,6 +668,16 @@ body:not(.compactBoxes) #custHome .emptyGroup, body:not(.compactBoxes) #suppHome
 :is(#cardCards, #ownCards).hasOpen .card.discCard { grid-row: 3; }
 :is(#cardCards, #ownCards) .card.tenBar.vatSmall { grid-column: 2; grid-row: 3; min-height: 0; padding: 6px 8px; display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 4px; }
 :is(#cardCards, #ownCards).hasOpen .card.tenBar.vatSmall { grid-row: 4; }
+#cardCards .vatRow { grid-column: 1 / -1; grid-row: 3; display: flex; flex-direction: row; align-items: stretch; justify-content: center; gap: 8px; }
+#cardCards.hasOpen .vatRow { grid-row: 4; }
+#cardCards .vatRow .card { min-height: 0; padding: 6px 10px; display: flex; flex-direction: row; align-items: center; gap: 6px; }
+#cardCards .vatRow .pctBox { width: 46px; height: 32px; font-size: 15px; margin: 0; left: 0; }
+#cardCards .vatRow h3 { margin: 0; font-size: 14px; white-space: nowrap; }
+#cardCards .vatRow .amount { font-size: 18px; white-space: nowrap; }
+.vatTick { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 700; color: var(--ink); cursor: pointer; padding: 0 4px; }
+.vatTick input { width: 22px; height: 22px; accent-color: #1F6B3A; margin: 0; }
+.vatRow.vatOff .vatPctCard, .vatRow.vatOff .vatPayCard { opacity: .45; }
+.pctBox:disabled { opacity: .5; }
 :is(#cardCards, #ownCards) .card.vatSmall h3 { margin: 0; font-size: 12px; line-height: 1.15; display: flex; align-items: center; gap: 2px; flex-wrap: wrap; }
 :is(#cardCards, #ownCards) .card.vatSmall .pctBox { width: 38px; height: 30px; font-size: 14px; margin: 0; left: 0; }
 :is(#cardCards, #ownCards) .card.vatSmall .vatWord { flex-basis: 100%; }
@@ -942,7 +952,7 @@ body:not(.compactBoxes) #custHome .emptyGroup, body:not(.compactBoxes) #suppHome
 (function () {
 'use strict';
 // ================= Saved on this device =================
-const APP_VERSION = '1.1.20'; // the one place for the version; shown small at the bottom of the front page
+const APP_VERSION = '1.1.21'; // the one place for the version; shown small at the bottom of the front page
 const KEY = 'melechet-sofer-v2', OLD_KEY = 'melechet-sofer-v1';
 const DEFAULT_ITEMS = ['ציצית', 'טלית', 'תפילין', 'מזוזה', 'ספר תורה', 'בתים', 'רצועות', 'קלף'];
 const DEFAULT_TYPES = ['שכירות', 'חשמל', 'מים', 'ארנונה', 'גז', 'טלפון', 'אינטרנט', 'דלק', 'ביטוח', 'רואה חשבון', 'ציוד משרדי', 'דואר ומשלוחים', 'פרסום', 'משכורת', 'עמלות בנק'];
@@ -1047,7 +1057,7 @@ const TEXT = {
     fileSaved: 'הקובץ נשמר.', saveCancelled: 'השמירה בוטלה.', fileBad: 'הקובץ לא נראה כמו גיבוי של מלאכת סופר. שום דבר לא השתנה.', fileResult: 'נטענו {added} כרטיסים חדשים. דולגו {skipped} כפולים.',
     typePlaceholder: 'פריט וסכום, או: טלפון 0501234567',
     arrowKeyCust: 'חץ אדום למטה = הוצאות עבודה (חומרים)', arrowKeySupp: 'חץ אדום למטה = קנייה מהספק',
-    incomeTitle: 'הכנסות', suppBoxTitle: 'ספק: תשלומים וקניות', moneyIn: 'כסף שנכנס', paidSupp: 'שילמתי לספק', vatPay: 'מע"מ לתשלום', vatDeduct: 'מע"מ לקיזוז',
+    incomeTitle: 'הכנסות', suppBoxTitle: 'ספק: תשלומים וקניות', moneyIn: 'כסף שנכנס', paidSupp: 'שילמתי לספק', vatPay: 'מע"מ לתשלום', vatOnLbl: 'מע"מ', vatDeduct: 'מע"מ לקיזוז',
     jobSpending: 'הוצאות עבודה', jobList: 'רשימת הוצאות עבודה (חומרים)', boughtTitle: 'מה קניתי', boughtList: 'רשימת קניות', payList: 'תשלומים לספק',
     goodsTitle: 'פריטים שקיבלתי מהלקוח', colQty: 'כמות', colItem: 'פריט', colDate: 'תאריך',
     editGoods: 'תקנו כמות ופריט, למשל: 6 מזוזה', editJob: 'תקנו פריט וסכום, למשל: בתים 300', jobTableTitle: 'רשימת הוצאות עבודה', editBuy: 'תקנו כמות, פריט וסכום, למשל: 2 קלף 1200', goodsAdd: 'כמות ופריט, למשל: 6 מזוזות', goodsEmpty: 'עדיין לא התקבלו פריטים.',
@@ -1072,7 +1082,7 @@ const TEXT = {
     itemAdded: n => '"' + n + '" נוסף לרשימת הפריטים.', itemExists: n => '"' + n + '" כבר ברשימה.',
     dupExists: (n, r) => 'כבר יש כרטיס בשם "' + n + '" (' + r + ').\nאי אפשר לפתוח עוד כרטיס באותו שם.', dupOpen: 'פתיחת הכרטיס הקיים', dupOther: 'בחירת שם אחר',
     bizTitle: 'עסקי - סיכום כללי', bizIn: 'נכנס', bizOut: 'יצא', bizLeft: 'נשאר', bizVat: 'מע"מ לתשלום', bizEmpty: 'עדיין אין רישומים. אמרו במיקרופון הירוק או האדום פריט, שם וסכום.',
-    vatNote: 'הסכומים כוללים מע"מ: מע"מ בתוך סכום = סכום × אחוז ÷ (100 + אחוז). בהוצאות נספר רק מה שמסומן "חשבונית מס".',
+    vatNote: 'הסכומים כוללים מע"מ: מע"מ בתוך סכום = סכום × אחוז ÷ (100 + אחוז). בכרטיס בלי סימון מע"מ אין מע"מ בכלל.',
     kinds: { income: 'הכנסה', job: 'הוצאות עבודה', buy: 'קנייה מספק', pay: 'תשלום לספק', goods: 'פריטים שהתקבלו', own: 'הוצאת עסק' },
     storeBlocked: 'השמירה במכשיר חסומה בדפדפן הזה (למשל בחלון פרטי). מה שתוסיפו יימחק כשהדף ייסגר.',
     importBtn: 'ייבוא מאקסל', importTitle: 'ייבוא כרטיסים מקובץ', importSheet: 'גיליון', importHeader: 'השורה הראשונה היא כותרות',
@@ -1109,7 +1119,7 @@ const TEXT = {
     fileSaved: 'The file was saved.', saveCancelled: 'Saving was cancelled.', fileBad: 'That file does not look like a Melechet Sofer backup. Nothing changed.', fileResult: 'Loaded {added} new cards. Skipped {skipped} doubles.',
     typePlaceholder: 'Item and amount, or: phone 0501234567',
     arrowKeyCust: 'Red down arrow = job spending (materials)', arrowKeySupp: 'Red down arrow = bought from the supplier',
-    incomeTitle: 'Income', suppBoxTitle: 'Supplier: payments and purchases', moneyIn: 'Money coming in', paidSupp: 'Paid to supplier', vatPay: 'VAT to pay', vatDeduct: 'VAT to deduct',
+    incomeTitle: 'Income', suppBoxTitle: 'Supplier: payments and purchases', moneyIn: 'Money coming in', paidSupp: 'Paid to supplier', vatPay: 'VAT to pay', vatOnLbl: 'VAT', vatDeduct: 'VAT to deduct',
     jobSpending: 'Job spending', jobList: 'Job spending (materials)', boughtTitle: 'What I bought', boughtList: 'Purchases', payList: 'Payments to the supplier',
     goodsTitle: 'Items the customer gave me', colQty: 'Quantity', colItem: 'Item', colDate: 'Date',
     editGoods: 'Correct the quantity and item, e.g. 6 mezuzah', editJob: 'Correct the item and amount, e.g. batim 300', jobTableTitle: 'Job spending', editBuy: 'Correct quantity, item and amount, e.g. 2 klaf 1200', goodsAdd: 'Quantity and item, e.g. 6 mezuzot', goodsEmpty: 'No items received yet.',
@@ -1134,7 +1144,7 @@ const TEXT = {
     itemAdded: n => '"' + n + '" was added to the item list.', itemExists: n => '"' + n + '" is already on the list.',
     dupExists: (n, r) => 'There is already a card named "' + n + '" (' + r + ').\nA second card with the same name cannot be opened.', dupOpen: 'Open the existing card', dupOther: 'Choose another name',
     bizTitle: 'Business - overall summary', bizIn: 'In', bizOut: 'Out', bizLeft: 'Left', bizVat: 'VAT to pay', bizEmpty: 'Nothing yet. On the green or red mic, say an item, a name and an amount.',
-    vatNote: 'Amounts include VAT: VAT inside an amount = amount × percent ÷ (100 + percent). Spending counts only when "Tax invoice" is ticked.',
+    vatNote: 'Amounts include VAT: VAT inside an amount = amount × percent ÷ (100 + percent). A card with its VAT tick off has no VAT at all.',
     kinds: { income: 'Money in', job: 'Job spending', buy: 'Bought from supplier', pay: 'Paid to supplier', goods: 'Items received', own: 'Business spending' },
     storeBlocked: 'Saving on this device is blocked in this browser (for example a private window). What you add is lost when the page closes.',
     importBtn: 'Import from Excel', importTitle: 'Import cards from a file', importSheet: 'Sheet', importHeader: 'The first row is headers',
@@ -1158,6 +1168,8 @@ function num(v) { const n = parseFloat(String(v == null ? '' : v).replace(/,/g, 
 function f2(n) { return (Number(n) || 0).toFixed(2); }
 function cell(text, cls) { const c = document.createElement('div'); if (cls) c.className = cls; c.textContent = text; return c; }
 // VAT inside an amount that already includes VAT: amount x pct / (100 + pct)
+// a card's VAT percent: nothing when its מע"מ tick is off
+function boxPct(b) { return b.noVat ? 0 : num(b.pct); }
 function vatIn(amount, pct) { pct = num(pct); return pct > 0 ? amount * pct / (100 + pct) : 0; }
 const MONEY_KINDS = ['income', 'job', 'buy', 'pay'];
 // the discount slider goes up to the job price; with no price set, up to the spending list total
@@ -1168,9 +1180,9 @@ function boxTotals(b) {
     if (!MONEY_KINDS.includes(e.kind)) return;
     const a = num(e.amount);
     t[e.kind] += a;
-    if (e.kind === 'income') t.vatIncome += vatIn(a, b.pct);
-    if (e.kind === 'job' && e.invoice) t.vatJob += vatIn(a, b.pct);
-    if (e.kind === 'buy' && e.invoice) t.vatBuy += vatIn(a, b.pct);
+    if (e.kind === 'income') t.vatIncome += vatIn(a, boxPct(b));
+    if (e.kind === 'job') t.vatJob += vatIn(a, boxPct(b));
+    if (e.kind === 'buy') t.vatBuy += vatIn(a, boxPct(b));
   });
   t.spend = t.job + t.buy;
   t.vatCust = t.vatIncome - t.vatJob;
@@ -1400,12 +1412,12 @@ function isSpend(e) { return e.kind === 'job' || e.kind === 'buy'; }
 const SUMMARY_SIDES = {
   customer: { kinds: ['income', 'job'], role: 'customer',
     cols: t => [t.colIn, t.colJob, t.colLeft, t.colVat],
-    add: (r, e, b) => { const a = num(e.amount); if (e.kind === 'income') { r.a += a; r.v += vatIn(a, b.pct); } else { r.b += a; if (e.invoice) r.v -= vatIn(a, b.pct); } },
+    add: (r, e, b) => { const a = num(e.amount); if (e.kind === 'income') { r.a += a; r.v += vatIn(a, boxPct(b)); } else { r.b += a; r.v -= vatIn(a, boxPct(b)); } },
     vals: r => [r.a, r.b, r.a - r.b, r.v], cls: ['income', 'personal', '', 'vatColor'],
     fold: r => '+' + f2(r.a) + '  -' + f2(r.b) },
   supplier: { kinds: ['buy', 'pay'], role: 'supplier',
     cols: t => [t.colBought, t.colPaid, t.colOwed, t.colVatIn],
-    add: (r, e, b) => { const a = num(e.amount); if (e.kind === 'buy') { r.a += a; if (e.invoice) r.v += vatIn(a, b.pct); } else r.b += a; },
+    add: (r, e, b) => { const a = num(e.amount); if (e.kind === 'buy') { r.a += a; r.v += vatIn(a, boxPct(b)); } else r.b += a; },
     vals: r => [r.a, r.b, r.a - r.b, r.v], cls: ['personal', 'income', '', 'vatColor'],
     fold: r => '-' + f2(r.a) + '  +' + f2(r.b) }
 };
@@ -1559,9 +1571,10 @@ function renderCard() {
         <div class="card leftCard half"><h3>${esc(t.colLeft)}</h3><div class="total job" id="tLeftC">${f2(tt.left)}</div></div>
         <div class="card discCard"><label class="discTop"><h3>${esc(t.discountLbl)}</h3><input type="number" class="discBox" id="discBox" data-f="discount" min="0" step="any" inputmode="decimal" dir="ltr" value="${num(b.discount) || ''}" placeholder="0"></label>
           <input type="range" class="discRange" id="discRange" min="0" max="${Math.max(discMax(b), num(b.discount))}" step="1" value="${num(b.discount)}" ${discMax(b) > 0 ? '' : 'disabled'} aria-label="${esc(t.discountLbl)}"></div>
-        <div class="card tenBar vatSmall">
-          <h3><input type="number" class="pctBox" id="pctC" min="0" max="100" step="any" inputmode="decimal" value="${b.pct}"><span>%</span> <span class="vatWord">${esc(t.vatPay)}</span></h3>
-          <div class="amount" id="tVatC">${f2(tt.vatCust)}</div>
+        <div class="vatRow${b.noVat ? ' vatOff' : ''}">
+          ${vatTick(b)}
+          <div class="card tenBar vatPctCard"><input type="number" class="pctBox" id="pctC" min="0" max="100" step="any" inputmode="decimal" value="${b.pct}" ${b.noVat ? 'disabled' : ''}><span>%</span></div>
+          <div class="card tenBar vatPayCard"><h3>${esc(t.vatPay)}</h3><div class="amount" id="tVatC">${f2(tt.vatCust)}</div></div>
         </div>
         ${open ? `<div class="card lBody ${open === 'in' ? 'inBody' : 'outBody'}">${body}</div>` : ''}
       </div>
@@ -1586,7 +1599,7 @@ function renderCard() {
         ${open ? `<div class="card lBody ${open === 'in' ? 'inBody' : 'outBody'}">${body}</div>` : ''}
       </div>
       <div class="card tenBar tenWide">
-        <h3><input type="number" class="pctBox" id="pctS" min="0" max="100" step="any" inputmode="decimal" value="${b.pct}"><span>%</span> <span>${esc(t.vatDeduct)}</span></h3>
+        <h3>${vatTick(b)}<input type="number" class="pctBox" id="pctS" min="0" max="100" step="any" inputmode="decimal" value="${b.pct}" ${b.noVat ? 'disabled' : ''}><span>%</span> <span>${esc(t.vatDeduct)}</span></h3>
         <div class="amount" id="tVatS">${f2(tt.vatBuy)}</div>
       </div>
     </div>`;
@@ -1599,7 +1612,7 @@ function renderCard() {
           <h3>${esc(t.paidSupp)}</h3><div class="total income">${f2(tt.pay)}</div>
         </div>
         <div class="card tenBar">
-          <h3><input type="number" class="pctBox" id="pctS" min="0" max="100" step="any" inputmode="decimal" value="${b.pct}"><span>%</span> <span>${esc(t.vatDeduct)}</span></h3>
+          <h3>${vatTick(b)}<input type="number" class="pctBox" id="pctS" min="0" max="100" step="any" inputmode="decimal" value="${b.pct}" ${b.noVat ? 'disabled' : ''}><span>%</span> <span>${esc(t.vatDeduct)}</span></h3>
           <div class="amount" id="tVatS">${f2(tt.vatBuy)}</div>
         </div>
       </div>
@@ -1704,12 +1717,14 @@ function rowMic(onText, msgId) {
 }
 // Tables: items the customer gave me (quantity, item, date) and what I bought from a supplier
 // (quantity, item, date, amount, tax invoice). The title and + sit in the header row, above the X.
+// one tick per card: with or without מע"מ (off = no VAT at all for this card)
+function vatTick(b) { const t = T(); return `<label class="vatTick"><input type="checkbox" id="vatOn" ${b.noVat ? '' : 'checked'}><span>${esc(t.vatOnLbl)}</span></label>`; }
 function drawEntryTable(b, kind, table) {
   const t = T(), buy = kind === 'buy', job = kind === 'job', inc = kind === 'income', money = buy || job;
   // columns for each table, in order
   const cols = inc ? [[t.colItem, ''], [t.colAmount, 'q'], [t.colDate, '']]
-    : job ? [[t.colQty, 'q'], [t.colItem, ''], [t.colAmount, 'q'], [t.colDate, ''], [t.invoice, 'q']]
-    : buy ? [[t.colQty, 'q'], [t.colItem, ''], [t.colDate, ''], [t.colAmount, 'q'], [t.invoice, 'q']]
+    : job ? [[t.colQty, 'q'], [t.colItem, ''], [t.colAmount, 'q'], [t.colDate, '']]
+    : buy ? [[t.colQty, 'q'], [t.colItem, ''], [t.colDate, ''], [t.colAmount, 'q']]
     : [[t.colQty, 'q'], [t.colItem, ''], [t.colDate, '']];
   const title = inc ? t.incomeList : job ? t.jobTableTitle : buy ? t.boughtTitle : t.goodsTitle;
   table.innerHTML = '';
@@ -1738,16 +1753,10 @@ function drawEntryTable(b, kind, table) {
     const it = document.createElement('td'); it.textContent = e.item || e.note || '';
     const d = document.createElement('td'); d.className = 'd'; putDate(d, e.day, e.date);
     const am = document.createElement('td'); am.className = 'q personal'; am.textContent = e.amount == null || e.amount === '' ? '\u2014' : '-' + f2(e.amount); // no price yet: a dash
-    const inv = document.createElement('td'); inv.className = 'q';
-    if (money) {
-      const ch = document.createElement('input'); ch.type = 'checkbox'; ch.checked = !!e.invoice; ch.id = 'inv-' + e.id; ch.setAttribute('aria-label', t.invoice);
-      ch.onchange = () => { e.invoice = ch.checked; save(); updateCardNumbers(); };
-      inv.appendChild(ch);
-    }
     if (inc) { am.className = 'q income'; am.textContent = '+' + f2(e.amount); if (!e.item && e.note) it.className = 'noteCell'; }
     if (inc) tr.append(it, am, d);
-    else if (job) tr.append(q, it, am, d, inv);
-    else if (buy) tr.append(q, it, d, am, inv);
+    else if (job) tr.append(q, it, am, d);
+    else if (buy) tr.append(q, it, d, am);
     else tr.append(q, it, d);
     const a = document.createElement('td'); a.className = 'a';
     const edit = rowMic(rowVoiceEdit(e, job ? ['qty', 'item', 'amount'] : inc ? ['item', 'amount'] : buy ? ['qty', 'item', 'amount'] : ['qty', 'item'], false, b.id), 'heard');
@@ -1771,8 +1780,8 @@ function drawEntryTable(b, kind, table) {
     const l = document.createElement('td'); l.textContent = t.totalLabel;
     const v = document.createElement('td'); v.className = 'q personal'; v.textContent = total;
     const rest = document.createElement('td');
-    if (job) { l.colSpan = 2; rest.colSpan = 3; tr.append(l, v, rest); }
-    else { l.colSpan = 3; rest.colSpan = 2; tr.append(l, v, rest); }
+    if (job) { l.colSpan = 2; rest.colSpan = 2; tr.append(l, v, rest); }
+    else { l.colSpan = 3; rest.colSpan = 1; tr.append(l, v, rest); }
     tf.appendChild(tr); table.appendChild(tf);
   }
 }
@@ -1780,7 +1789,6 @@ function makeRow(b, e) {
   const t = T();
   const li = document.createElement('li');
   const spend = isSpend(e);
-  if (spend) li.className = 'withInv';
   const text = document.createElement('div');
   text.className = 'entryText';
   const note = document.createElement('span'); note.className = 'note';
@@ -1790,13 +1798,6 @@ function makeRow(b, e) {
   if (e.note && e.note !== e.item) date.appendChild(document.createTextNode(' · "' + e.note + '"'));
   text.append(note, date);
   li.appendChild(text);
-  if (spend) {
-    const lab = document.createElement('label'); lab.className = 'inv';
-    const ch = document.createElement('input'); ch.type = 'checkbox'; ch.checked = !!e.invoice; ch.id = 'inv-' + e.id;
-    ch.onchange = () => { e.invoice = ch.checked; save(); updateCardNumbers(); };
-    lab.append(ch, document.createTextNode(t.invoice));
-    li.appendChild(lab);
-  }
   const amt = document.createElement('strong');
   if (e.kind === 'goods') { amt.className = 'goodsQty'; amt.textContent = '×' + e.qty; }
   else { amt.className = e.kind === 'income' || e.kind === 'pay' ? 'income' : 'personal'; amt.textContent = signed(e); }
@@ -3541,6 +3542,7 @@ document.addEventListener('input', e => {
   }
   if (page !== 'app') return;
   const b = getBox(currentId); if (!b) return;
+  if (e.target.id === 'vatOn') { b.noVat = !e.target.checked; save(); renderCard(); return; }
   if (e.target.classList.contains('pctBox')) {
     const v = parseFloat(e.target.value);
     if (isNaN(v) || v < 0 || v > 100) return;
@@ -3696,8 +3698,8 @@ $('excelBtn').onclick = async () => {
     const hd = dayToDate(e.day) ? hebDate(dayToDate(e.day)) : '';
     if (e.kind === 'goods') { goods.push({ day: e.day || '', r: [hd, e.day || '', boxLabel(b), e.qty, e.item, e.note || ''] }); return; }
     const a = num(e.amount), spend = isSpend(e);
-    const vat = e.kind === 'income' ? vatIn(a, b.pct) : spend && e.invoice ? -vatIn(a, b.pct) : 0;
-    rows.push({ day: e.day || '', r: [hd, e.day || '', t.kinds[e.kind], boxLabel(b), roleText(b), e.item || '', e.note || '', e.kind === 'income' ? a : -a, num(b.pct), r2(vat), spend ? (e.invoice ? x.yes : x.no) : ''] });
+    const vat = e.kind === 'income' ? vatIn(a, boxPct(b)) : spend ? -vatIn(a, boxPct(b)) : 0;
+    rows.push({ day: e.day || '', r: [hd, e.day || '', t.kinds[e.kind], boxLabel(b), roleText(b), e.item || '', e.note || '', e.kind === 'income' ? a : -a, boxPct(b), r2(vat), spend ? (b.noVat ? x.no : x.yes) : ''] });
   }));
   (S.own || []).forEach(e => {
     const hd = dayToDate(e.day) ? hebDate(dayToDate(e.day)) : '', a = num(e.amount);
