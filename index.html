@@ -747,7 +747,7 @@ body:not(.compactBoxes) #custHome .emptyGroup, body:not(.compactBoxes) #suppHome
 .discWheel .wRow { height: 34px; line-height: 34px; text-align: center; font-size: 17px; color: var(--muted); scroll-snap-align: center; font-variant-numeric: tabular-nums; }
 .discWheel .wRow.sel { color: #8A6A1E; font-weight: 700; font-size: 20px; }
 .discWheel.off { opacity: .4; pointer-events: none; }
-#cardCards .lowerCols { grid-column: 1 / -1; grid-row: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: start; }
+#cardCards .lowerCols { grid-column: 1 / -1; grid-row: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; align-items: start; }
 #cardCards.hasOpen .lowerCols { grid-row: 3; }
 #cardCards .lowerCol { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 #cardCards .lowerCol > .card { margin: 0; flex: none; min-height: 0; }
@@ -815,16 +815,19 @@ body:not(.compactBoxes) #custHome .emptyGroup, body:not(.compactBoxes) #suppHome
 /* 1.1.28: הנחה is a plain typed box like הצעת מחיר; מע"מ is one line, the size of נשאר */
 #cardCards .card.discCard { flex-direction: row; align-items: center; justify-content: space-between; gap: 6px; padding: 8px 10px; }
 #cardCards .card.discCard .discBox { max-width: 100px; min-height: 34px; }
-#cardCards .card.vatBox { flex-direction: row; flex-wrap: nowrap; align-items: center; justify-content: flex-start; gap: 0; padding: 8px 2px; min-height: 52px; box-sizing: border-box; overflow: hidden; }
-#cardCards .vatBox .vatTick { padding: 0; gap: 1px; font-size: 11px; flex: none; }
+#cardCards .card.vatBox { flex-direction: row; flex-wrap: nowrap; align-items: center; justify-content: flex-start; gap: 0; padding: 8px 3px; min-height: 52px; box-sizing: border-box; overflow: hidden; }
+#cardCards .vatBox .vatTick { padding: 0; gap: 4px; font-size: 11px; flex: none; }
 #cardCards .vatBox .vatTick input { width: 15px; height: 15px; }
 #cardCards .vatBox .vatPct span { margin-inline-end: 0; }
-#cardCards .vatBox .vatPct { gap: 2px; font-size: 12px; flex: none; margin-inline-start: 0; }
-#cardCards .vatBox h3 { margin-inline-start: auto !important; padding-inline-start: 3px; }
-#cardCards .vatBox .pctBox { width: 24px; height: 28px; font-size: 13px; padding: 0 1px; }
+#cardCards .vatBox .vatPct { gap: 2px; font-size: 12px; flex: none; margin-inline-start: 3px; }
+#cardCards .vatBox h3 { margin-inline-start: auto !important; padding-inline-start: 2px; }
+#cardCards .vatBox .pctBox { width: 23px; height: 28px; font-size: 13px; padding: 0 1px; }
 #cardCards .vatBox h3 { font-size: 10.5px; flex: none; }
-#cardCards .vatBox .amount { font-size: 15px; margin-inline-start: 1px; letter-spacing: -.4px; font-weight: 700; flex: none; letter-spacing: -.2px; }
+#cardCards .vatBox .amount { font-size: 18px; margin-inline-start: 5px; font-weight: 700; flex: none; letter-spacing: -.3px; }
 #cardCards .vatBox.vatOff h3, #cardCards .vatBox.vatOff .amount { opacity: .45; }
+#cardCards .vatBox .amount { direction: ltr; unicode-bidi: isolate; }
+#cardCards .vatBox .amount small { font-size: .55em; }
+@media (max-width: 420px) { #app .col.in, #app .col.out { padding-left: 3px; padding-right: 3px; } }
 
 </style>
 
@@ -1045,7 +1048,7 @@ body:not(.compactBoxes) #custHome .emptyGroup, body:not(.compactBoxes) #suppHome
 (function () {
 'use strict';
 // ================= Saved on this device =================
-const APP_VERSION = '1.1.30'; // the one place for the version; shown small at the bottom of the front page
+const APP_VERSION = '1.1.31'; // the one place for the version; shown small at the bottom of the front page
 const KEY = 'melechet-sofer-v2', OLD_KEY = 'melechet-sofer-v1';
 const DEFAULT_ITEMS = ['ציצית', 'טלית', 'תפילין', 'מזוזה', 'ספר תורה', 'בתים', 'רצועות', 'קלף'];
 const DEFAULT_TYPES = ['שכירות', 'חשמל', 'מים', 'ארנונה', 'גז', 'טלפון', 'אינטרנט', 'דלק', 'ביטוח', 'רואה חשבון', 'ציוד משרדי', 'דואר ומשלוחים', 'פרסום', 'משכורת', 'עמלות בנק'];
@@ -2001,7 +2004,10 @@ function rowMic(onText, msgId) {
 // one tick per card: with or without מע"מ (off = no VAT at all for this card)
 function fitVat() {
   const v = document.querySelector('#cardCards .vatBox'), a = $('tVatC'); if (!v || !a) return;
-  let f = 15; a.style.fontSize = f + 'px';
+  // the agorot smaller, so the shekels can be bigger in the narrow box
+  const txt = a.textContent, i = txt.lastIndexOf('.');
+  if (i > 0 && !a.querySelector('small')) a.innerHTML = esc(txt.slice(0, i)) + '<small>' + esc(txt.slice(i)) + '</small>';
+  let f = 18; a.style.fontSize = f + 'px';
   while (v.scrollWidth > v.clientWidth + 1 && f > 9) { f -= 0.5; a.style.fontSize = f + 'px'; }
 }
 function vatTick(b) { const t = T(); return `<label class="vatTick"><input type="checkbox" id="vatOn" ${b.noVat ? '' : 'checked'}><span>${esc(t.vatOnLbl)}</span></label>`; }
