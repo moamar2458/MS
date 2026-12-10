@@ -618,6 +618,11 @@ button.rowMic.listening { background: var(--listen); color: #FFFFFF; }
 #custPage { display: none; }
 .custHead { display: flex; align-items: center; gap: 12px; margin: 6px 0 10px; flex-wrap: wrap; }
 .custHead .groupTitle { margin: 0; }
+.custSort { display: flex; gap: 4px; margin-inline-start: auto; }
+.custSort .sortBtn { height: 32px; padding: 0 9px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.custSort .sortBtn.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+.periodRow.head .sortHead { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; user-select: none; }
+.periodRow.head .sortHead.on { color: var(--ink); }
 .custHead #homeAdd, .custHead #bizAdd { margin: 0; height: 40px; padding: 0 16px; font-size: 15px; }
 .twoBtns.custBtns { margin: 16px 0 6px; }
 #bizBtn { border-color: var(--red); color: var(--red); }
@@ -823,7 +828,7 @@ body:not(.compactBoxes) #custHome .emptyGroup, body:not(.compactBoxes) #suppHome
 <!-- ===== ניהול כספים = the customers page: customer tiles, then ספקים and עסק, the job summary, history ===== -->
 <div id="custPage" class="pageWrap">
   <div class="homeMicRow"><span class="homeMicMsg" id="custMsg"></span></div>
-  <div class="custHead"><div class="groupTitle cust" data-t="customers"></div><button class="homeMic half" id="homeAdd" type="button" data-t="newCardBtn"></button></div>
+  <div class="custHead"><div class="groupTitle cust" data-t="customers"></div><button class="homeMic half" id="homeAdd" type="button" data-t="newCardBtn"></button><div class="custSort" id="custSort"></div></div>
   <div class="home" id="custHome"></div>
   <div class="twoBtns custBtns"><button class="personalBtn" id="bizBtn" type="button" data-t="bizBtn"></button><button class="personalBtn" id="ownBtn" type="button" data-t="ownBtn"></button></div>
 
@@ -952,7 +957,7 @@ body:not(.compactBoxes) #custHome .emptyGroup, body:not(.compactBoxes) #suppHome
 (function () {
 'use strict';
 // ================= Saved on this device =================
-const APP_VERSION = '1.1.21'; // the one place for the version; shown small at the bottom of the front page
+const APP_VERSION = '1.1.22'; // the one place for the version; shown small at the bottom of the front page
 const KEY = 'melechet-sofer-v2', OLD_KEY = 'melechet-sofer-v1';
 const DEFAULT_ITEMS = ['ציצית', 'טלית', 'תפילין', 'מזוזה', 'ספר תורה', 'בתים', 'רצועות', 'קלף'];
 const DEFAULT_TYPES = ['שכירות', 'חשמל', 'מים', 'ארנונה', 'גז', 'טלפון', 'אינטרנט', 'דלק', 'ביטוח', 'רואה חשבון', 'ציוד משרדי', 'דואר ומשלוחים', 'פרסום', 'משכורת', 'עמלות בנק'];
@@ -1028,6 +1033,7 @@ function load() {
   return seed();
 }
 function save() {
+  try { if (page === 'app' && currentId) { const b = (S.boxes || []).find(x => x.id === currentId); if (b) b.edited = Date.now(); } } catch (e) { /* before the pages are set up */ }
   try { localStorage.setItem(KEY, JSON.stringify(S)); storageOK = true; } catch (e) { storageOK = false; }
   const m = $('storeMsg'); m.textContent = T().storeBlocked; m.style.display = storageOK ? 'none' : 'block';
 }
@@ -1057,7 +1063,7 @@ const TEXT = {
     fileSaved: 'הקובץ נשמר.', saveCancelled: 'השמירה בוטלה.', fileBad: 'הקובץ לא נראה כמו גיבוי של מלאכת סופר. שום דבר לא השתנה.', fileResult: 'נטענו {added} כרטיסים חדשים. דולגו {skipped} כפולים.',
     typePlaceholder: 'פריט וסכום, או: טלפון 0501234567',
     arrowKeyCust: 'חץ אדום למטה = הוצאות עבודה (חומרים)', arrowKeySupp: 'חץ אדום למטה = קנייה מהספק',
-    incomeTitle: 'הכנסות', suppBoxTitle: 'ספק: תשלומים וקניות', moneyIn: 'כסף שנכנס', paidSupp: 'שילמתי לספק', vatPay: 'מע"מ לתשלום', vatOnLbl: 'מע"מ', vatDeduct: 'מע"מ לקיזוז',
+    incomeTitle: 'הכנסות', suppBoxTitle: 'ספק: תשלומים וקניות', moneyIn: 'כסף שנכנס', paidSupp: 'שילמתי לספק', vatPay: 'מע"מ לתשלום', vatOnLbl: 'מע"מ', sortAbc: 'א-ב', sortOpened: 'נפתח', sortEdited: 'נערך', vatDeduct: 'מע"מ לקיזוז',
     jobSpending: 'הוצאות עבודה', jobList: 'רשימת הוצאות עבודה (חומרים)', boughtTitle: 'מה קניתי', boughtList: 'רשימת קניות', payList: 'תשלומים לספק',
     goodsTitle: 'פריטים שקיבלתי מהלקוח', colQty: 'כמות', colItem: 'פריט', colDate: 'תאריך',
     editGoods: 'תקנו כמות ופריט, למשל: 6 מזוזה', editJob: 'תקנו פריט וסכום, למשל: בתים 300', jobTableTitle: 'רשימת הוצאות עבודה', editBuy: 'תקנו כמות, פריט וסכום, למשל: 2 קלף 1200', goodsAdd: 'כמות ופריט, למשל: 6 מזוזות', goodsEmpty: 'עדיין לא התקבלו פריטים.',
@@ -1119,7 +1125,7 @@ const TEXT = {
     fileSaved: 'The file was saved.', saveCancelled: 'Saving was cancelled.', fileBad: 'That file does not look like a Melechet Sofer backup. Nothing changed.', fileResult: 'Loaded {added} new cards. Skipped {skipped} doubles.',
     typePlaceholder: 'Item and amount, or: phone 0501234567',
     arrowKeyCust: 'Red down arrow = job spending (materials)', arrowKeySupp: 'Red down arrow = bought from the supplier',
-    incomeTitle: 'Income', suppBoxTitle: 'Supplier: payments and purchases', moneyIn: 'Money coming in', paidSupp: 'Paid to supplier', vatPay: 'VAT to pay', vatOnLbl: 'VAT', vatDeduct: 'VAT to deduct',
+    incomeTitle: 'Income', suppBoxTitle: 'Supplier: payments and purchases', moneyIn: 'Money coming in', paidSupp: 'Paid to supplier', vatPay: 'VAT to pay', vatOnLbl: 'VAT', sortAbc: 'A-Z', sortOpened: 'Opened', sortEdited: 'Edited', vatDeduct: 'VAT to deduct',
     jobSpending: 'Job spending', jobList: 'Job spending (materials)', boughtTitle: 'What I bought', boughtList: 'Purchases', payList: 'Payments to the supplier',
     goodsTitle: 'Items the customer gave me', colQty: 'Quantity', colItem: 'Item', colDate: 'Date',
     editGoods: 'Correct the quantity and item, e.g. 6 mezuzah', editJob: 'Correct the item and amount, e.g. batim 300', jobTableTitle: 'Job spending', editBuy: 'Correct quantity, item and amount, e.g. 2 klaf 1200', goodsAdd: 'Quantity and item, e.g. 6 mezuzot', goodsEmpty: 'No items received yet.',
@@ -1321,10 +1327,10 @@ function showPage(p) {
   renderAll();
   window.scrollTo(0, p === 'app' ? 0 : (scrolls[p] || 0));
 }
-function openApp(id) { if (!navByHistory) fwdStack = []; if (page !== 'app') returnPage = page === 'biz' ? 'biz' : 'cust'; if (id !== currentId) cardOpen = null; currentId = id; showPage('app'); }
+function openApp(id) { if (page === 'cust' || page === 'biz' || page === 'own') closeOpened(page); if (!navByHistory) fwdStack = []; if (page !== 'app') returnPage = page === 'biz' ? 'biz' : 'cust'; if (id !== currentId) cardOpen = null; currentId = id; showPage('app'); }
 function closeApp() { const id = currentId; showPage(returnPage); flashTile(id); }
 function renderAll() {
-  if (page === 'cust') { renderTiles($('custHome'), 'customer'); renderSummaries(); renderHistory(); }
+  if (page === 'cust') { drawCustSort(); renderTiles($('custHome'), 'customer'); renderSummaries(); renderHistory(); }
   if (page === 'biz') { renderTiles($('suppHome'), 'supplier'); renderBiz(); }
   if (page === 'app') renderCard();
   if (page === 'own') renderOwn();
@@ -1348,8 +1354,9 @@ function applyLang() {
 function renderTiles(el, role) {
   const t = T();
   el.innerHTML = '';
-  const list = active().filter(b => hasRole(b, role));
+  let list = active().filter(b => hasRole(b, role));
   if (!list.length) { el.appendChild(cell(role === 'supplier' ? t.noSuppliers : t.noCustomers, 'emptyGroup')); return; }
+  if (role === 'customer') list = sortCards(list);
   list.forEach(b => {
     const tile = document.createElement('div');
     tile.className = 'tile'; tile.dataset.id = b.id; tile.tabIndex = 0; tile.setAttribute('role', 'button');
@@ -1359,6 +1366,27 @@ function renderTiles(el, role) {
     tile.appendChild(cell(boxLabel(b), 'name'));
     if (b.isCustomer && b.isSupplier) tile.appendChild(cell(t.bothWord, 'bothTag'));
     el.appendChild(tile);
+  });
+}
+// לקוחות sort: א-ב, date opened (a second tap turns them around), or last edited (newest first).
+function sortCards(list) {
+  const cs = S.custSort || { by: 'date', rev: false };
+  const order = new Map(S.boxes.map((b, i) => [b.id, i]));
+  const out = list.slice();
+  if (cs.by === 'abc') out.sort((a, b) => boxLabel(a).localeCompare(boxLabel(b), 'he'));
+  else if (cs.by === 'edit') out.sort((a, b) => (b.edited || 0) - (a.edited || 0) || order.get(b.id) - order.get(a.id));
+  else out.sort((a, b) => (createdDay(a) || '').localeCompare(createdDay(b) || '') || order.get(a.id) - order.get(b.id));
+  if (cs.by !== 'edit' && cs.rev) out.reverse();
+  return out;
+}
+function drawCustSort() {
+  const t = T(), cs = S.custSort || { by: 'date', rev: false }, el = $('custSort'); if (!el) return;
+  el.innerHTML = '';
+  [['abc', t.sortAbc], ['date', t.sortOpened], ['edit', t.sortEdited]].forEach(([k, label]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'sortBtn' + (cs.by === k ? ' on' : '');
+    b.textContent = label + (cs.by === k && k !== 'edit' ? (cs.rev ? ' \u2191' : ' \u2193') : '');
+    b.onclick = () => { S.custSort = cs.by === k && k !== 'edit' ? { by: k, rev: !cs.rev } : { by: k, rev: false }; save(); drawCustSort(); renderTiles($('custHome'), 'customer'); };
+    el.appendChild(b);
   });
 }
 function flashTile(id) {
@@ -1421,6 +1449,7 @@ const SUMMARY_SIDES = {
     vals: r => [r.a, r.b, r.a - r.b, r.v], cls: ['personal', 'income', '', 'vatColor'],
     fold: r => '-' + f2(r.a) + '  +' + f2(r.b) }
 };
+const sumSort = {};
 function renderSideSummary(boxEl, side, view, rerender) {
   const t = T(), cfg = SUMMARY_SIDES[side], periods = {};
   S.boxes.forEach(b => {
@@ -1438,14 +1467,22 @@ function renderSideSummary(boxEl, side, view, rerender) {
   boxEl.innerHTML = '';
   const keys = Object.keys(periods).sort().reverse();
   if (!keys.length) { boxEl.appendChild(cell(t.noPeriods, 'savedTitle')); return; }
+  const ss = sumSort[side] || {};
   const head = document.createElement('div');
   head.className = 'periodRow head';
-  head.append(cell(''), ...cfg.cols(t).map(c => cell(c)));
+  // tap a header to sort by it (names א-ב, or a column); a second tap turns it around
+  const arrow = c => ss.col === c ? (ss.rev ? ' \u2191' : ' \u2193') : '';
+  const hcell = (text, c) => { const h = cell(text + arrow(c), 'sortHead' + (ss.col === c ? ' on' : '')); h.setAttribute('role', 'button'); h.tabIndex = 0;
+    h.onclick = () => { sumSort[side] = ss.col === c ? { col: c, rev: !ss.rev } : { col: c, rev: false }; rerender(); }; return h; };
+  head.append(hcell(t.sortAbc, -1), ...cfg.cols(t).map((c, i) => i < 3 ? hcell(c, i) : cell(c)));
   boxEl.appendChild(head);
   keys.forEach((k, idx) => {
     const foldKey = side + '|' + view + '|' + k;
     const open = periodFolds.has(foldKey) ? periodFolds.get(foldKey) : idx === 0;
     const ids = Object.keys(periods[k]);
+    if (ss.col === -1) ids.sort((x, y) => periods[k][x].name.localeCompare(periods[k][y].name, 'he'));
+    else if (ss.col !== undefined) ids.sort((x, y) => cfg.vals(periods[k][y])[ss.col] - cfg.vals(periods[k][x])[ss.col]);
+    if (ss.col !== undefined && ss.rev) ids.reverse();
     const tot = { a: 0, b: 0, v: 0 };
     ids.forEach(id => { tot.a += periods[k][id].a; tot.b += periods[k][id].b; tot.v += periods[k][id].v; });
     const title = document.createElement('div');
@@ -2353,13 +2390,13 @@ function withoutName(rest, b) {
   return String(rest || '').split(' ').filter(w => w && !isName(w) && !(/^[למשו]\S{2,}/.test(w) && isName(w.slice(1)))).join(' ').trim();
 }
 // An item that is not on רשימת פריטים: ONE question, "פריט חדש, להוסיף לרשימה?". Either way the line is saved with it.
-async function newItemQuestion(word) {
-  const t = T();
+async function newItemQuestion(word, key) {
+  const t = T(); key = key || 'items';
   word = String(word || '').trim();
-  if (!word || (S.items || []).includes(word)) return word;
+  if (!word || (S[key] || []).includes(word)) return word;
   const v = await listPick({ title: '"' + word + '"', text: t.newItemAsk, noCancel: true,
     items: [{ label: t.yesWord, value: 'yes', cls: 'pickStrong', say: t.yesWords }, { label: t.noWord, value: 'no', say: t.noWords }] });
-  if (v === 'yes' && !S.items.includes(word)) { S.items.push(word); save(); }
+  if (v === 'yes' && !S[key].includes(word)) { S[key].push(word); save(); if (key === 'expenseTypes') linkType(word); }
   return word;
 }
 // "עמר" -> the card "משה עמר". The words all the cards share (משה) do not tell them apart.
@@ -2435,6 +2472,7 @@ function doUndo(u) {
 }
 // Put an entry on a card. role says which side it belongs to; the card gets that side if it did not have it.
 function addTo(b, kind, amount, item, sentence, createdBox, qty, ownPrice) {
+  b.edited = Date.now();
   if ((kind === 'buy' || kind === 'job') && !qty) qty = 1;
   const t = T();
   const role = kind === 'buy' || kind === 'pay' ? 'isSupplier' : 'isCustomer';
@@ -2904,14 +2942,15 @@ function ownTotals() {
   (S.own || []).forEach(e => { t.sum += num(e.amount); if (e.invoice) t.vat += vatIn(num(e.amount), S.ownPct); });
   return t;
 }
-function handleOwn(sentence, quiet) {
+async function handleOwn(sentence, quiet) {
   const t = T();
   sentence = String(sentence || '').trim();
   if (!sentence) { showMsg(t.cantHear); return; }
   if (!quiet) {
     const parts = splitAmounts(sentence);
     if (parts) {
-      const got = parts.map(p => handleOwn(p, true)).filter(Boolean);
+      const got = [];
+      for (const p of parts) { const e = await handleOwn(p, true); if (e) got.push(e); }
       if (got.length) showMsg(t.saved + got.map(e => f2(e.amount) + ' - ' + (e.type || e.detail || catName(e))).join(', '), { own: true, entryIds: got.map(e => e.id) });
       return;
     }
@@ -2925,15 +2964,29 @@ function handleOwn(sentence, quiet) {
   const found = takeItemAt(toks, [], S.expenseTypes);
   const rest = toks.filter(w => !FILLER.has(w) && numWord(w) === null && !['הוצאה', 'הוצאת', 'עסק', 'שילמתי', 'תשלום'].includes(w)).join(' ').trim();
   // The category (expense type) is optional and never asked: one from the list, or none ("ללא קטגוריה" in the summary).
-  const type = found ? found.name : '';
+  let type = found ? found.name : '';
+  // a word not on סוגי הוצאות: ask first, like everywhere else ("פריט חדש, להוסיף לרשימה?")
+  if (!type && rest) { await newItemQuestion(rest, 'expenseTypes'); if (S.expenseTypes.includes(rest)) type = rest; }
   const addedType = null;
   const d = new Date();
   const e = { id: uid(), kind: 'own', type: type, amount: amount, note: sentence, date: d.toLocaleDateString(), day: dayKey(d), invoice: !noInvoice };
-  if (rest) e.detail = rest;
+  if (rest && rest !== type) e.detail = rest;
   S.own.push(e);
   save(); renderAll();
   if (quiet) return e;
   showMsg(t.saved + f2(amount) + ' - ' + (type || e.detail || catName(e)) + (type && e.detail ? ' (' + e.detail + ')' : ''), { own: true, entryId: e.id, addedType: addedType });
+}
+// A type just added to סוגי הוצאות: lines saved with that word and no type now belong to it.
+function linkType(v) {
+  const k = normalize(v).trim(); let n = 0;
+  (S.own || []).forEach(e => {
+    if (e.type && e.type !== TEXT.he.ownGeneral && e.type !== TEXT.en.ownGeneral) return;
+    const d = normalize(e.detail || '').trim(), toks = d.split(' ').filter(Boolean);
+    const hit = d === k || (toks.length && takeItemAt(toks.slice(), [], [v]));
+    if (!hit) return;
+    e.type = v; if (d === k) delete e.detail; n++;
+  });
+  if (n) { save(); if (page === 'own') renderOwn(); }
 }
 // The category to show: the expense type, or "ללא קטגוריה" (old lines saved as "כללי" have none either).
 function catName(e) { const t = T(); return e.type && e.type !== TEXT.he.ownGeneral && e.type !== TEXT.en.ownGeneral ? e.type : t.noCategory; }
@@ -3566,18 +3619,18 @@ function drawItems() {
   // a list: the item, a box for its fixed price (optional), and X
   chips.className = 'chips itemList';
   const prices = S.prices[listKey] || (S.prices[listKey] = {});
-  S[listKey].forEach((it, i) => {
+  S[listKey].slice().sort((a, b) => a.localeCompare(b, 'he')).forEach(it => {
     const c = document.createElement('div'); c.className = 'itemRow';
     const n = document.createElement('span'); n.className = 'itemName'; n.textContent = it;
     const p = document.createElement('input'); p.type = 'number'; p.className = 'itemPrice'; p.min = '0'; p.step = 'any'; p.inputMode = 'decimal'; p.dir = 'ltr';
     p.placeholder = t.pricePh; p.value = prices[it] > 0 ? prices[it] : ''; p.setAttribute('aria-label', t.pricePh + ' ' + it);
     p.oninput = () => { const v = num(p.value); if (v > 0) prices[it] = v; else delete prices[it]; if (listKey !== 'expenseTypes') repriceItem(it); save(); };
     const x = document.createElement('button'); x.type = 'button'; x.textContent = 'X';
-    x.onclick = () => { S[listKey].splice(i, 1); delete prices[it]; save(); drawItems(); };
+    x.onclick = () => { const i = S[listKey].indexOf(it); if (i >= 0) S[listKey].splice(i, 1); delete prices[it]; save(); drawItems(); };
     c.appendChild(n); c.appendChild(p); c.appendChild(x); chips.appendChild(c);
   });
 }
-function addItem() { const v = $('newItem').value.trim(); if (!v) return; if (!S[listKey].includes(v)) S[listKey].push(v); $('newItem').value = ''; save(); drawItems(); $('newItem').focus(); }
+function addItem() { const v = $('newItem').value.trim(); if (!v) return; if (!S[listKey].includes(v)) { S[listKey].push(v); if (listKey === 'expenseTypes') linkType(v); } $('newItem').value = ''; save(); drawItems(); $('newItem').focus(); }
 // Say a name and it is added to the list (items, or expense types).
 function addItemBySpeech(text, msgEl, key) {
   const t = T(); key = key || listKey;
@@ -3585,6 +3638,7 @@ function addItemBySpeech(text, msgEl, key) {
   if (!v) { msgEl.textContent = t.cantHear; return; }
   if (S[key].some(i => i === v)) { msgEl.textContent = (key !== 'expenseTypes' ? t.itemExists : t.typeExists)(v); return; }
   S[key].push(v); save();
+  if (key === 'expenseTypes') linkType(v);
   if ($('itemsOverlay').classList.contains('show')) drawItems();
   msgEl.textContent = (key !== 'expenseTypes' ? t.itemAdded : t.typeAdded)(v);
 }
