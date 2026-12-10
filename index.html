@@ -657,6 +657,9 @@ button.rowMic.listening { background: var(--listen); color: #FFFFFF; }
 #startPage { padding-top: 0; min-height: calc(100vh - 90px); }
 #settingsPage { display: none; }
 #settingsPage #fileBar { padding-top: 4px; }
+#settingsPage .readyBox { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); font-weight: 700; }
+#settingsPage .readyBox textarea { width: 100%; box-sizing: border-box; border: 1px solid var(--field); border-radius: 12px; padding: 10px; font: inherit; font-weight: 400; font-size: 16px; resize: vertical; background: #FFFFFF; }
+#settingsPage .readyBox small { font-weight: 400; color: var(--muted); font-size: 13px; }
 .appVersion { font-size: 12px; color: var(--muted); text-align: center; margin-top: 4px; }
 
 /* ===== ניהול כספים (customers): title with "+ כרטיס חדש" next to it; ספקים and עסק under the tiles ===== */
@@ -947,6 +950,7 @@ body:not(.compactBoxes) #custHome .emptyGroup, body:not(.compactBoxes) #suppHome
     </div>
     <div class="fileMsg" id="fileMsg"></div>
   </div>
+  <label class="readyBox"><span data-t="readyMsgLbl"></span><textarea id="readyMsgInput" rows="3" data-p="readyMsgPh"></textarea><small data-t="readyMsgHint"></small></label>
 </div>
 
 <!-- ===== One card, full page ===== -->
@@ -1041,7 +1045,7 @@ body:not(.compactBoxes) #custHome .emptyGroup, body:not(.compactBoxes) #suppHome
 (function () {
 'use strict';
 // ================= Saved on this device =================
-const APP_VERSION = '1.1.29'; // the one place for the version; shown small at the bottom of the front page
+const APP_VERSION = '1.1.30'; // the one place for the version; shown small at the bottom of the front page
 const KEY = 'melechet-sofer-v2', OLD_KEY = 'melechet-sofer-v1';
 const DEFAULT_ITEMS = ['ציצית', 'טלית', 'תפילין', 'מזוזה', 'ספר תורה', 'בתים', 'רצועות', 'קלף'];
 const DEFAULT_TYPES = ['שכירות', 'חשמל', 'מים', 'ארנונה', 'גז', 'טלפון', 'אינטרנט', 'דלק', 'ביטוח', 'רואה חשבון', 'ציוד משרדי', 'דואר ומשלוחים', 'פרסום', 'משכורת', 'עמלות בנק'];
@@ -1125,7 +1129,7 @@ function save() {
 // ================= Words =================
 const TEXT = {
   he: {
-    appName: 'מלאכת סופר', startExpenses: 'הוצאות', startIncome: 'הכנסות', startNewCard: 'כרטיס חדש', startHint: 'שם ספק / לקוח',
+    appName: 'מלאכת סופר', startExpenses: 'הוצאות', startIncome: 'הכנסות', startNewCard: 'כרטיס / כרטיס חדש', readyMsgLbl: 'הודעת "העבודה מוכנה" ללקוח (וואטסאפ)', readyMsgPh: 'שלום {שם}, העבודה מוכנה. אפשר לבוא לאסוף.', readyMsgHint: 'כותבים פעם אחת. {שם} מתחלף בשם הלקוח.', readyAsk: n => 'לשלוח ל' + n + ' הודעת "העבודה מוכנה" בוואטסאפ?', readySend: 'כן, לשלוח', readySkip: 'לא', readyNoPhone: n => 'אין טלפון ל' + n + '. ההודעה לא נשלחה.', readyDefault: 'שלום {שם}, העבודה מוכנה. אפשר לבוא לאסוף.', cardPickNew: 'כרטיס חדש', cardWhich: 'איזה כרטיס?', cardOrNewText: 'אמרו שם או לחצו "חדש" והקלידו. יש כבר כרטיס בשם הזה? הוא ייפתח. אין? ייפתח כרטיס חדש.', startHint: 'שם ספק / לקוח',
     enterBtn: 'ניהול כספים', bizBtn: 'ספקים', ownBtn: 'עסק', custBtn: 'לקוחות', settingsTitle: 'הגדרות', incomeList: 'רשימת הכנסות', versionWord: 'גרסה',
     noCategory: 'ללא קטגוריה', discountLbl: 'הנחה', discountSaved: a => 'נרשמה הנחה: ' + a, ownBoxTitle: 'הוצאות', ownTableTitle: 'הוצאות עסק', pricePh: 'מחיר', workItemsOut: ' · נוסף להוצאות: ', whoTitle: 'של איזה לקוח?', whoText: n => 'לא מצאתי לקוח בשם "' + n + '". זה לקוח מהרשימה, או לקוח חדש?\nלחצו על השם, או אמרו את השם, או אמרו "לקוח חדש".',
     whoTextNoName: 'לא שמעתי שם של לקוח. זה לקוח מהרשימה, או לקוח חדש?\nלחצו על השם, או אמרו את השם, או אמרו "לקוח חדש".', newCustomerBtn: '+ לקוח חדש', newCustomerWords: ['לקוח חדש', 'לקוחה חדשה', 'חדש', 'חדשה'],
@@ -1189,7 +1193,7 @@ const TEXT = {
     button: 'English', dir: 'rtl', locale: 'he-IL'
   },
   en: {
-    appName: 'Melechet Sofer', startExpenses: 'Expenses', startIncome: 'Income', startNewCard: 'New card', startHint: 'Supplier / customer name',
+    appName: 'Melechet Sofer', startExpenses: 'Expenses', startIncome: 'Income', startNewCard: 'Card / new card', readyMsgLbl: '"Job ready" message to the customer (WhatsApp)', readyMsgPh: 'Hi {name}, your job is ready to pick up.', readyMsgHint: 'Write it once. {name} becomes the customer\'s name.', readyAsk: n => 'Send ' + n + ' a "job ready" WhatsApp message?', readySend: 'Yes, send', readySkip: 'No', readyNoPhone: n => 'No phone for ' + n + '. The message was not sent.', readyDefault: 'Hi {name}, your job is ready to pick up.', cardPickNew: 'New card', cardWhich: 'Which card?', cardOrNewText: 'Say a name, or tap "New" and type it. A name that has a card opens it; a new name makes a new card.', startHint: 'Supplier / customer name',
     enterBtn: 'Money management', bizBtn: 'Suppliers', ownBtn: 'Business', custBtn: 'Customers', settingsTitle: 'Settings', incomeList: 'Money in', versionWord: 'Version',
     noCategory: 'No category', discountLbl: 'Discount', discountSaved: a => 'Discount saved: ' + a, ownBoxTitle: 'Spending', ownTableTitle: 'Business spending', pricePh: 'Price', workItemsOut: ' · Added to spending: ', whoTitle: 'Which customer?', whoText: n => 'I found no customer called "' + n + '". Is it a customer from the list, or a new customer?\nTap the name, say the name, or say "new customer".',
     whoTextNoName: 'I did not hear a customer name. Is it a customer from the list, or a new customer?\nTap the name, say the name, or say "new customer".', newCustomerBtn: '+ New customer', newCustomerWords: ['new customer', 'new'],
@@ -1436,6 +1440,7 @@ function applyLang() {
   $('appVersion').textContent = t.versionWord + ' ' + APP_VERSION;
   $('setBtn').title = $('setBtn').ariaLabel = t.settingsTitle;
   if (page === 'start') $('startMsg').textContent = t.startHint;
+  if (document.activeElement !== $('readyMsgInput')) $('readyMsgInput').value = S.readyMsg || '';
   renderAll();
 }
 
@@ -1751,7 +1756,20 @@ async function finishJob() {
   if (b.finished) { await reopenJob(b.id); return; }
   if (!(await askConfirm(T().finishSure))) return;
   b.finished = new Date().toLocaleDateString(); b.finishedDay = dayKey(new Date());
-  save(); closeApp();
+  save();
+  if (b.isCustomer) await readyAlert(b);
+  closeApp();
+}
+// "העבודה מוכנה": after סיום עבודה, offer to open WhatsApp to the customer with the fixed message from הגדרות.
+async function readyAlert(b) {
+  const t = T(), name = boxLabel(b).replace(/\s*\((דוגמה|example)\)\s*/g, ' ').trim();
+  const c = await choose(t.readyAsk(name), [{ label: t.readySend, value: 'send', cls: 'strong' }, { label: t.readySkip, value: null, cls: 'cancel' }]);
+  if (c !== 'send') return;
+  const ph = waPhone(b.phone);
+  if (!ph) { await askConfirm(t.readyNoPhone(name)); return; }
+  const msg = (String(S.readyMsg || '').trim() || t.readyDefault).replace(/\{(שם|name)\}/g, name);
+  const url = 'https://wa.me/' + ph + '?text=' + encodeURIComponent(msg);
+  if (!window.open(url, '_blank')) location.href = url;
 }
 
 // ----- one card, full page: customer side, supplier side, or both -----
@@ -3706,8 +3724,8 @@ function startVoice(btn, msgEl, onText, opts) {
 $('startRed').onclick = () => startVoice($('startRed'), $('startMsg'), s => handleFront(s, 'out'));
 $('startGreen').onclick = () => startVoice($('startGreen'), $('startMsg'), s => handleFront(s, 'in'));
 $('startPurple').onclick = async () => {
-  if (!NativeVoice && !dictation && !SR) { const n = await nameDialog(''); if (n) newCardByName(n, true); return; }
-  newCardWindow(true);
+  if (!NativeVoice && !dictation && !SR) { const n = await nameDialog(''); if (n) openOrNewCard(n); return; }
+  newCardWindow(true, null, true);
 };
 $('micBtn').onclick = () => startVoice($('micBtn'), $('heard'), handleCard, { emailSwitch: true, holdIf: text => { const fl = fieldOf(text); return !!fl && !fl.value; } });
 
@@ -3796,19 +3814,37 @@ $('pageTitle').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.pr
 // "כרטיס חדש": a window with "חדש" and the mic already listening. Tap "חדש" and type a name,
 // or say it in any order: "חדש דני מנדלסון" / "דני מנדלסון חדש" (a name alone is also fine).
 const NEW_WORDS = /(^|\s)(חדש|חדשה|כרטיס חדש|new)(?=\s|$)/gi;
-async function newCardWindow(openIt, role) {
+async function newCardWindow(openIt, role, openExisting) {
   const t = T();
   const NEW = { isNew: true };
-  const v = await listPick({ title: t.newCardTitle, text: t.newCardText, items: [{ label: t.newWordBtn, value: NEW, cls: 'pickStrong', say: ['חדש', 'חדשה', 'new'] }],
+  const v = await listPick({ title: openExisting ? t.startNewCard : t.newCardTitle, text: openExisting ? t.cardOrNewText : t.newCardText, items: [{ label: t.newWordBtn, value: NEW, cls: 'pickStrong', say: ['חדש', 'חדשה', 'new'] }],
     match: text => {
       const name = String(text || '').replace(/[.!?,]+/g, ' ').replace(NEW_WORDS, ' ').replace(/\s+/g, ' ').trim();
       return name ? { isNew: true, name: name } : (/(חדש|חדשה|new)/i.test(String(text || "")) ? NEW : undefined);
     } });
   if (!v) return;
   const name = v.name || await nameDialog('');
-  if (name) newCardByName(name, openIt, role);
+  if (name) { if (openExisting) openOrNewCard(name); else newCardByName(name, openIt, role); }
 }
 $('homeAdd').onclick = () => newCardWindow(false, 'customer');
+$('readyMsgInput').oninput = e => { S.readyMsg = e.target.value; save(); };
+// "כרטיס / כרטיס חדש" on the front page: a name that already has a card opens it; a new name makes a new card.
+async function openOrNewCard(raw) {
+  const t = T();
+  const name = String(raw || '').trim().replace(/[.!?,]+$/, '').replace(/(^|\s)(ספק|לקוח|supplier|customer)(?=\s|$)/gi, ' ').replace(/\s+/g, ' ').trim();
+  if (!name) { newCardByName(raw, true); return; }
+  const k = nameKey(name);
+  const exact = S.boxes.filter(b => nameKey(b.name) === k).sort((x, y) => (x.finished ? 1 : 0) - (y.finished ? 1 : 0));
+  if (exact.length) { openApp(exact[0].id); return; }
+  // part of a name, as whole words ("שבת" -> "דוד שבת"), open cards only
+  const part = active().filter(b => { const n = nameKey(b.name); return n && (' ' + n + ' ').includes(' ' + k + ' '); });
+  if (part.length) {
+    const v = await choose(t.cardWhich, part.map(b => ({ label: boxLabel(b), value: b.id })).concat([{ label: t.cardPickNew + ': ' + name, value: '__new' }, { label: t.cancelBtn, value: null, cls: 'cancel' }]));
+    if (!v) return;
+    if (v !== '__new') { openApp(v); return; }
+  }
+  newCardByName(raw, true);
+}
 $('bizAdd').onclick = () => newCardWindow(false, 'supplier');
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]'); if (!el) return;
