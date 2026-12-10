@@ -930,7 +930,7 @@ body:not(.compactBoxes) #custHome .emptyGroup, body:not(.compactBoxes) #suppHome
 (function () {
 'use strict';
 // ================= Saved on this device =================
-const APP_VERSION = '1.1.18'; // the one place for the version; shown small at the bottom of the front page
+const APP_VERSION = '1.1.19'; // the one place for the version; shown small at the bottom of the front page
 const KEY = 'melechet-sofer-v2', OLD_KEY = 'melechet-sofer-v1';
 const DEFAULT_ITEMS = ['ציצית', 'טלית', 'תפילין', 'מזוזה', 'ספר תורה', 'בתים', 'רצועות', 'קלף'];
 const DEFAULT_TYPES = ['שכירות', 'חשמל', 'מים', 'ארנונה', 'גז', 'טלפון', 'אינטרנט', 'דלק', 'ביטוח', 'רואה חשבון', 'ציוד משרדי', 'דואר ומשלוחים', 'פרסום', 'משכורת', 'עמלות בנק'];
@@ -1022,7 +1022,7 @@ const TEXT = {
     ownTotalTitle: 'הוצאות העסק', ownSummaryTitle: 'סיכום הוצאות העסק', ownPieTitle: 'לאן הולך הכסף של העסק', ownEmpty: 'עדיין אין הוצאות עסק.', ownGeneral: 'כללי',
     ownAddPrompt: 'סוג ההוצאה וסכום, למשל: שכירות 3000', typesBtn: 'סוגי הוצאות', typesTitle: 'סוגי הוצאות', newTypePh: 'סוג חדש, למשל: ניקיון',
     typeAdded: n => '"' + n + '" נוסף לסוגי ההוצאות.', typeExists: n => '"' + n + '" כבר ברשימה.',
-    colType: 'סוג', colAmount: 'סכום', newCardBtn: '+ כרטיס חדש', newSupplierBtn: '+ כרטיס ספק חדש', customers: 'לקוחות', suppliers: 'ספקים',
+    colType: 'סוג', colAmount: 'סכום', newCardBtn: '+ כרטיס חדש', newCardTitle: 'כרטיס חדש', newWordBtn: 'חדש', newCardText: 'לחצו "חדש" והקלידו שם, או אמרו "חדש" ואת השם, למשל: חדש דני מנדלסון.', newSupplierBtn: '+ כרטיס ספק חדש', customers: 'לקוחות', suppliers: 'ספקים',
     noCustomers: 'עדיין אין לקוחות.', noSuppliers: 'עדיין אין ספקים.', opened: 'נפתח ב-',
     jobSummaryTitle: 'סיכום העבודה', historyTitle: 'היסטוריה - עבודות שהסתיימו', daily: 'יומי', weekly: 'שבועי', monthly: 'חודשי',
     suppSummaryTitle: 'סיכום ספקים', colBought: 'קניות', colPaid: 'שילמתי', colOwed: 'נשאר לשלם', colVatIn: 'מע"מ לקיזוז',
@@ -1084,7 +1084,7 @@ const TEXT = {
     ownTotalTitle: 'Business spending', ownSummaryTitle: 'Business spending summary', ownPieTitle: 'Where the business money goes', ownEmpty: 'No business spending yet.', ownGeneral: 'General',
     ownAddPrompt: 'Spending type and amount, e.g. rent 3000', typesBtn: 'Spending types', typesTitle: 'Spending types', newTypePh: 'New type, e.g. cleaning',
     typeAdded: n => '"' + n + '" was added to the spending types.', typeExists: n => '"' + n + '" is already on the list.',
-    colType: 'Type', colAmount: 'Amount', newCardBtn: '+ New card', newSupplierBtn: '+ New supplier card', customers: 'Customers', suppliers: 'Suppliers',
+    colType: 'Type', colAmount: 'Amount', newCardBtn: '+ New card', newCardTitle: 'New card', newWordBtn: 'New', newCardText: 'Tap "New" and type a name, or say "new" and the name, e.g.: new Danny Mendelson.', newSupplierBtn: '+ New supplier card', customers: 'Customers', suppliers: 'Suppliers',
     noCustomers: 'No customers yet.', noSuppliers: 'No suppliers yet.', opened: 'Opened on ',
     jobSummaryTitle: 'Job summary', historyTitle: 'History - finished jobs', daily: 'Daily', weekly: 'Weekly', monthly: 'Monthly',
     suppSummaryTitle: 'Supplier summary', colBought: 'Bought', colPaid: 'Paid', colOwed: 'Left to pay', colVatIn: 'VAT to deduct',
@@ -3311,7 +3311,7 @@ $('startRed').onclick = () => startVoice($('startRed'), $('startMsg'), s => hand
 $('startGreen').onclick = () => startVoice($('startGreen'), $('startMsg'), s => handleFront(s, 'in'));
 $('startPurple').onclick = async () => {
   if (!NativeVoice && !dictation && !SR) { const n = await nameDialog(''); if (n) newCardByName(n, true); return; }
-  startVoice($('startPurple'), $('startMsg'), s => newCardByName(s, true));
+  newCardWindow(true);
 };
 $('micBtn').onclick = () => startVoice($('micBtn'), $('heard'), handleCard, { emailSwitch: true, holdIf: text => { const fl = fieldOf(text); return !!fl && !fl.value; } });
 
@@ -3342,8 +3342,23 @@ document.addEventListener('click', e => {
   if (close) close.click();
 });
 $('pageTitle').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); renameBox(currentId); } };
-$('homeAdd').onclick = async () => { const n = await nameDialog(''); if (n) newCardByName(n, false, 'customer'); };
-$('bizAdd').onclick = async () => { const n = await nameDialog(''); if (n) newCardByName(n, false, 'supplier'); };
+// "כרטיס חדש": a window with "חדש" and the mic already listening. Tap "חדש" and type a name,
+// or say it in any order: "חדש דני מנדלסון" / "דני מנדלסון חדש" (a name alone is also fine).
+const NEW_WORDS = /(^|\s)(חדש|חדשה|כרטיס חדש|new)(?=\s|$)/gi;
+async function newCardWindow(openIt, role) {
+  const t = T();
+  const NEW = { isNew: true };
+  const v = await listPick({ title: t.newCardTitle, text: t.newCardText, items: [{ label: t.newWordBtn, value: NEW, cls: 'pickStrong', say: ['חדש', 'חדשה', 'new'] }],
+    match: text => {
+      const name = String(text || '').replace(/[.!?,]+/g, ' ').replace(NEW_WORDS, ' ').replace(/\s+/g, ' ').trim();
+      return name ? { isNew: true, name: name } : (/(חדש|חדשה|new)/i.test(String(text || "")) ? NEW : undefined);
+    } });
+  if (!v) return;
+  const name = v.name || await nameDialog('');
+  if (name) newCardByName(name, openIt, role);
+}
+$('homeAdd').onclick = () => newCardWindow(false, 'customer');
+$('bizAdd').onclick = () => newCardWindow(false, 'supplier');
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]'); if (!el) return;
   const act = el.dataset.act;
