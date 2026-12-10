@@ -118,7 +118,7 @@ body.compactBoxes .groupTitle { margin-top: 4px; font-size: 14px; }
 #jobSummary .sumTabs, #suppSummary .sumTabs, #jobSummary .sumBody, #suppSummary .sumBody { display: none; }
 body #jobSummary.panel:not(.closed), body #suppSummary.panel:not(.closed) { border: none; background: transparent; padding: 0; }
 #jobSummary:not(.closed) > .panelTitle, #suppSummary:not(.closed) > .panelTitle { display: none; }
-#jobSummary:not(.closed) .sumTabs, #suppSummary:not(.closed) .sumTabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end; padding: 0 30px; }
+#jobSummary:not(.closed) .sumTabs, #suppSummary:not(.closed) .sumTabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end; padding: 0; }
 #jobSummary:not(.closed) .sumBody, #suppSummary:not(.closed) .sumBody { display: block; background: var(--surface); border: 2px solid var(--ink); border-radius: 18px; padding: 14px; position: relative; z-index: 1; }
 #jobSummary .sumTab, #suppSummary .sumTab { min-height: 52px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--muted); font-family: var(--body); font-size: 16px; font-weight: 700; cursor: pointer; margin-bottom: 8px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 10px; }
 #jobSummary .sumTab::before, #suppSummary .sumTab::before { content: ''; width: 10px; height: 10px; border-radius: 5px; background: var(--goldLine); flex: none; }
@@ -134,6 +134,16 @@ body #jobSummary.panel:not(.closed), body #suppSummary.panel:not(.closed) { bord
 #jobSummary .sumTab.active .flare.r, #suppSummary .sumTab.active .flare.r { right: -12px; --fx: 100%; }
 #jobSummary .sumTab.active .flare.l, #suppSummary .sumTab.active .flare.l { left: -12px; --fx: 0%; }
 #jobSummary .sumTab > span, #suppSummary .sumTab > span { pointer-events: none; }
+/* 1.1.34: like the open הכנסות tab on a card: the outer side runs straight down into the table's edge (square corner there),
+   only the inner side (toward the other tab) curves softly into the table */
+#jobSummary .sumTab.active .flare, #suppSummary .sumTab.active .flare { width: 14px; height: 14px;
+  background: radial-gradient(circle at var(--fx) 0, transparent 11.5px, var(--ink) 12px, var(--ink) 13.5px, var(--surface) 14px); }
+#jobSummary .sumTab.active .flare.r, #suppSummary .sumTab.active .flare.r { right: -14px; }
+#jobSummary .sumTab.active .flare.l, #suppSummary .sumTab.active .flare.l { left: -14px; }
+html[dir=rtl] .sumTab:first-child .flare.r, html[dir=rtl] .sumTab:last-child .flare.l,
+html[dir=ltr] .sumTab:first-child .flare.l, html[dir=ltr] .sumTab:last-child .flare.r { display: none !important; }
+#jobSummary.tabSummary .sumBody, #suppSummary.tabSummary .sumBody { border-start-start-radius: 0; }
+#jobSummary.tabOwed .sumBody, #suppSummary.tabOwed .sumBody { border-start-end-radius: 0; }
 .owedRow { display: grid; grid-template-columns: minmax(0, 1.45fr) repeat(4, minmax(0, 1fr)); gap: 3px; align-items: center; padding: 9px 2px; border-bottom: 1px solid var(--line2); font-size: 13px; }
 .owedRow.head .num { white-space: normal; line-height: 1.15; }
 .owedRow .num { text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -838,6 +848,18 @@ body:not(.compactBoxes) #custHome .emptyGroup, body:not(.compactBoxes) #suppHome
 #cardCards .vatBox .amount small { font-size: .55em; }
 #cardCards .vatBox h3 { padding-inline-end: 7px; }
 @media (max-width: 420px) { #app .col.in, #app .col.out { padding-left: 3px; padding-right: 3px; } }
+/* 1.1.34: the % box shows "18" whole (it was cut to look like "3"), and the מע"מ line gets more room for a bigger amount */
+#cardCards .vatBox .pctBox { width: 30px; text-align: center; padding: 0; -moz-appearance: textfield; }
+#cardCards .vatBox .pctBox::-webkit-inner-spin-button, #cardCards .vatBox .pctBox::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+@media (max-width: 420px) {
+  #cardCards .lowerCols { grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr); }
+  #cardCards .card.priceCard { padding: 8px 6px; gap: 4px; }
+  #cardCards .card.priceCard h3 { font-size: 13.5px; }
+  #cardCards .card.priceCard .priceBox { padding: 2px 2px; font-size: 15px; }
+}
+#cardCards .vatBox .vatTick { gap: 2px; }
+#cardCards .vatBox .vatPct { gap: 1px; margin-inline-start: 2px; }
+#cardCards .vatBox h3 { padding-inline-start: 3px; }
 
 </style>
 
@@ -1067,7 +1089,7 @@ body:not(.compactBoxes) #custHome .emptyGroup, body:not(.compactBoxes) #suppHome
 (function () {
 'use strict';
 // ================= Saved on this device =================
-const APP_VERSION = '1.1.33'; // the one place for the version; shown small at the bottom of the front page
+const APP_VERSION = '1.1.34'; // the one place for the version; shown small at the bottom of the front page
 const KEY = 'melechet-sofer-v2', OLD_KEY = 'melechet-sofer-v1';
 const DEFAULT_ITEMS = ['ציצית', 'טלית', 'תפילין', 'מזוזה', 'ספר תורה', 'בתים', 'רצועות', 'קלף'];
 const DEFAULT_TYPES = ['שכירות', 'חשמל', 'מים', 'ארנונה', 'גז', 'טלפון', 'אינטרנט', 'דלק', 'ביטוח', 'רואה חשבון', 'ציוד משרדי', 'דואר ומשלוחים', 'פרסום', 'משכורת', 'עמלות בנק'];
@@ -2034,7 +2056,7 @@ function fitVat() {
   // the agorot smaller, so the shekels can be bigger in the narrow box
   const txt = a.textContent, i = txt.lastIndexOf('.');
   if (i > 0 && !a.querySelector('small')) a.innerHTML = esc(txt.slice(0, i)) + '<small>' + esc(txt.slice(i)) + '</small>';
-  let f = 18; a.style.fontSize = f + 'px';
+  let f = 20; a.style.fontSize = f + 'px';
   while (v.scrollWidth > v.clientWidth + 1 && f > 9) { f -= 0.5; a.style.fontSize = f + 'px'; }
 }
 function vatTick(b) { const t = T(); return `<label class="vatTick"><input type="checkbox" id="vatOn" ${b.noVat ? '' : 'checked'}><span>${esc(t.vatOnLbl)}</span></label>`; }
@@ -2201,8 +2223,28 @@ function numWord(w) {
   return null;
 }
 function normalize(s) {
-  return ' ' + String(s || '').replace(/₪/g, ' ').replace(/(^|\s)([בלומשה])\s*-\s*(?=\d)/g, '$1$2 ') // "ב-200" = "ב 200".replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x0660)).replace(/[״“”]/g, '"').replace(/[׳‘’]/g, "'")
-    .replace(/(\d),(?=\d{3})/g, '$1').replace(/[.,;:!?()\-־–—]+(?!\d)/g, ' ').replace(/\s+/g, ' ').toLowerCase() + ' ';
+  return withPoint(' ' + String(s || '').replace(/₪/g, ' ').replace(/(^|\s)([בלומשה])\s*-\s*(?=\d)/g, '$1$2 ') // "ב-200" = "ב 200".replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x0660)).replace(/[״“”]/g, '"').replace(/[׳‘’]/g, "'")
+    .replace(/(\d),(?=\d{3})/g, '$1').replace(/[.,;:!?()\-־–—]+(?!\d)/g, ' ').replace(/\s+/g, ' ').toLowerCase() + ' ');
+}
+// "שלוש מאות נקודה חמישים וארבע" = 300.54, "12 נקודה 5" = 12.5, "נקודה אפס חמש" = .05
+function withPoint(s) {
+  if (!/(^|\s)(נקודה|point)(?=\s|$)/.test(s)) return s;
+  const toks = s.trim().split(' ').filter(Boolean);
+  const isNum = w => /^\d+$/.test(w) || numWord(w) !== null;
+  for (let i = 1; i < toks.length - 1; i++) {
+    if (toks[i] !== 'נקודה' && toks[i] !== 'point') continue;
+    let j = i; while (j > 0 && isNum(toks[j - 1])) j--;
+    let k = i; while (k + 1 < toks.length && isNum(toks[k + 1])) k++;
+    if (j === i || k === i) continue;
+    const whole = takeAmount(toks.slice(j, i)); if (whole === null) continue;
+    const right = toks.slice(i + 1, k + 1);
+    let zeros = ''; while (right.length > 1 && (right[0] === 'אפס' || right[0] === '0')) zeros += '0', right.shift();
+    const frac = right.every(w => /^\d+$/.test(w)) ? right.join('') : String(takeAmount(right.slice()));
+    if (!/^\d+$/.test(frac)) continue;
+    toks.splice(j, k - j + 1, whole + '.' + zeros + frac);
+    i = j;
+  }
+  return ' ' + toks.join(' ') + ' ';
 }
 // The amount, digits first, then number words ("שלושת אלפים ומאתיים" = 3200).
 function takeAmount(toks) {
@@ -2400,7 +2442,7 @@ function saysPaid(sentence) { return PAY_RE.test(normalize(sentence)); }
 // Money in, on every mic: "נכנס אלף", "נכנסו 1000", "כסף שנכנס", "הכנסה" = income (a plus, into כסף שנכנס), never spending.
 const INCOME_RE = /(^|\s)[וש]{0,2}(נכנס|נכנסו|נכנסה|נכנסים|הכנסה|הכנסתי|income)(?=\s|$)/i;
 function saysIncome(sentence) { return INCOME_RE.test(normalize(sentence)); }
-function isQtyWord(w) { return numWord(w) !== null || /^\d+$/.test(w) || w === 'זוג' || w === 'זוגות'; }
+function isQtyWord(w) { return numWord(w) !== null || /^\d+(\.\d+)?$/.test(w) || w === 'זוג' || w === 'זוגות'; }
 function parseGoods(sentence, needVerb) {
   let s = normalize(sentence);
   if (needVerb) { if (!GOODS_RE.test(s) || MONEY_RE.test(s)) return null; s = s.replace(GOODS_RE, ' '); }
@@ -3189,9 +3231,10 @@ function setDiscount(b, sentence) {
 const CARD_EXTRA_FILLER = new Set(['היום', 'אתמול', 'עוד', 'גם', 'רק', 'יחידות', 'יחידה', 'ליחידה', 'כל', 'אחד', 'אחת', 'זוג', 'זוגות', 'בסה"כ', 'סה"כ', 'buy', 'bought']);
 function cardPhrase(sentence, b) {
   const toks = normalize(sentence).trim().split(' ').filter(Boolean), spans = [], inSpan = new Set();
+  const isN = w => (isQtyWord(w) || /^\d+\.\d+$/.test(w)) && w !== 'זוג' && w !== 'זוגות'; // "300.54" too (said with נקודה)
   for (let k = 0; k < toks.length;) {
-    if (!isQtyWord(toks[k]) || toks[k] === 'זוג' || toks[k] === 'זוגות') { k++; continue; }
-    let e = k; while (e + 1 < toks.length && isQtyWord(toks[e + 1]) && toks[e + 1] !== 'זוג' && toks[e + 1] !== 'זוגות') e++;
+    if (!isN(toks[k])) { k++; continue; }
+    let e = k; while (e + 1 < toks.length && isN(toks[e + 1])) e++;
     const v = takeAmount(toks.slice(k, e + 1));
     const cur = (e + 1 < toks.length && CURRENCY.has(toks[e + 1])) || (k > 0 && CURRENCY.has(toks[k - 1]) && !(k > 1 && isQtyWord(toks[k - 2])));
     if (v !== null) spans.push({ v: v, cur: cur });
