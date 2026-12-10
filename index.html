@@ -363,7 +363,7 @@ h1 { font-family: var(--head); font-size: 28px; font-weight: 700; margin: 4px 0 
 .startMic.listening { box-shadow: 0 0 0 8px rgba(194,24,91,0.35); }
 .startMic.purple.listening { box-shadow: 0 0 0 6px rgba(194,24,91,0.35); }
 .homeMicMsg { font-size: 15px; color: var(--muted); }
-.enterBtn { width: min(358px, 100%); max-width: none; height: 60px; padding: 0 22px; font-size: 21px; font-weight: 700; border-radius: 18px; background: var(--ink); margin-top: 12px; }
+.enterBtn { width: min(358px, 100%); max-width: none; height: 120px; padding: 0 22px; font-size: 32px; font-weight: 700; border-radius: 18px; background: var(--ink); margin-top: 12px; }
 .undoBtn { min-height: 36px; padding: 4px 14px; font-size: 14px; border-radius: 10px; background: var(--muted); }
 
 /* ===== Money management + business pages ===== */
@@ -618,7 +618,8 @@ button.rowMic.listening { background: var(--listen); color: #FFFFFF; }
 #custPage { display: none; }
 .custHead { display: flex; align-items: center; gap: 12px; margin: 6px 0 10px; flex-wrap: wrap; }
 .custHead .groupTitle { margin: 0; }
-.custHead #homeAdd.custPlus { width: 40px; height: 40px; border-radius: 50%; border: none; background: var(--green); color: #fff; font-size: 26px; font-weight: 700; line-height: 1; padding: 0; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.custHead #bizAdd.custPlus, .custHead #homeAdd.custPlus { width: 40px; height: 40px; border-radius: 50%; border: none; background: var(--green); color: #fff; font-size: 26px; font-weight: 700; line-height: 1; padding: 0; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.custHead #bizAdd.suppPlus { background: var(--red); }
 .custSort { display: flex; gap: 4px; margin-inline-start: auto; }
 .custSort .sortBtn { height: 32px; padding: 0 9px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
 .custSort .sortBtn.on { background: var(--ink); color: #fff; border-color: var(--ink); }
@@ -691,8 +692,20 @@ body:not(.compactBoxes) #custHome .emptyGroup, body:not(.compactBoxes) #suppHome
 :is(#cardCards, #ownCards) .card.vatSmall .amount { font-size: 17px; white-space: nowrap; }
 :is(#cardCards, #ownCards) .card.discCard { flex-direction: column; align-items: stretch; gap: 4px; }
 .discCard .discTop { display: flex; align-items: center; justify-content: space-between; gap: 6px; cursor: text; }
-.discCard .discRange { width: 100%; margin: 0; accent-color: #B8892A; height: 26px; }
-.discCard .discRange:disabled { opacity: .4; }
+.discWheel { height: 102px; overflow-y: auto; scroll-snap-type: y mandatory; border-radius: 10px; background: #FFFFFF; border: 1px solid #E8D29A; position: relative; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 30%, #000 70%, transparent); mask-image: linear-gradient(to bottom, transparent, #000 30%, #000 70%, transparent); }
+.discWheel::-webkit-scrollbar { display: none; }
+.discWheel .wPad { height: 34px; }
+.discWheel .wRow { height: 34px; line-height: 34px; text-align: center; font-size: 17px; color: var(--muted); scroll-snap-align: center; font-variant-numeric: tabular-nums; }
+.discWheel .wRow.sel { color: #8A6A1E; font-weight: 700; font-size: 20px; }
+.discWheel.off { opacity: .4; pointer-events: none; }
+#cardCards .lowerCols { grid-column: 1 / -1; grid-row: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; }
+#cardCards.hasOpen .lowerCols { grid-row: 3; }
+#cardCards .lowerCol { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+#cardCards .lowerCol > .card { margin: 0; flex: none; min-height: 0; }
+#cardCards .card.priceCard { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 6px; cursor: text; padding: 8px 10px; }
+#cardCards .card.priceCard h3 { color: var(--muted); font-size: 15px; font-weight: 700; margin: 0; white-space: nowrap; }
+#cardCards .card.priceCard .priceBox { width: 0; flex: 1; max-width: 100px; min-height: 34px; font-size: 17px; font-weight: 700; text-align: center; border: 1px solid var(--line); border-radius: 10px; background: #FFFFFF; padding: 2px 6px; }
 :is(#cardCards, #ownCards) .card.discCard h3 { color: #8A6A1E; font-size: 15px; font-weight: 700; margin: 0; }
 :is(#cardCards, #ownCards) .card.discCard .discBox { width: 0; flex: 1; max-width: 110px; min-height: 36px; font-size: 17px; font-weight: 700; text-align: center; border: 1px solid #E8D29A; border-radius: 10px; background: #FFFFFF; padding: 2px 6px; }
 :is(#cardCards, #ownCards) .card.leftCard.owedFill { background: linear-gradient(to left, #DDF0E2 var(--paid), var(--surface) var(--paid)); transition: background .3s; }
@@ -780,7 +793,7 @@ body:not(.compactBoxes) #custHome .emptyGroup, body:not(.compactBoxes) #suppHome
 <!-- ===== Business page: supplier boxes, then the total summary ===== -->
 <div id="bizPage" class="pageWrap">
   <div class="homeMicRow"><span class="homeMicMsg" id="bizMsg"></span></div>
-  <div class="custHead"><div class="groupTitle supp" data-t="suppliers"></div><button class="homeMic half" id="bizAdd" type="button" data-t="newCardBtn"></button></div>
+  <div class="custHead"><div class="groupTitle supp" data-t="suppliers"></div><button class="custPlus suppPlus" id="bizAdd" type="button" aria-label="כרטיס ספק חדש">+</button><div class="custSort" id="suppSort"></div></div>
   <div class="home" id="suppHome"></div>
   <div class="summaryBox panel closed" id="suppSummary">
     <h2 class="sideTitle jobColor panelTitle" data-act="panel" data-v="supp" data-t="suppSummaryTitle"></h2>
@@ -960,7 +973,7 @@ body:not(.compactBoxes) #custHome .emptyGroup, body:not(.compactBoxes) #suppHome
 (function () {
 'use strict';
 // ================= Saved on this device =================
-const APP_VERSION = '1.1.23'; // the one place for the version; shown small at the bottom of the front page
+const APP_VERSION = '1.1.24'; // the one place for the version; shown small at the bottom of the front page
 const KEY = 'melechet-sofer-v2', OLD_KEY = 'melechet-sofer-v1';
 const DEFAULT_ITEMS = ['ציצית', 'טלית', 'תפילין', 'מזוזה', 'ספר תורה', 'בתים', 'רצועות', 'קלף'];
 const DEFAULT_TYPES = ['שכירות', 'חשמל', 'מים', 'ארנונה', 'גז', 'טלפון', 'אינטרנט', 'דלק', 'ביטוח', 'רואה חשבון', 'ציוד משרדי', 'דואר ומשלוחים', 'פרסום', 'משכורת', 'עמלות בנק'];
@@ -1088,7 +1101,7 @@ const TEXT = {
     noSaved: 'עדיין אין שמות שמורים.', noMatch: 'אין שם שמור שמתאים. לחצו אישור כדי לשמור שם חדש.', forgetName: 'מחיקת השם מהרשימה',
     removeSure: 'למחוק את הכרטיס הזה עם כל הנתונים שלו?', rename: 'שינוי שם', removeBox: 'מחיקת הכרטיס', delSure: 'למחוק את השורה הזו?',
     itemsTitle: 'רשימת פריטים', newItemPh: 'פריט חדש, למשל: מגילת אסתר', whichList: 'איזו רשימת פריטים?', listCust: 'פריטים של לקוחות', listSupp: 'פריטים של ספקים', listBiz: 'פריטים של העסק', suppItemsTitle: 'פריטים של ספקים', suppItemPh: 'פריט חדש, למשל: קלף', bizItemsTitle: 'פריטים של העסק',
-    itemAdded: n => '"' + n + '" נוסף לרשימת הפריטים.', itemExists: n => '"' + n + '" כבר ברשימה.',
+    itemAdded: n => '"' + n + '" נוסף לרשימת הפריטים.', itemsAddedTo: (n, l) => 'נוסף ל' + l + ': ' + n + '.', itemExists: n => '"' + n + '" כבר ברשימה.',
     dupExists: (n, r) => 'כבר יש כרטיס בשם "' + n + '" (' + r + ').\nאי אפשר לפתוח עוד כרטיס באותו שם.', dupOpen: 'פתיחת הכרטיס הקיים', dupOther: 'בחירת שם אחר',
     bizTitle: 'עסקי - סיכום כללי', bizIn: 'נכנס', bizOut: 'יצא', bizLeft: 'נשאר', bizVat: 'מע"מ לתשלום', bizEmpty: 'עדיין אין רישומים. אמרו במיקרופון הירוק או האדום פריט, שם וסכום.',
     vatNote: 'הסכומים כוללים מע"מ: מע"מ בתוך סכום = סכום × אחוז ÷ (100 + אחוז). בכרטיס בלי סימון מע"מ אין מע"מ בכלל.',
@@ -1150,7 +1163,7 @@ const TEXT = {
     noSaved: 'No saved names yet.', noMatch: 'No saved name matches. Press OK to save a new name.', forgetName: 'Remove the name from the list',
     removeSure: 'Delete this card with all its data?', rename: 'Change the name', removeBox: 'Delete the card', delSure: 'Delete this line?',
     itemsTitle: 'Item list', newItemPh: 'New item, e.g. Megillat Esther', whichList: 'Which item list?', listCust: 'Customer items', listSupp: 'Supplier items', listBiz: 'Business items', suppItemsTitle: 'Supplier items', suppItemPh: 'New item, e.g. klaf', bizItemsTitle: 'Business items',
-    itemAdded: n => '"' + n + '" was added to the item list.', itemExists: n => '"' + n + '" is already on the list.',
+    itemAdded: n => '"' + n + '" was added to the item list.', itemsAddedTo: (n, l) => 'Added to ' + l + ': ' + n + '.', itemExists: n => '"' + n + '" is already on the list.',
     dupExists: (n, r) => 'There is already a card named "' + n + '" (' + r + ').\nA second card with the same name cannot be opened.', dupOpen: 'Open the existing card', dupOther: 'Choose another name',
     bizTitle: 'Business - overall summary', bizIn: 'In', bizOut: 'Out', bizLeft: 'Left', bizVat: 'VAT to pay', bizEmpty: 'Nothing yet. On the green or red mic, say an item, a name and an amount.',
     vatNote: 'Amounts include VAT: VAT inside an amount = amount × percent ÷ (100 + percent). A card with its VAT tick off has no VAT at all.',
@@ -1334,7 +1347,7 @@ function openApp(id) { if (page === 'cust' || page === 'biz' || page === 'own') 
 function closeApp() { const id = currentId; showPage(returnPage); flashTile(id); }
 function renderAll() {
   if (page === 'cust') { drawCustSort(); renderTiles($('custHome'), 'customer'); renderSummaries(); renderHistory(); }
-  if (page === 'biz') { renderTiles($('suppHome'), 'supplier'); renderBiz(); }
+  if (page === 'biz') { drawCustSort('supplier'); renderTiles($('suppHome'), 'supplier'); renderBiz(); }
   if (page === 'app') renderCard();
   if (page === 'own') renderOwn();
   applyPanels();
@@ -1359,7 +1372,7 @@ function renderTiles(el, role) {
   el.innerHTML = '';
   let list = active().filter(b => hasRole(b, role));
   if (!list.length) { el.appendChild(cell(role === 'supplier' ? t.noSuppliers : t.noCustomers, 'emptyGroup')); return; }
-  if (role === 'customer') list = sortCards(list);
+  list = sortCards(list, role);
   list.forEach(b => {
     const tile = document.createElement('div');
     tile.className = 'tile'; tile.dataset.id = b.id; tile.tabIndex = 0; tile.setAttribute('role', 'button');
@@ -1372,8 +1385,8 @@ function renderTiles(el, role) {
   });
 }
 // לקוחות sort: א-ב, date opened (a second tap turns them around), or last edited (newest first).
-function sortCards(list) {
-  const cs = S.custSort || { by: 'date', rev: false };
+function sortCards(list, role) {
+  const cs = (role === 'supplier' ? S.suppSort : S.custSort) || { by: 'date', rev: false };
   const order = new Map(S.boxes.map((b, i) => [b.id, i]));
   const out = list.slice();
   if (cs.by === 'abc') out.sort((a, b) => boxLabel(a).localeCompare(boxLabel(b), 'he'));
@@ -1382,13 +1395,16 @@ function sortCards(list) {
   if (cs.by !== 'edit' && cs.rev) out.reverse();
   return out;
 }
-function drawCustSort() {
-  const t = T(), cs = S.custSort || { by: 'date', rev: false }, el = $('custSort'); if (!el) return;
+function drawCustSort(role) {
+  role = role || 'customer';
+  const supp = role === 'supplier', key = supp ? 'suppSort' : 'custSort';
+  const t = T(), cs = S[key] || { by: 'date', rev: false }, el = $(supp ? 'suppSort' : 'custSort'); if (!el) return;
   el.innerHTML = '';
-  [['abc', t.sortAbc], ['date', t.sortOpened], ['edit', t.sortEdited]].forEach(([k, label]) => {
+  // suppliers: א-ב and date opened only
+  (supp ? [['abc', t.sortAbc], ['date', t.sortOpened]] : [['abc', t.sortAbc], ['date', t.sortOpened], ['edit', t.sortEdited]]).forEach(([k, label]) => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'sortBtn' + (cs.by === k ? ' on' : '');
     b.textContent = label + (cs.by === k && k !== 'edit' ? (cs.rev ? ' \u2191' : ' \u2193') : '');
-    b.onclick = () => { S.custSort = cs.by === k && k !== 'edit' ? { by: k, rev: !cs.rev } : { by: k, rev: false }; save(); drawCustSort(); renderTiles($('custHome'), 'customer'); };
+    b.onclick = () => { S[key] = cs.by === k && k !== 'edit' ? { by: k, rev: !cs.rev } : { by: k, rev: false }; save(); drawCustSort(role); renderTiles($(supp ? 'suppHome' : 'custHome'), role); };
     el.appendChild(b);
   });
 }
@@ -1580,6 +1596,39 @@ function priceBarHtml(tt) {
   return `<div class="pbTrack"><div class="pbGreen" style="width:${pct}%">${gIn ? g : ''}</div>${ratio < 1 ? `<div class="pbRed">${rIn ? r : ''}</div>` : ''}</div>`
     + (gIn && rIn ? '' : `<div class="pbBelow">${gIn ? '' : `<span class="g">${g}</span>`}${rIn ? '' : `<span class="r">${r}</span>`}</div>`);
 }
+// הנחה: a wheel of shekels (like the iPhone time picker), 0 up to the job price. Turn it, or type / say the amount.
+const WHEEL_ROW = 34;
+let wheelBusy = false, wheelTimer = null;
+function syncWheel(b) {
+  const w = $('discWheel'); if (!w || !b) return;
+  const max = Math.max(Math.round(discMax(b)), Math.round(num(b.discount)));
+  if (w.dataset.max !== String(max)) {
+    w.dataset.max = String(max);
+    let h = '<div class="wPad"></div>';
+    for (let i = 0; i <= max; i++) h += '<div class="wRow" data-v="' + i + '">' + i + '</div>';
+    w.innerHTML = h + '<div class="wPad"></div>';
+    w.classList.toggle('off', !(max > 0));
+    w.onscroll = () => {
+      if (wheelBusy) return;
+      markWheel(w);
+      clearTimeout(wheelTimer);
+      wheelTimer = setTimeout(() => {
+        const bx = getBox(currentId); if (!bx) return;
+        const v = Math.max(0, Math.min(Math.round(w.scrollTop / WHEEL_ROW), num(w.dataset.max)));
+        wheelTimer = null;
+        if (v !== Math.round(num(bx.discount))) { bx.discount = v; save(); updateCardNumbers(); }
+      }, 140);
+    };
+  }
+  const want = Math.round(num(b.discount)) * WHEEL_ROW;
+  if (Math.abs(w.scrollTop - want) > 2 && !wheelTimer) { wheelBusy = true; w.scrollTop = want; requestAnimationFrame(() => { wheelBusy = false; }); }
+  markWheel(w);
+}
+function markWheel(w) {
+  const v = Math.round(w.scrollTop / WHEEL_ROW);
+  const old = w.querySelector('.wRow.sel'); if (old) old.classList.remove('sel');
+  const r = w.querySelector('.wRow[data-v="' + v + '"]'); if (r) r.classList.add('sel');
+}
 function balanceText(b, tt) {
   const t = T();
   if (Math.abs(tt.balance) < 0.005) return t.balEven;
@@ -1608,12 +1657,19 @@ function renderCard() {
         <div class="card clickCard outCard moneyInCard${L('out')}" data-act="cardOpen" data-v="out" role="button" tabindex="0" aria-expanded="${open === 'out'}">
           <h3>${esc(t.colJob)}</h3><div class="total personal">${f2(tt.job)}</div>
         </div>
-        <div class="card leftCard half"><h3>${esc(t.colLeft)}</h3><div class="total job" id="tLeftC">${f2(tt.left)}</div></div>
-        <div class="card discCard"><label class="discTop"><h3>${esc(t.discountLbl)}</h3><input type="number" class="discBox" id="discBox" data-f="discount" min="0" step="any" inputmode="decimal" dir="ltr" value="${num(b.discount) || ''}" placeholder="0"></label>
-          <input type="range" class="discRange" id="discRange" min="0" max="${Math.max(discMax(b), num(b.discount))}" step="1" value="${num(b.discount)}" ${discMax(b) > 0 ? '' : 'disabled'} aria-label="${esc(t.discountLbl)}"></div>
-        <div class="card tenBar vatBox${b.noVat ? ' vatOff' : ''}">
-          <div class="vatTop">${vatTick(b)}<span class="vatPct"><input type="number" class="pctBox" id="pctC" min="0" max="100" step="any" inputmode="decimal" value="${b.pct}" ${b.noVat ? 'disabled' : ''}><span>%</span></span></div>
-          <div class="vatBottom"><h3>${esc(t.vatToPay)}</h3><div class="amount" id="tVatC">${f2(tt.vatCust)}</div></div>
+        <div class="lowerCols">
+          <div class="lowerCol">
+            <label class="card leftCard half priceCard"><h3>${esc(t.priceLbl)}</h3><input type="number" class="priceBox" id="f-${b.id}-price" data-f="price" min="0" step="any" inputmode="decimal" dir="ltr" value="${num(b.price) || ''}" placeholder="0"></label>
+            <div class="card leftCard half"><h3>${esc(t.colLeft)}</h3><div class="total job" id="tLeftC">${f2(tt.left)}</div></div>
+          </div>
+          <div class="lowerCol">
+            <div class="card discCard"><label class="discTop"><h3>${esc(t.discountLbl)}</h3><input type="number" class="discBox" id="discBox" data-f="discount" min="0" step="any" inputmode="decimal" dir="ltr" value="${num(b.discount) || ''}" placeholder="0"></label>
+              <div class="discWheel" id="discWheel" tabindex="0" aria-label="${esc(t.discountLbl)}"></div></div>
+            <div class="card tenBar vatBox${b.noVat ? ' vatOff' : ''}">
+              <div class="vatTop">${vatTick(b)}<span class="vatPct"><input type="number" class="pctBox" id="pctC" min="0" max="100" step="any" inputmode="decimal" value="${b.pct}" ${b.noVat ? 'disabled' : ''}><span>%</span></span></div>
+              <div class="vatBottom"><h3>${esc(t.vatToPay)}</h3><div class="amount" id="tVatC">${f2(tt.vatCust)}</div></div>
+            </div>
+          </div>
         </div>
         ${open ? `<div class="card lBody ${open === 'in' ? 'inBody' : 'outBody'}">${body}</div>` : ''}
       </div>
@@ -1681,11 +1737,11 @@ function renderCard() {
         <label>${esc(t.email)}<input id="${pre}-email" data-f="email" type="email" inputmode="email" dir="ltr" value="${esc(b.email)}"></label>
         <label class="wide">${esc(t.address)}<input id="${pre}-address" data-f="address" value="${esc(b.address)}"></label>
       </div>
-      ${C ? `<div class="infoGrid"><label class="wide">${esc(t.priceLbl)}<input id="${pre}-price" data-f="price" type="number" inputmode="decimal" min="0" dir="ltr" value="${num(b.price) || ''}" placeholder="0"></label></div>
-        <div class="priceBar" id="priceBar">${priceBarHtml(tt)}</div>` : ''}
+      ${C ? `<div class="priceBar" id="priceBar">${priceBarHtml(tt)}</div>` : ''}
     </div>
     <button type="button" class="delCardBtn" data-act="delCard">${esc(t.removeBox)}</button>`;
   $('cardBody').innerHTML = html;
+  syncWheel(b);
   const fill = (id, kind) => {
     const el = $(id); if (!el) return;
     const rows = b.entries.filter(e => e.kind === kind);
@@ -1859,8 +1915,7 @@ function updateCardNumbers() {
   if ($('tOwedS')) $('tOwedS').textContent = f2(tt.owed);
   if ($('owedBar')) $('owedBar').style.setProperty('--paid', paidPct(tt) + '%');
   if ($('priceBar')) $('priceBar').innerHTML = priceBarHtml(tt);
-  const rg = $('discRange');
-  if (rg) { rg.max = Math.max(discMax(b), num(b.discount)); rg.disabled = !(discMax(b) > 0); if (document.activeElement !== rg) rg.value = num(b.discount); }
+  syncWheel(b);
   if ($('discBox') && document.activeElement !== $('discBox')) $('discBox').value = num(b.discount) || '';
   if ($('tBalance')) { $('tBalance').textContent = balanceText(b, tt); $('tBalance').className = 'total ' + (tt.balance >= 0 ? 'income' : 'personal'); }
 }
@@ -1997,7 +2052,7 @@ function takeMultiItem(toks, items, prot) {
 function takeItemAt(toks, skip, fromList) {
   let best = null;
   const prot = protectedWords();
-  const items = (fromList || (S.items || []).concat((S.suppItems || []).filter(x => !(S.items || []).includes(x)))).filter(i => !(skip || []).includes(i)).map(i => ({ name: i, key: plainLetters(i.toLowerCase().replace(/\s+/g, ' ')) }));
+  const items = (fromList || (S.items || []).concat((S.suppItems || []).filter(x => !(S.items || []).some(c => c === x || itemSkel(c) === itemSkel(x))))).filter(i => !(skip || []).includes(i)).map(i => ({ name: i, key: plainLetters(i.toLowerCase().replace(/\s+/g, ' ')) }));
   const multi = takeMultiItem(toks, items, prot); // the full name of a longer item first ("בדיקת מזוזה" before "מזוזה")
   if (multi) return multi;
   for (let len = 2; len >= 1; len--) {
@@ -2821,7 +2876,14 @@ function isWorkVerb(w) {
 }
 function fitWorkBox(el) { if (!el) return; el.style.height = 'auto'; el.style.height = Math.max(96, el.scrollHeight + 2) + 'px'; }
 // The fixed price of an item from רשימת פריטים (customers first, then suppliers), or null.
-function itemPrice(item) { const p = (S.prices.items || {})[item] || (S.prices.suppItems || {})[item]; return p > 0 ? p : null; }
+// the same item in another form ("מזוזות" on the supplier list = "מזוזה" on the customer list)
+function itemSkel(w) { return String(w || '').split(' ').filter(Boolean).map(skel).join(' '); }
+function canonItem(name) { const k = itemSkel(name); return (S.items || []).find(x => x === name) || (S.items || []).find(x => itemSkel(x) === k) || name; }
+function itemPrice(item) {
+  let p = (S.prices.items || {})[item] || (S.prices.suppItems || {})[item];
+  if (!(p > 0)) { const k = itemSkel(item); for (const key of ['items', 'suppItems']) { const pr = S.prices[key] || {}; const hit = Object.keys(pr).find(x => itemSkel(x) === k && pr[x] > 0); if (hit) { p = pr[hit]; break; } } }
+  return p > 0 ? p : null;
+}
 // A fixed price changed: every spending line of that item on open customer cards (not finished jobs) gets it.
 // A different price for one customer is done with a discount.
 function repriceItem(item) {
@@ -2840,7 +2902,7 @@ function workItems(sentence) {
     while (j > 0 && isQtyWord(toks[j - 1])) j--;
     const qt = toks.splice(j, f.i - j);
     const qty = !qt.length || /^זוג(ות)?$/.test(qt.join(' ')) ? 1 : (takeAmount(qt.filter(w => !/^זוג(ות)?$/.test(w))) || 1);
-    list.push({ item: f.name, qty: Math.min(qty, MAX_QTY) });
+    list.push({ item: canonItem(f.name), qty: Math.min(qty, MAX_QTY) });
   }
   return list;
 }
@@ -3490,20 +3552,30 @@ function closeOpened(p) {
 }
 // Swipe: back, and forward again to where I was.
 let fwdStack = [], navByHistory = false;
+// Pages in a row: front -> לקוחות -> ספקים -> עסק. On a card: back = its list, forward = the next card.
+const PAGE_ROW = ['start', 'cust', 'biz', 'own'];
 function goBack() {
   if (page === 'start') return;
-  const from = { page: page, id: currentId };
   closeOpened(page);
-  navByHistory = true; $('toFront').onclick(true); navByHistory = false;
-  fwdStack.push(from);
+  if (page === 'app') { closeApp(); return; }
+  if (page === 'settings') { $('toFront').onclick(true); return; }
+  const i = PAGE_ROW.indexOf(page);
+  showPage(PAGE_ROW[Math.max(i - 1, 0)]);
+  if (page === 'start') $('startMsg').textContent = T().startHint;
 }
 function goForward() {
-  const to = fwdStack.pop(); if (!to) return;
-  navByHistory = true;
-  if (to.page === 'app' && getBox(to.id)) openApp(to.id);
-  else if (to.page === 'settings') { settingsFrom = page; settingsCard = currentId; showPage('settings'); }
-  else if (to.page !== 'app') showPage(to.page);
-  navByHistory = false;
+  if (page === 'app') {
+    const b = getBox(currentId); if (!b) return;
+    const role = returnPage === 'biz' ? 'supplier' : 'customer';
+    const list = sortCards(active().filter(x => hasRole(x, role)), role);
+    const i = list.findIndex(x => x.id === b.id);
+    if (i >= 0 && i < list.length - 1) { cardOpen = null; currentId = list[i + 1].id; showPage('app'); }
+    return;
+  }
+  const i = PAGE_ROW.indexOf(page);
+  if (i < 0 || i >= PAGE_ROW.length - 1) return;
+  closeOpened(page);
+  showPage(PAGE_ROW[i + 1]);
 }
 $('toFront').onclick = fromSwipe => {
   if (fromSwipe !== true) { const from = { page: page, id: currentId }; closeOpened(page); fwdStack = [from]; } // the back button: forward can come back here
@@ -3523,7 +3595,8 @@ document.addEventListener('touchstart', e => {
   if (e.touches.length !== 1 || document.querySelector('.overlay.show')) { sw = null; return; }
   const tg = e.target;
   if (tg.closest('input[type=range], input, textarea, select')) { sw = null; return; }
-  for (let el = tg; el && el !== document.body; el = el.parentElement) if (el.scrollWidth > el.clientWidth + 4 && getComputedStyle(el).overflowX !== 'visible') { sw = null; return; }
+  if (tg.closest('.discWheel')) { sw = null; return; }
+  for (let el = tg; el && el !== document.body && el !== document.documentElement; el = el.parentElement) { const ox = getComputedStyle(el).overflowX; if ((ox === 'auto' || ox === 'scroll') && el.scrollWidth > el.clientWidth + 4) { sw = null; return; } }
   sw = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
 }, { passive: true });
 document.addEventListener('touchend', e => {
@@ -3605,7 +3678,6 @@ document.addEventListener('input', e => {
     document.querySelectorAll('.pctBox').forEach(x => { if (x !== e.target) x.value = v; });
     updateCardNumbers(); return;
   }
-  if (e.target.id === 'discRange') { b.discount = num(e.target.value); save(); updateCardNumbers(); return; } // the slider and the box stay the same
   const f = e.target.dataset && e.target.dataset.f;
   if (f === 'workDone') fitWorkBox(e.target);
   if (f) { b[f] = f === 'price' || f === 'discount' ? num(e.target.value) : e.target.value; save(); if (f === 'price' || f === 'discount' || f === 'name') updateCardNumbers(); }
@@ -3634,29 +3706,80 @@ function drawItems() {
 }
 function addItem() { const v = $('newItem').value.trim(); if (!v) return; if (!S[listKey].includes(v)) { S[listKey].push(v); if (listKey === 'expenseTypes') linkType(v); } $('newItem').value = ''; save(); drawItems(); $('newItem').focus(); }
 // Say a name and it is added to the list (items, or expense types).
-function addItemBySpeech(text, msgEl, key) {
-  const t = T(); key = key || listKey;
-  const v = String(text || '').trim().replace(/[.!?,]+$/, '').replace(/^(פריט|פריט חדש|סוג|סוג הוצאה|תוסיף|תוסיפי|הוסף|להוסיף|add)\s+/i, '').trim();
-  if (!v) { msgEl.textContent = t.cantHear; return; }
-  if (S[key].some(i => i === v)) { msgEl.textContent = (key !== 'expenseTypes' ? t.itemExists : t.typeExists)(v); return; }
-  S[key].push(v); save();
-  if (key === 'expenseTypes') linkType(v);
-  if ($('itemsOverlay').classList.contains('show')) drawItems();
-  msgEl.textContent = (key !== 'expenseTypes' ? t.itemAdded : t.typeAdded)(v);
+// "בתים לתפילין ספקים, מזוזות ספקים" -> two items for ספקים. "ו" joins items: "בתים ומזוזות" = 2
+// (a word that only starts with ו, like "וילון", stays whole).
+const LIST_WORDS = { items: ['לקוחות', 'לקוח', 'ללקוחות', 'ללקוח'], suppItems: ['ספקים', 'ספק', 'לספקים', 'לספק'], expenseTypes: ['עסק', 'העסק', 'לעסק'] };
+const VAV_WORDS = new Set(['וילון', 'וילונות', 'ורד', 'ורדים', 'וו', 'ווים', 'ועד', 'וסת', 'וריד', 'ויסות', 'ווסת', 'ויטמין', 'ויטמינים', 'וידאו', 'וופל']);
+function knownItem(w) { return ['items', 'suppItems', 'expenseTypes'].some(k => (S[k] || []).includes(w)); }
+function parseItemSpeech(text, defKey) {
+  const out = []; let lastKey = null;
+  const parts = String(text || '').replace(/[.!?]+$/, '').split(/[,،;]+/).map(x => x.trim()).filter(Boolean);
+  const raw = parts.map(part => {
+    let toks = part.split(/\s+/).filter(Boolean), key = null;
+    for (let i = toks.length - 1; i >= 0; i--) { const k = Object.keys(LIST_WORDS).find(k => LIST_WORDS[k].includes(toks[i])); if (k) { key = k; toks.splice(i, 1); break; } }
+    if (key) lastKey = key;
+    const s0 = toks.join(' ').replace(/^(פריט|פריטים|פריט חדש|סוג|סוג הוצאה|תוסיף|תוסיפי|הוסף|להוסיף|add)\s+/i, '');
+    toks = s0.split(/\s+/).filter(Boolean);
+    const items = []; let cur = [];
+    toks.forEach(w => {
+      const splitHere = cur.length && w.length >= 3 && w[0] === 'ו' && w[1] !== 'ו' && !knownItem(w) && !VAV_WORDS.has(w);
+      if (splitHere) { items.push(cur.join(' ')); cur = [w.slice(1)]; } else cur.push(w);
+    });
+    if (cur.length) items.push(cur.join(' '));
+    return { key, items };
+  });
+  raw.forEach(r => r.items.forEach(it => out.push({ key: r.key || lastKey || defKey, item: it.trim() })));
+  return { list: out.filter(x => x.item), saidKey: lastKey };
 }
-function openList(key) { listKey = key; drawItems(); $('itemMsg').textContent = ''; $('itemsOverlay').classList.add('show'); $('newItem').focus(); }
+// add what was said; returns the message
+function addSpokenItems(text, defKey) {
+  const t = T(), p = parseItemSpeech(text, defKey), added = [], had = [];
+  p.list.forEach(({ key, item }) => {
+    if (!key) return;
+    const sk = w => String(w).split(' ').filter(Boolean).map(skel).join(' ');
+    const same = (S[key] || []).find(x => x === item || sk(x) === sk(item)); // "מזוזות" is "מזוזה"
+    if (same) { had.push(same); return; }
+    S[key].push(item); added.push({ key, item });
+    if (key === 'expenseTypes') linkType(item);
+  });
+  if (added.length) save();
+  const names = { items: t.listCust, suppItems: t.listSupp, expenseTypes: t.listBiz };
+  const keys = [...new Set(added.map(a => a.key))];
+  let msg = added.length ? t.itemsAddedTo(added.map(a => a.item).join(', '), keys.map(k => names[k]).join(', ')) : '';
+  if (had.length) msg += (msg ? ' ' : '') + t.itemExists(had.join(', '));
+  return { msg: msg || t.cantHear, added, saidKey: p.saidKey, any: p.list.length > 0 };
+}
+function addItemBySpeech(text, msgEl, key) {
+  key = key || listKey;
+  const r = addSpokenItems(text, key);
+  if ($('itemsOverlay').classList.contains('show')) drawItems();
+  msgEl.textContent = r.msg;
+}
+function openList(key, msg) {
+  listKey = key; drawItems(); $('itemMsg').textContent = msg || ''; $('itemsOverlay').classList.add('show');
+  // the list opens listening, so items can just be said
+  setTimeout(() => { if ($('itemsOverlay').classList.contains('show') && !listening) { try { $('itemMic2').onclick(); } catch (e) {} } }, 350);
+}
 $('typesMic').onclick = () => startVoice($('typesMic'), $('typesMsg'), text => addItemBySpeech(text, $('typesMsg'), 'expenseTypes'));
 $('itemMic2').onclick = () => startVoice($('itemMic2'), $('itemMsg'), text => addItemBySpeech(text, $('itemMsg')));
 $('itemsBtn').onclick = async () => {
   const t = T();
+  // say only the list, or items and the list in one go ("בתים לתפילין ספקים, מזוזות ספקים")
   const k = await listPick({ title: t.whichList, items: [
     { label: t.listCust, value: 'items', say: ['לקוחות', 'לקוח'] },
     { label: t.listSupp, value: 'suppItems', say: ['ספקים', 'ספק'] },
-    { label: t.listBiz, value: 'expenseTypes', say: ['עסק', 'העסק'] }] });
+    { label: t.listBiz, value: 'expenseTypes', say: ['עסק', 'העסק'] }],
+    match: text => {
+      const p = parseItemSpeech(text, null);
+      if (!p.saidKey || !p.list.length) return undefined;
+      const r = addSpokenItems(text, null);
+      return { key: r.saidKey, msg: r.msg };
+    } });
+  if (k && typeof k === 'object') { openList(k.key, k.msg); return; }
   if (k) openList(k);
 };
 $('typesBtn').onclick = () => openList('expenseTypes');
-$('itemsClose').onclick = () => { $('itemsOverlay').classList.remove('show'); renderAll(); };
+$('itemsClose').onclick = () => { if (listening) listening.stop(); $('itemsOverlay').classList.remove('show'); renderAll(); };
 $('addItem').onclick = addItem;
 $('newItem').addEventListener('keydown', e => { if (e.key === 'Enter') addItem(); });
 
