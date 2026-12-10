@@ -1090,7 +1090,7 @@ body:not(.compactBoxes) #custHome .emptyGroup, body:not(.compactBoxes) #suppHome
 (function () {
 'use strict';
 // ================= Saved on this device =================
-const APP_VERSION = '1.1.35'; // the one place for the version; shown small at the bottom of the front page
+const APP_VERSION = '1.1.36'; // the one place for the version; shown small at the bottom of the front page
 const KEY = 'melechet-sofer-v2', OLD_KEY = 'melechet-sofer-v1';
 const DEFAULT_ITEMS = ['ציצית', 'טלית', 'תפילין', 'מזוזה', 'ספר תורה', 'בתים', 'רצועות', 'קלף'];
 const DEFAULT_TYPES = ['שכירות', 'חשמל', 'מים', 'ארנונה', 'גז', 'טלפון', 'אינטרנט', 'דלק', 'ביטוח', 'רואה חשבון', 'ציוד משרדי', 'דואר ומשלוחים', 'פרסום', 'משכורת', 'עמלות בנק'];
@@ -2869,6 +2869,20 @@ function addTo(b, kind, amount, item, sentence, createdBox, qty, ownPrice) {
 // Red: on a supplier's card it is a purchase ("שילמתי" = a payment to them); on a customer's card it is job spending.
 // The full price (quote) words, anywhere in the sentence: "הצעת מחיר", "הצעת עבודה", "הצעה" (also "ההצעה", "בהצעת מחיר"...).
 const QUOTE_RE = /(^|\s)[והבל]{0,2}הצע(?:ת|ה|ות)(?:\s+ה?(?:מחיר|עבודה))?(?=[\s:,.\-]|$)|(^|\s)(?:price\s+quote|quote|full\s+price)(?=[\s:,.\-]|$)/i;
+// The words said after "על" / "עבור" / "בשביל" (up to a number, שקל or the next small word): what the money was for.
+function markedItem(sentence) {
+  const toks = normalize(sentence).trim().split(' ').filter(Boolean), out = [];
+  const at = toks.findIndex(w => w === 'על' || w === 'עבור' || w === 'בשביל');
+  if (at < 0) return out;
+  for (let i = at + 1; i < toks.length; i++) {
+    const w = toks[i];
+    if (isQtyWord(w) || CURRENCY.has(w) || (FILLER.has(w) && w !== 'של') || GOODS_RE.test(' ' + w + ' ')) break;
+    if (/^מ\S{2,}/.test(w) && findPeople(w.slice(1), 'customer').length) break; // "...על שעון ממשה": the name
+    out.push(w);
+  }
+  while (out.length && out[out.length - 1] === 'של') out.pop();
+  return out;
+}
 async function handleFront(sentence, mic) {
   const t = T();
   sentence = String(sentence || '').trim();
@@ -2911,10 +2925,17 @@ async function handleFront(sentence, mic) {
   // Green mic: money in from a customer. A name that is not found is never made into a new card by itself: a list asks.
   const moneyIn = verb === 'income' || verb === 'goods' || (verb === null && mic === 'in');
   if (mic === 'out' || moneyIn) {
-    const r = await customerFor(a.rest, sentence);
+    // "יוסי חדשני קיבלתי 500 על שעון": the words after על / עבור / בשביל are the item, not part of the name
+    let marked = markedItem(sentence), item = a.item;
+    if (marked.length && item) {
+      // a known item inside a longer phrase ("על בדיקה של מזוזות"): the whole phrase, never cut down to "מזוזה"
+      const left = marked.filter(w => w !== 'של'), f = takeItemAt(left, []);
+      if (f && !left.length) marked = []; else item = '';
+    }
+    const nameRest = marked.length ? a.rest.split(' ').filter(w => !marked.includes(w) && (!a.item || !marked.length || itemSkel(w) !== itemSkel(a.item))).join(' ').trim() : a.rest;
+    const r = await customerFor(nameRest, sentence);
     if (!r) { showMsg(t.pickCancelled); return; }
-    let item = a.item;
-    if (!item) { const left = r.byName ? withoutName(a.rest, r.box) : a.rest; if (left) item = await newItemQuestion(left); }
+    if (!item) { const left = marked.length ? marked.join(' ') : r.byName ? withoutName(a.rest, r.box) : a.rest; if (left) item = await newItemQuestion(left); }
     if (item === null) { showMsg(cancelLine(r)); return; }
     const kindF = moneyIn && verb !== 'out' && verb !== 'pay' ? 'income' : 'job';
     if (kindF === 'job') { const q = a.qty || 1, unit = a.amount !== null ? a.amount : fixed; addTo(r.box, 'job', unit * q, item, sentence, r.created, q, a.amount !== null); return; }
