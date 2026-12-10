@@ -407,6 +407,7 @@ body.compactBoxes .groupTitle { font-size: 18px; margin-top: 4px; }
 #jobSummary.closed, #historyBox.closed, #suppSummary.closed, #ownSummary.closed { padding: 0; }
 .panel .panelTitle { margin: 0 0 10px; font-family: var(--body); font-size: 17px; font-weight: 700; color: var(--ink); text-align: start; display: flex; align-items: center; gap: 10px; min-height: 44px; }
 .panel.closed .panelTitle { margin: 0; min-height: 60px; padding: 0 16px; }
+.panel:not(.closed), #historyBox.panel:not(.closed), #jobSummary.panel:not(.closed), #suppSummary.panel:not(.closed), #ownSummary.panel:not(.closed) { border: 2px solid var(--ink); }
 .panelTitle::before { content: ''; width: 10px; height: 10px; border-radius: 5px; background: var(--goldLine); flex: none; }
 .historyTitle::before { background: var(--purple); }
 .panelTitle::after, .panel.closed .panelTitle::after { margin-inline-start: auto; font-size: 18px; color: var(--muted); }
@@ -653,56 +654,68 @@ body:not(.compactBoxes) #custHome .emptyGroup, body:not(.compactBoxes) #suppHome
 #pageTitle:hover { border-bottom-color: var(--blue); }
 
 /* ===== Customer card: "הכנסות" and "הוצאות" small side by side, "נשאר" a wide bar under them (opens like the Money Tracker) ===== */
-#cardCards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; margin-bottom: 10px; }
-#cardCards .card { position: relative; margin: 0; border: 2px solid var(--line); border-radius: 16px; padding: 12px; min-height: 80px; justify-content: flex-start; }
-#cardCards .card.inCard { grid-column: 1; grid-row: 1; background: var(--greenSoft); border-color: #B9DCC4; }
-#cardCards .card.outCard { grid-column: 2; grid-row: 1; background: var(--redSoft); border-color: #F0C4BF; }
-#cardCards .card.leftCard { grid-column: 1 / -1; grid-row: 2; min-height: 0; padding: 10px 14px; background: var(--surface); border-width: 1px; display: flex; flex-direction: row; align-items: center; justify-content: space-between; }
-#cardCards .card.leftCard h3 { color: var(--muted); font-size: 15px; font-weight: 700; }
-#cardCards .card.leftCard .total { font-size: 24px; }
-#cardCards.hasOpen .card.leftCard { grid-row: 3; }
-#cardCards .card.leftCard.half { grid-column: 1; padding: 8px 10px; }
-#cardCards .card.leftCard.half .total { font-size: 19px; }
-#cardCards .card.discCard { grid-column: 2; grid-row: 2; min-height: 0; padding: 6px 10px; background: #FFF6E0; border: 1px solid #E8D29A; display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 6px; cursor: text; }
-#cardCards.hasOpen .card.discCard { grid-row: 3; }
-#cardCards .card.tenBar.vatSmall { grid-column: 2; grid-row: 3; min-height: 0; padding: 6px 8px; display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 4px; }
-#cardCards.hasOpen .card.tenBar.vatSmall { grid-row: 4; }
-#cardCards .card.vatSmall h3 { margin: 0; font-size: 12px; line-height: 1.15; display: flex; align-items: center; gap: 2px; flex-wrap: wrap; }
-#cardCards .card.vatSmall .pctBox { width: 38px; height: 30px; font-size: 14px; margin: 0; left: 0; }
-#cardCards .card.vatSmall .vatWord { flex-basis: 100%; }
-#cardCards .card.vatSmall .amount { font-size: 17px; white-space: nowrap; }
-#cardCards .card.discCard h3 { color: #8A6A1E; font-size: 15px; font-weight: 700; margin: 0; }
-#cardCards .card.discCard .discBox { width: 0; flex: 1; max-width: 110px; min-height: 36px; font-size: 17px; font-weight: 700; text-align: center; border: 1px solid #E8D29A; border-radius: 10px; background: #FFFFFF; padding: 2px 6px; }
-#cardCards .card.leftCard.owedFill { background: linear-gradient(to left, #DDF0E2 var(--paid), var(--surface) var(--paid)); transition: background .3s; }
-[dir=ltr] #cardCards .card.leftCard.owedFill { background: linear-gradient(to right, #DDF0E2 var(--paid), var(--surface) var(--paid)); }
-#cardCards .card.clickCard { cursor: pointer; }
-#cardCards .card.inCard:not(.open):hover { background: #DCEEDF; }
-#cardCards .card.outCard:not(.open):hover { background: #F8DEDA; }
-#cardCards .card.clickCard h3::after { content: ' \25BE'; }
-#cardCards .card.clickCard.open h3::after { content: ' \25B4'; }
-#cardCards .card .total { font-size: 24px; }
-#cardCards .card .addIncome { top: 8px; left: auto; right: auto; inset-inline-end: 8px; width: 40px; height: 40px; font-size: 22px; }
-#cardCards .card.outCard .addIncome { background: var(--red); }
+:is(#cardCards, #ownCards) { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; margin-bottom: 10px; }
+:is(#cardCards, #ownCards) .card { position: relative; margin: 0; border: 2px solid var(--line); border-radius: 16px; padding: 12px; min-height: 80px; justify-content: flex-start; }
+:is(#cardCards, #ownCards) .card.inCard { grid-column: 1; grid-row: 1; background: var(--greenSoft); border-color: #B9DCC4; }
+:is(#cardCards, #ownCards) .card.outCard { grid-column: 2; grid-row: 1; background: var(--redSoft); border-color: #F0C4BF; }
+:is(#cardCards, #ownCards) .card.leftCard { grid-column: 1 / -1; grid-row: 2; min-height: 0; padding: 10px 14px; background: var(--surface); border-width: 1px; display: flex; flex-direction: row; align-items: center; justify-content: space-between; }
+:is(#cardCards, #ownCards) .card.leftCard h3 { color: var(--muted); font-size: 15px; font-weight: 700; }
+:is(#cardCards, #ownCards) .card.leftCard .total { font-size: 24px; }
+:is(#cardCards, #ownCards).hasOpen .card.leftCard { grid-row: 3; }
+:is(#cardCards, #ownCards) .card.leftCard.half { grid-column: 1; padding: 8px 10px; }
+:is(#cardCards, #ownCards) .card.leftCard.half .total { font-size: 19px; }
+:is(#cardCards, #ownCards) .card.discCard { grid-column: 2; grid-row: 2; min-height: 0; padding: 6px 10px; background: #FFF6E0; border: 1px solid #E8D29A; display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 6px; cursor: text; }
+:is(#cardCards, #ownCards).hasOpen .card.discCard { grid-row: 3; }
+:is(#cardCards, #ownCards) .card.tenBar.vatSmall { grid-column: 2; grid-row: 3; min-height: 0; padding: 6px 8px; display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 4px; }
+:is(#cardCards, #ownCards).hasOpen .card.tenBar.vatSmall { grid-row: 4; }
+:is(#cardCards, #ownCards) .card.vatSmall h3 { margin: 0; font-size: 12px; line-height: 1.15; display: flex; align-items: center; gap: 2px; flex-wrap: wrap; }
+:is(#cardCards, #ownCards) .card.vatSmall .pctBox { width: 38px; height: 30px; font-size: 14px; margin: 0; left: 0; }
+:is(#cardCards, #ownCards) .card.vatSmall .vatWord { flex-basis: 100%; }
+:is(#cardCards, #ownCards) .card.vatSmall .amount { font-size: 17px; white-space: nowrap; }
+:is(#cardCards, #ownCards) .card.discCard { flex-direction: column; align-items: stretch; gap: 4px; }
+.discCard .discTop { display: flex; align-items: center; justify-content: space-between; gap: 6px; cursor: text; }
+.discCard .discRange { width: 100%; margin: 0; accent-color: #B8892A; height: 26px; }
+.discCard .discRange:disabled { opacity: .4; }
+:is(#cardCards, #ownCards) .card.discCard h3 { color: #8A6A1E; font-size: 15px; font-weight: 700; margin: 0; }
+:is(#cardCards, #ownCards) .card.discCard .discBox { width: 0; flex: 1; max-width: 110px; min-height: 36px; font-size: 17px; font-weight: 700; text-align: center; border: 1px solid #E8D29A; border-radius: 10px; background: #FFFFFF; padding: 2px 6px; }
+:is(#cardCards, #ownCards) .card.leftCard.owedFill { background: linear-gradient(to left, #DDF0E2 var(--paid), var(--surface) var(--paid)); transition: background .3s; }
+[dir=ltr] :is(#cardCards, #ownCards) .card.leftCard.owedFill { background: linear-gradient(to right, #DDF0E2 var(--paid), var(--surface) var(--paid)); }
+:is(#cardCards, #ownCards) .card.clickCard { cursor: pointer; }
+:is(#cardCards, #ownCards) .card.inCard:not(.open):hover { background: #DCEEDF; }
+:is(#cardCards, #ownCards) .card.outCard:not(.open):hover { background: #F8DEDA; }
+#ownCards .card.ownVatCard { grid-column: 2; grid-row: 1; min-height: 80px; display: flex; flex-direction: column; justify-content: space-between; }
+#ownCards:not(.hasOpen) #ownBody { display: none; }
+#ownTable .thTitle button { background: var(--red); }
+:is(#cardCards, #ownCards) .card.clickCard h3::after { content: ' \25BE'; }
+:is(#cardCards, #ownCards) .card.clickCard.open h3::after { content: ' \25B4'; }
+:is(#cardCards, #ownCards) .card .total { font-size: 24px; }
+:is(#cardCards, #ownCards) .card .addIncome { top: 8px; left: auto; right: auto; inset-inline-end: 8px; width: 40px; height: 40px; font-size: 22px; }
+:is(#cardCards, #ownCards) .card.outCard .addIncome { background: var(--red); }
 /* The open "L": its own corner on top and the full-width body under it, one colour and one border */
-#cardCards .card.inCard.open, #cardCards .card.inBody { border-color: var(--green); background: var(--greenSoft); --lBg: var(--greenSoft); --lLine: var(--green); }
-#cardCards .card.outCard.open, #cardCards .card.outBody { border-color: var(--red); background: var(--redSoft); --lBg: var(--redSoft); --lLine: var(--red); }
-#cardCards .card.lTop { z-index: 2; margin-bottom: -12px; padding-bottom: 24px; border-bottom: none; border-end-start-radius: 0; border-end-end-radius: 0; align-self: stretch; }
-#cardCards .card.lBody { grid-column: 1 / -1; grid-row: 2; z-index: 1; padding: 6px; min-height: 0; display: block; cursor: default; }
-#cardCards .card.inBody { border-start-start-radius: 0; }
-#cardCards .card.outBody { border-start-end-radius: 0; }
-#cardCards .card.lBody .entryList, #cardCards .card.lBody .goodsTableWrap { background: var(--surface); border-radius: 12px; padding: 4px 8px; margin: 0; }
-#cardCards .card.lBody .entryList li:first-child { border-top: none; }
+:is(#cardCards, #ownCards) .card.inCard.open, :is(#cardCards, #ownCards) .card.inBody { border-color: var(--green); background: var(--greenSoft); --lBg: var(--greenSoft); --lLine: var(--green); }
+:is(#cardCards, #ownCards) .card.outCard.open, :is(#cardCards, #ownCards) .card.outBody { border-color: var(--red); background: var(--redSoft); --lBg: var(--redSoft); --lLine: var(--red); }
+:is(#cardCards, #ownCards) .card.lTop { z-index: 2; margin-bottom: -12px; padding-bottom: 24px; border-bottom: none; border-end-start-radius: 0; border-end-end-radius: 0; align-self: stretch; }
+:is(#cardCards, #ownCards) .card.lBody { grid-column: 1 / -1; grid-row: 2; z-index: 1; padding: 6px; min-height: 0; display: block; cursor: default; }
+:is(#cardCards, #ownCards) .card.inBody { border-start-start-radius: 0; }
+:is(#cardCards, #ownCards) .card.outBody { border-start-end-radius: 0; }
+:is(#cardCards, #ownCards) .card.lBody .entryList, :is(#cardCards, #ownCards) .card.lBody .goodsTableWrap { background: var(--surface); border-radius: 12px; padding: 4px 8px; margin: 0; }
+:is(#cardCards, #ownCards) .card.lBody .entryList li:first-child { border-top: none; }
 /* the rounded inner corner of the L, where the top piece meets the body */
-#cardCards .card.lTop::after { content: ''; position: absolute; bottom: 0; width: 16px; height: 16px; pointer-events: none; }
-#cardCards .card.inCard.lTop::after { inset-inline-start: 100%; }
-#cardCards .card.outCard.lTop::after { inset-inline-end: 100%; }
-[dir=rtl] #cardCards .card.inCard.lTop::after, [dir=ltr] #cardCards .card.outCard.lTop::after { background: radial-gradient(circle at 0 0, transparent 14px, var(--lLine) 14px, var(--lLine) 16px, var(--lBg) 16px); }
-[dir=ltr] #cardCards .card.inCard.lTop::after, [dir=rtl] #cardCards .card.outCard.lTop::after { background: radial-gradient(circle at 100% 0, transparent 14px, var(--lLine) 14px, var(--lLine) 16px, var(--lBg) 16px); }
+:is(#cardCards, #ownCards) .card.lTop::after { content: ''; position: absolute; bottom: 0; width: 16px; height: 16px; pointer-events: none; }
+:is(#cardCards, #ownCards) .card.inCard.lTop::after { inset-inline-start: 100%; }
+:is(#cardCards, #ownCards) .card.outCard.lTop::after { inset-inline-end: 100%; }
+[dir=rtl] :is(#cardCards, #ownCards) .card.inCard.lTop::after, [dir=ltr] :is(#cardCards, #ownCards) .card.outCard.lTop::after { background: radial-gradient(circle at 0 0, transparent 14px, var(--lLine) 14px, var(--lLine) 16px, var(--lBg) 16px); }
+[dir=ltr] :is(#cardCards, #ownCards) .card.inCard.lTop::after, [dir=rtl] :is(#cardCards, #ownCards) .card.outCard.lTop::after { background: radial-gradient(circle at 100% 0, transparent 14px, var(--lLine) 14px, var(--lLine) 16px, var(--lBg) 16px); }
 .card.tenBar.tenWide { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
 .card.tenBar.tenWide h3 { margin: 0; }
-#cardCards .lBody .listHead { display: flex; justify-content: flex-end; padding: 4px 8px 6px; }
-#cardCards .lBody .listHead .thTitle button { background: var(--green); }
-#cardCards .outBody .thTitle button { background: var(--red); }
+:is(#cardCards, #ownCards) .lBody .listHead { display: flex; justify-content: flex-end; padding: 4px 8px 6px; }
+:is(#cardCards, #ownCards) .lBody .listHead .thTitle button { background: var(--green); }
+:is(#cardCards, #ownCards) .outBody .thTitle button { background: var(--red); }
+#ownCards .card.inCard, #ownCards .card.inCard.open, #ownCards .card.inBody { background: var(--redSoft); border-color: #F0C4BF; --lBg: var(--redSoft); --lLine: var(--red); }
+#ownCards .card.inCard.open, #ownCards .card.inBody { border-color: var(--red); }
+#ownCards .card.inCard:not(.open):hover { background: #F8DEDA; }
+#ownCards .inBody .thTitle button { background: var(--red); }
+#ownCards .card.inCard h3 { color: var(--red); }
 /* Table rows: the mic and X evenly spaced in their own little buttons, the invoice tick bigger and centered,
    the title with its + centered over them */
 .goodsTable th.tt { text-align: center; }
@@ -769,17 +782,16 @@ body:not(.compactBoxes) #custHome .emptyGroup, body:not(.compactBoxes) #suppHome
   <div class="arrowKey" data-t="ownHint"></div>
   <div class="heard" id="ownMsg"></div>
   <div class="col out">
-    <div class="cards">
-      <div class="card jobCard moneyInCard">
-        <button type="button" class="addIncome" id="ownAdd">+</button>
-        <h3 data-t="ownTotalTitle"></h3><div class="total personal" id="ownTotal"></div>
+    <div class="cardCards" id="ownCards">
+      <div class="card clickCard inCard ownSpendCard" id="ownSpendCard" data-act="ownOpen" role="button" tabindex="0" aria-expanded="false">
+        <h3 data-t="ownBoxTitle"></h3><div class="total personal" id="ownTotal"></div>
       </div>
-      <div class="card tenBar">
+      <div class="card tenBar ownVatCard">
         <h3><input type="number" class="pctBox" id="ownPct" min="0" max="100" step="any" inputmode="decimal"><span>%</span> <span data-t="vatDeduct"></span></h3>
         <div class="amount" id="ownVat"></div>
       </div>
+      <div class="card lBody inBody" id="ownBody"><div class="goodsTableWrap"><table class="goodsTable" id="ownTable"></table></div></div>
     </div>
-    <div class="goodsBox"><div class="goodsTableWrap"><table class="goodsTable" id="ownTable"></table></div></div>
   </div>
   <div class="itemsRow"><button class="fileBtn load" type="button" id="typesBtn" data-t="typesBtn"></button><button class="itemsMic" type="button" id="typesMic" aria-label="מיקרופון"><svg class="micSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></svg></button></div>
   <div class="fileMsg" id="typesMsg"></div>
@@ -930,7 +942,7 @@ body:not(.compactBoxes) #custHome .emptyGroup, body:not(.compactBoxes) #suppHome
 (function () {
 'use strict';
 // ================= Saved on this device =================
-const APP_VERSION = '1.1.19'; // the one place for the version; shown small at the bottom of the front page
+const APP_VERSION = '1.1.20'; // the one place for the version; shown small at the bottom of the front page
 const KEY = 'melechet-sofer-v2', OLD_KEY = 'melechet-sofer-v1';
 const DEFAULT_ITEMS = ['ציצית', 'טלית', 'תפילין', 'מזוזה', 'ספר תורה', 'בתים', 'רצועות', 'קלף'];
 const DEFAULT_TYPES = ['שכירות', 'חשמל', 'מים', 'ארנונה', 'גז', 'טלפון', 'אינטרנט', 'דלק', 'ביטוח', 'רואה חשבון', 'ציוד משרדי', 'דואר ומשלוחים', 'פרסום', 'משכורת', 'עמלות בנק'];
@@ -1015,7 +1027,7 @@ const TEXT = {
   he: {
     appName: 'מלאכת סופר', startExpenses: 'הוצאות', startIncome: 'הכנסות', startNewCard: 'כרטיס חדש', startHint: 'שם ספק / לקוח',
     enterBtn: 'ניהול כספים', bizBtn: 'ספקים', ownBtn: 'עסק', custBtn: 'לקוחות', settingsTitle: 'הגדרות', incomeList: 'רשימת הכנסות', versionWord: 'גרסה',
-    noCategory: 'ללא קטגוריה', discountLbl: 'הנחה', pricePh: 'מחיר', workItemsOut: ' · נוסף להוצאות: ', whoTitle: 'של איזה לקוח?', whoText: n => 'לא מצאתי לקוח בשם "' + n + '". זה לקוח מהרשימה, או לקוח חדש?\nלחצו על השם, או אמרו את השם, או אמרו "לקוח חדש".',
+    noCategory: 'ללא קטגוריה', discountLbl: 'הנחה', discountSaved: a => 'נרשמה הנחה: ' + a, ownBoxTitle: 'הוצאות', ownTableTitle: 'הוצאות עסק', pricePh: 'מחיר', workItemsOut: ' · נוסף להוצאות: ', whoTitle: 'של איזה לקוח?', whoText: n => 'לא מצאתי לקוח בשם "' + n + '". זה לקוח מהרשימה, או לקוח חדש?\nלחצו על השם, או אמרו את השם, או אמרו "לקוח חדש".',
     whoTextNoName: 'לא שמעתי שם של לקוח. זה לקוח מהרשימה, או לקוח חדש?\nלחצו על השם, או אמרו את השם, או אמרו "לקוח חדש".', newCustomerBtn: '+ לקוח חדש', newCustomerWords: ['לקוח חדש', 'לקוחה חדשה', 'חדש', 'חדשה'],
     newItemAsk: 'פריט חדש, להוסיף לרשימה?', yesWord: 'כן', noWord: 'לא', yesWords: ['כן', 'להוסיף', 'תוסיף', 'תוסיפי', 'בטח', 'כן להוסיף'], noWords: ['לא', 'לא להוסיף', 'לא צריך'],
     ownTitle: 'עסק - הוצאות העסק', ownHint: 'לחצו ואמרו סוג הוצאה וסכום, למשל "חשמל 450" או "דלק 200 בלי חשבונית"',
@@ -1077,7 +1089,7 @@ const TEXT = {
   en: {
     appName: 'Melechet Sofer', startExpenses: 'Expenses', startIncome: 'Income', startNewCard: 'New card', startHint: 'Supplier / customer name',
     enterBtn: 'Money management', bizBtn: 'Suppliers', ownBtn: 'Business', custBtn: 'Customers', settingsTitle: 'Settings', incomeList: 'Money in', versionWord: 'Version',
-    noCategory: 'No category', discountLbl: 'Discount', pricePh: 'Price', workItemsOut: ' · Added to spending: ', whoTitle: 'Which customer?', whoText: n => 'I found no customer called "' + n + '". Is it a customer from the list, or a new customer?\nTap the name, say the name, or say "new customer".',
+    noCategory: 'No category', discountLbl: 'Discount', discountSaved: a => 'Discount saved: ' + a, ownBoxTitle: 'Spending', ownTableTitle: 'Business spending', pricePh: 'Price', workItemsOut: ' · Added to spending: ', whoTitle: 'Which customer?', whoText: n => 'I found no customer called "' + n + '". Is it a customer from the list, or a new customer?\nTap the name, say the name, or say "new customer".',
     whoTextNoName: 'I did not hear a customer name. Is it a customer from the list, or a new customer?\nTap the name, say the name, or say "new customer".', newCustomerBtn: '+ New customer', newCustomerWords: ['new customer', 'new'],
     newItemAsk: 'New item, add it to the list?', yesWord: 'Yes', noWord: 'No', yesWords: ['yes', 'add', 'add it'], noWords: ['no', 'do not add'],
     ownTitle: 'Business - own spending', ownHint: 'Press and say a spending type and an amount, e.g. "electricity 450"',
@@ -1148,6 +1160,8 @@ function cell(text, cls) { const c = document.createElement('div'); if (cls) c.c
 // VAT inside an amount that already includes VAT: amount x pct / (100 + pct)
 function vatIn(amount, pct) { pct = num(pct); return pct > 0 ? amount * pct / (100 + pct) : 0; }
 const MONEY_KINDS = ['income', 'job', 'buy', 'pay'];
+// the discount slider goes up to the job price; with no price set, up to the spending list total
+function discMax(b) { const p = num(b.price); return p > 0 ? p : boxTotals(b).job; }
 function boxTotals(b) {
   const t = { income: 0, job: 0, buy: 0, pay: 0, vatIncome: 0, vatJob: 0, vatBuy: 0 };
   (b.entries || []).forEach(e => {
@@ -1274,6 +1288,7 @@ const askText = (m, d) => ask(m, true, d);
 let page = 'start', currentId = null, returnPage = 'cust', settingsFrom = 'start';
 let cardOpen = null; // the customer card (and a supplier card: 'in' = paid, 'out' = bought): which box is open, 'in' (הכנסות), 'out' (הוצאות) or none
 const scrolls = {};
+let ownOpen = false; // the business page: is the הוצאות box open
 let jobView = 'week', openPanel = null, bizView = 'week', suppPanelOpen = false, ownView = 'month', ownPanelOpen = false;
 const openSummaryRows = new Set(), periodFolds = new Map();
 function showPage(p) {
@@ -1294,7 +1309,7 @@ function showPage(p) {
   renderAll();
   window.scrollTo(0, p === 'app' ? 0 : (scrolls[p] || 0));
 }
-function openApp(id) { if (page !== 'app') returnPage = page === 'biz' ? 'biz' : 'cust'; if (id !== currentId) cardOpen = null; currentId = id; showPage('app'); }
+function openApp(id) { if (!navByHistory) fwdStack = []; if (page !== 'app') returnPage = page === 'biz' ? 'biz' : 'cust'; if (id !== currentId) cardOpen = null; currentId = id; showPage('app'); }
 function closeApp() { const id = currentId; showPage(returnPage); flashTile(id); }
 function renderAll() {
   if (page === 'cust') { renderTiles($('custHome'), 'customer'); renderSummaries(); renderHistory(); }
@@ -1542,7 +1557,8 @@ function renderCard() {
           <h3>${esc(t.colJob)}</h3><div class="total personal">${f2(tt.job)}</div>
         </div>
         <div class="card leftCard half"><h3>${esc(t.colLeft)}</h3><div class="total job" id="tLeftC">${f2(tt.left)}</div></div>
-        <label class="card discCard"><h3>${esc(t.discountLbl)}</h3><input type="number" class="discBox" data-f="discount" min="0" step="any" inputmode="decimal" dir="ltr" value="${num(b.discount) || ''}" placeholder="0"></label>
+        <div class="card discCard"><label class="discTop"><h3>${esc(t.discountLbl)}</h3><input type="number" class="discBox" id="discBox" data-f="discount" min="0" step="any" inputmode="decimal" dir="ltr" value="${num(b.discount) || ''}" placeholder="0"></label>
+          <input type="range" class="discRange" id="discRange" min="0" max="${Math.max(discMax(b), num(b.discount))}" step="1" value="${num(b.discount)}" ${discMax(b) > 0 ? '' : 'disabled'} aria-label="${esc(t.discountLbl)}"></div>
         <div class="card tenBar vatSmall">
           <h3><input type="number" class="pctBox" id="pctC" min="0" max="100" step="any" inputmode="decimal" value="${b.pct}"><span>%</span> <span class="vatWord">${esc(t.vatPay)}</span></h3>
           <div class="amount" id="tVatC">${f2(tt.vatCust)}</div>
@@ -1692,7 +1708,7 @@ function drawEntryTable(b, kind, table) {
   const t = T(), buy = kind === 'buy', job = kind === 'job', inc = kind === 'income', money = buy || job;
   // columns for each table, in order
   const cols = inc ? [[t.colItem, ''], [t.colAmount, 'q'], [t.colDate, '']]
-    : job ? [[t.colItem, ''], [t.colAmount, 'q'], [t.colDate, ''], [t.invoice, 'q']]
+    : job ? [[t.colQty, 'q'], [t.colItem, ''], [t.colAmount, 'q'], [t.colDate, ''], [t.invoice, 'q']]
     : buy ? [[t.colQty, 'q'], [t.colItem, ''], [t.colDate, ''], [t.colAmount, 'q'], [t.invoice, 'q']]
     : [[t.colQty, 'q'], [t.colItem, ''], [t.colDate, '']];
   const title = inc ? t.incomeList : job ? t.jobTableTitle : buy ? t.boughtTitle : t.goodsTitle;
@@ -1719,7 +1735,7 @@ function drawEntryTable(b, kind, table) {
   rows.slice().reverse().forEach(e => {
     const tr = document.createElement('tr');
     const q = document.createElement('td'); q.className = 'q'; q.textContent = e.qty || 1;
-    const it = document.createElement('td'); it.textContent = (kind === 'job' && e.qty > 1 && e.item ? e.qty + ' \u00D7 ' : '') + (e.item || e.note || '');
+    const it = document.createElement('td'); it.textContent = e.item || e.note || '';
     const d = document.createElement('td'); d.className = 'd'; putDate(d, e.day, e.date);
     const am = document.createElement('td'); am.className = 'q personal'; am.textContent = e.amount == null || e.amount === '' ? '\u2014' : '-' + f2(e.amount); // no price yet: a dash
     const inv = document.createElement('td'); inv.className = 'q';
@@ -1730,11 +1746,11 @@ function drawEntryTable(b, kind, table) {
     }
     if (inc) { am.className = 'q income'; am.textContent = '+' + f2(e.amount); if (!e.item && e.note) it.className = 'noteCell'; }
     if (inc) tr.append(it, am, d);
-    else if (job) tr.append(it, am, d, inv);
+    else if (job) tr.append(q, it, am, d, inv);
     else if (buy) tr.append(q, it, d, am, inv);
     else tr.append(q, it, d);
     const a = document.createElement('td'); a.className = 'a';
-    const edit = rowMic(rowVoiceEdit(e, job || inc ? ['item', 'amount'] : buy ? ['qty', 'item', 'amount'] : ['qty', 'item'], false, b.id), 'heard');
+    const edit = rowMic(rowVoiceEdit(e, job ? ['qty', 'item', 'amount'] : inc ? ['item', 'amount'] : buy ? ['qty', 'item', 'amount'] : ['qty', 'item'], false, b.id), 'heard');
     const del = document.createElement('button'); del.type = 'button'; del.className = 'del'; del.textContent = 'X';
     del.onclick = async () => { if (!(await askConfirm(t.delSure))) return; b.entries = b.entries.filter(x => x !== e); save(); renderCard(); };
     a.append(edit, del);
@@ -1755,7 +1771,7 @@ function drawEntryTable(b, kind, table) {
     const l = document.createElement('td'); l.textContent = t.totalLabel;
     const v = document.createElement('td'); v.className = 'q personal'; v.textContent = total;
     const rest = document.createElement('td');
-    if (job) { rest.colSpan = 3; tr.append(l, v, rest); }
+    if (job) { l.colSpan = 2; rest.colSpan = 3; tr.append(l, v, rest); }
     else { l.colSpan = 3; rest.colSpan = 2; tr.append(l, v, rest); }
     tf.appendChild(tr); table.appendChild(tf);
   }
@@ -1803,6 +1819,9 @@ function updateCardNumbers() {
   if ($('tOwedS')) $('tOwedS').textContent = f2(tt.owed);
   if ($('owedBar')) $('owedBar').style.setProperty('--paid', paidPct(tt) + '%');
   if ($('priceBar')) $('priceBar').innerHTML = priceBarHtml(tt);
+  const rg = $('discRange');
+  if (rg) { rg.max = Math.max(discMax(b), num(b.discount)); rg.disabled = !(discMax(b) > 0); if (document.activeElement !== rg) rg.value = num(b.discount); }
+  if ($('discBox') && document.activeElement !== $('discBox')) $('discBox').value = num(b.discount) || '';
   if ($('tBalance')) { $('tBalance').textContent = balanceText(b, tt); $('tBalance').className = 'total ' + (tt.balance >= 0 ? 'income' : 'personal'); }
 }
 function setHeard(text) { $('heard').textContent = text; }
@@ -1961,6 +1980,43 @@ function takeItemAt(toks, skip, fromList) {
   toks.splice(best.i, best.len);
   return { name: best.name, i: best.i };
 }
+// "מאתיים שקל חשמל, 300 שקל דלק, ארנונה 500" -> ["מאתיים שקל חשמל", "300 שקל דלק", "ארנונה 500"].
+// Commas split first; inside a part with several amounts, each amount takes the words next to it
+// (the amount before or after its item). A number right before an item is how many, not an amount. null = one amount or none.
+const CURRENCY = new Set(['שקל', 'שקלים', 'ש"ח', 'שח', '₪', 'shekel', 'shekels']);
+function splitWords(toks) {
+  const isItemStart = k => { for (let n = 2; n >= 1; n--) { const ws = toks.slice(k, k + n); if (ws.length === n && takeItemAt(ws.slice(), [])) return true; } return false; };
+  const spans = [];
+  for (let k = 0; k < toks.length;) {
+    if (!isQtyWord(toks[k]) || toks[k] === 'זוג' || toks[k] === 'זוגות') { k++; continue; }
+    let e = k; while (e + 1 < toks.length && isQtyWord(toks[e + 1])) e++;
+    const v = takeAmount(toks.slice(k, e + 1));
+    let end = e; if (end + 1 < toks.length && CURRENCY.has(toks[end + 1])) end++;
+    if (end === e && v !== null && v < MAX_QTY && e + 1 < toks.length && isItemStart(e + 1)) { k = e + 1; continue; } // "שלוש מזוזות": how many
+    spans.push({ a: k, b: end, words: [] }); k = end + 1;
+  }
+  if (spans.length < 2) return null;
+  const gap = (from, to) => toks.slice(from, to).filter(w => w !== 'ו' && w !== '|');
+  spans[0].pre = gap(0, spans[0].a);
+  for (let i = 0; i < spans.length; i++) {
+    const sp = spans[i], g = gap(sp.b + 1, i + 1 < spans.length ? spans[i + 1].a : toks.length);
+    if (i === 0) sp.words = sp.pre.slice();
+    if (i + 1 === spans.length) { sp.words = sp.words.concat(g); break; }
+    if (sp.words.length) spans[i + 1].words = g;           // "חשמל 200 דלק 300": דלק is the next one's
+    else if (g.length >= 2) { sp.words = [g[0]]; spans[i + 1].words = g.slice(1); } // "300 דלק ארנונה 500"
+    else { sp.words = g; spans[i + 1].words = []; }       // "200 חשמל 300 דלק"
+  }
+  return spans.map(sp => sp.words.join(' ') + ' ' + toks.slice(sp.a, sp.b + 1).join(' ')).map(x => x.trim());
+}
+function splitAmounts(sentence) {
+  const raw = String(sentence || '');
+  const parts = raw.split(/[,،]/).map(x => x.trim()).filter(Boolean);
+  const out = [];
+  parts.forEach(p => { const toks = normalize(p).trim().split(' ').filter(Boolean); const sp = splitWords(toks); if (sp) out.push(...sp); else out.push(p); });
+  // only when there really are several amounts (every part has one)
+  if (out.length < 2 || out.some(p => findAmount(p) === null)) return null;
+  return out;
+}
 // Like analyze, plus a quantity said right before the item, when there is another number for the amount.
 function analyzeQty(sentence, numberIsAmount) {
   const toks = normalize(sentence).trim().split(' ').filter(Boolean);
@@ -1991,7 +2047,7 @@ function analyzeToks(toks) {
   return { amount: amount, item: items.join(' + '), rest: rest };
 }
 // Items a customer gave me (not money): "קיבלתי מבתיה שש מזוזות", "נתנו לי 2 טליתות", "הביאו לי תפילין".
-const GOODS_RE = /(^|\s)(קיבלתי|קבלתי|נתקבלו|נתקבל|התקבלו|התקבל|הביאו לי|הביא לי|הביאה לי|הבאת לי|נתנו לי|נתן לי|נתנה לי|מסרו לי|מסר לי|מסרה לי)(?=\s|$)/;
+const GOODS_RE = /(^|\s)(קיבלתי|קבלתי|קיבלנו|קבלנו|נתקבלו|נתקבל|התקבלו|התקבל|הביאו לי|הביא לי|הביאה לי|הבאת לי|הביאו לנו|הביא לנו|הביאו|הביא|הביאה|נתנו לי|נתן לי|נתנה לי|נתנו לנו|נתן לנו|מסרו לי|מסר לי|מסרה לי|מסרו|מסר)(?=\s|$)/;
 const MONEY_RE = /(שקל|ש"ח|₪|כסף|תשלום|מזומן|העברה|צ'ק|שיק|אשראי)/;
 // A payment to a supplier, however the phone spells it: "שילמתי", "שלמתי", "שילמנו", "העברתי", "תשלום"...
 const PAY_RE = /(^|\s)ו?(ש[יו]?למתי|ש[יו]?למנו|שולם|העברתי|העברנו|תשלום|paid)(?=\s|$)/i;
@@ -2354,7 +2410,7 @@ function doUndo(u) {
   }
   const b = getBox(u.boxId);
   if (u.own) {
-    S.own = S.own.filter(e => e.id !== u.entryId);
+    S.own = S.own.filter(e => e.id !== u.entryId && !(u.entryIds || []).includes(e.id));
     if (u.addedType) S.expenseTypes = S.expenseTypes.filter(x => x !== u.addedType);
     save(); renderAll(); showMsg(T().undone); return;
   }
@@ -2377,17 +2433,18 @@ function doUndo(u) {
   showMsg(T().undone);
 }
 // Put an entry on a card. role says which side it belongs to; the card gets that side if it did not have it.
-function addTo(b, kind, amount, item, sentence, createdBox, qty) {
-  if (kind === 'buy' && !qty) qty = 1;
+function addTo(b, kind, amount, item, sentence, createdBox, qty, ownPrice) {
+  if ((kind === 'buy' || kind === 'job') && !qty) qty = 1;
   const t = T();
   const role = kind === 'buy' || kind === 'pay' ? 'isSupplier' : 'isCustomer';
   let roleAdded = null;
   if (!b[role]) { b[role] = true; roleAdded = role; }
   const e = newEntry(kind, amount, item, sentence, null, qty);
-  if (kind === 'buy') e.qty = qty;
+  if (kind === 'buy' || kind === 'job') e.qty = qty;
+  if (ownPrice) e.ownPrice = true; // a price that was said: a new fixed price does not change it
   b.entries.push(e);
   save(); renderAll();
-  const what = kind === 'goods' ? qty + ' \u00D7 ' + item : (kind === 'buy' && qty > 1 ? qty + ' \u00D7 ' : '') + f2(amount) + ' - ' + t.kinds[kind] + (item ? ' - ' + item : '');
+  const what = kind === 'goods' ? qty + ' \u00D7 ' + item : ((kind === 'buy' || kind === 'job') && qty > 1 ? qty + ' \u00D7 ' : '') + f2(amount) + ' - ' + t.kinds[kind] + (item ? ' - ' + item : '');
   const text = (createdBox ? t.newCardAdded + boxLabel(b) + '. ' : '') + (roleAdded ? t.alsoRole(boxLabel(b), role === 'isSupplier' ? t.supplierWord : t.customerWord) : '') + t.saved + what + ' (' + boxLabel(b) + ')';
   showMsg(text, { boxId: b.id, entryId: e.id, createdBox: !!createdBox, roleAdded: roleAdded });
 }
@@ -2400,6 +2457,13 @@ async function handleFront(sentence, mic) {
   sentence = String(sentence || '').trim();
   if (!sentence) { showMsg(t.cantHear); return; }
   if (mic === 'in' && QUOTE_RE.test(sentence)) { await setQuote(sentence); return; }
+  if (DISC_RE.test(normalize(sentence))) { // "הנחה 50 לדוד"
+    const r = await customerFor(findAmount(sentence) !== null ? analyzeQty(sentence.replace(DISC_RE, ' ')).rest : '', sentence);
+    if (!r) { showMsg(t.pickCancelled); return; }
+    setDiscount(r.box, sentence); return;
+  }
+  const parts = splitAmounts(sentence);
+  if (parts) { for (const p of parts) await handleFront(p, mic); return; }
   const verb = verbOf(sentence);
   if (verb === 'work') { await workFront(sentence); return; }
   // items: after "קיבלתי", or items with a name on the green mic ("משה שלוש מזוזות")
@@ -2423,7 +2487,8 @@ async function handleFront(sentence, mic) {
     }
   }
   const a = analyzeQty(sentence);
-  if (a.amount === null) { showMsg(t.heardWord + ' "' + sentence + '" ' + t.noAmount); return; } // an item without an amount is never money
+  const fixed = a.amount === null && a.item && mic === 'out' ? itemPrice(a.item) : null; // red mic, no price said: the fixed price
+  if (a.amount === null && fixed === null) { showMsg(t.heardWord + ' "' + sentence + '" ' + t.noAmount); return; } // an item without an amount is never money
   // Red mic (הוצאות): for now ONLY customers - job spending on a customer's card. It never opens or uses a supplier card.
   // Green mic: money in from a customer. A name that is not found is never made into a new card by itself: a list asks.
   const moneyIn = verb === 'income' || verb === 'goods' || (verb === null && mic === 'in');
@@ -2432,7 +2497,10 @@ async function handleFront(sentence, mic) {
     if (!r) { showMsg(t.pickCancelled); return; }
     let item = a.item;
     if (!item) { const left = r.byName ? withoutName(a.rest, r.box) : a.rest; if (left) item = await newItemQuestion(left); }
-    addTo(r.box, moneyIn && verb !== 'out' && verb !== 'pay' ? 'income' : 'job', a.amount, item, sentence, r.created);
+    const kindF = moneyIn && verb !== 'out' && verb !== 'pay' ? 'income' : 'job';
+    if (kindF === 'job') { const q = a.qty || 1, unit = a.amount !== null ? a.amount : fixed; addTo(r.box, 'job', unit * q, item, sentence, r.created, q, a.amount !== null); return; }
+    if (a.amount === null) { showMsg(t.heardWord + ' "' + sentence + '" ' + t.noAmount); return; }
+    addTo(r.box, kindF, a.amount, item, sentence, r.created);
     return;
   }
   // green mic with "שילמתי" / "נתתי": a payment or a purchase (supplier side, as before)
@@ -2718,7 +2786,7 @@ function itemPrice(item) { const p = (S.prices.items || {})[item] || (S.prices.s
 function repriceItem(item) {
   const p = itemPrice(item); if (p === null) return;
   active().filter(b => b.isCustomer).forEach(b => (b.entries || []).forEach(e => {
-    if (e.kind === 'job' && e.item === item) e.amount = p * (num(e.qty) || 1);
+    if (e.kind === 'job' && e.item === item && !e.ownPrice) e.amount = p * (num(e.qty) || 1);
   }));
 }
 // Items named in a work sentence, with how many ("החלפתי שתי מזוזות" -> 2 מזוזה).
@@ -2751,6 +2819,15 @@ function addWork(b, sentence) {
   save(); renderAll();
   showMsg(t.workSaved + text + (said.length ? t.workItemsOut + said.join(', ') : '') + (page !== 'app' ? ' (' + boxLabel(b) + ')' : ''), { boxId: b.id, fields: { workDone: old }, entryIds: ids });
 }
+// "50 שקל הנחה" / "הנחה של 50": the customer's discount (the הנחה box), not money in or out.
+const DISC_RE = /(^|\s)[ובל]?ה?הנחה(?=\s|$)|(^|\s)discount(?=\s|$)/i;
+function setDiscount(b, sentence) {
+  const t = T(), amount = findAmount(String(sentence).replace(DISC_RE, ' '));
+  if (amount === null) { showMsg(t.heardWord + ' "' + sentence + '" ' + t.noAmount); return; }
+  const old = b.discount;
+  b.discount = amount; save(); renderAll();
+  showMsg(t.discountSaved(f2(amount)) + (page !== 'app' ? ' (' + boxLabel(b) + ')' : ''), { boxId: b.id, fields: { discount: old } });
+}
 // The card mic and the red arrow: a field word fills that field; "קיבלתי ... 6 מזוזות" adds items;
 // otherwise an amount: job spending (a purchase on a supplier card; "שילמתי" = paid, "קיבלתי" = money in).
 async function handleCard(sentence) {
@@ -2759,6 +2836,7 @@ async function handleCard(sentence) {
   if (!b || !sentence) return;
   // "הצעת מחיר 8000" = this card's full price, not job spending
   if (QUOTE_RE.test(sentence)) { pendingField = null; setQuote(sentence, b); return; }
+  if (DISC_RE.test(normalize(sentence)) && b.isCustomer) { pendingField = null; setDiscount(b, sentence); return; }
   const verb = verbOf(sentence);
   // a work verb: the sentence is the work done, even with item names in it ("שייפתי את הבתים של התפילין")
   if (verb === 'work' && b.isCustomer) { pendingField = null; addWork(b, sentence); return; }
@@ -2771,6 +2849,9 @@ async function handleCard(sentence) {
     return;
   }
   if (pendingField) { const f = pendingField; pendingField = null; fillField(b, f, sentence); return; }
+  // several things in one sentence ("מזוזה 70, בתים 300"): each is its own line
+  const parts = splitAmounts(sentence);
+  if (parts) { for (const p of parts) await handleCard(p); return; }
   // items: after "קיבלתי", or items said with no verb on a customer card ("תפילין ושלוש מזוזות")
   if (verb === 'goods' || (verb === null && b.isCustomer)) {
     const g = itemsOnly(sentence) || (verb === 'goods' ? goodsList(sentence, true) : null);
@@ -2779,7 +2860,9 @@ async function handleCard(sentence) {
     if (u) { const item = await newItemQuestion(u.item); if (getBox(b.id)) addGoods(b, { list: [{ qty: u.qty, item: item }], rest: '' }, sentence, false); return; }
   }
   const a = analyzeQty(sentence);
-  if (a.amount === null) { setHeard(t.heardWord + ' "' + sentence + '" ' + t.noAmount); return; } // an item without an amount is never money
+  // spending with no price said: the item's fixed price from רשימת פריטים
+  const fixed = a.amount === null && a.item && verb !== 'income' && verb !== 'goods' && b.isCustomer ? itemPrice(a.item) : null;
+  if (a.amount === null && fixed === null) { setHeard(t.heardWord + ' "' + sentence + '" ' + t.noAmount); return; } // an item without an amount is never money
   let kind;
   if (verb === 'income' || verb === 'goods') kind = 'income'; // "נכנס 1000", "קיבלתי 500": money in (a supplier card becomes a customer too)
   else if (verb === 'pay') kind = b.isSupplier ? 'pay' : 'job';
@@ -2790,6 +2873,9 @@ async function handleCard(sentence) {
   // an item that is not on the list: one question, "פריט חדש, להוסיף לרשימה?"
   const item = a.item || (a.rest ? await newItemQuestion(a.rest) : '');
   if (!getBox(b.id)) return;
+  // spending: the price said (or the fixed price) for one, times how many
+  if (kind === 'job') { const q = a.qty || 1, unit = a.amount !== null ? a.amount : fixed; addTo(b, 'job', unit * q, item, sentence, false, q, a.amount !== null); return; }
+  if (a.amount === null) { setHeard(t.heardWord + ' "' + sentence + '" ' + t.noAmount); return; }
   addTo(b, kind, a.amount, item, sentence, false, kind === 'buy' ? a.qty : undefined);
 }
 async function addMoney(kind) {
@@ -2817,16 +2903,24 @@ function ownTotals() {
   (S.own || []).forEach(e => { t.sum += num(e.amount); if (e.invoice) t.vat += vatIn(num(e.amount), S.ownPct); });
   return t;
 }
-function handleOwn(sentence) {
+function handleOwn(sentence, quiet) {
   const t = T();
   sentence = String(sentence || '').trim();
   if (!sentence) { showMsg(t.cantHear); return; }
+  if (!quiet) {
+    const parts = splitAmounts(sentence);
+    if (parts) {
+      const got = parts.map(p => handleOwn(p, true)).filter(Boolean);
+      if (got.length) showMsg(t.saved + got.map(e => f2(e.amount) + ' - ' + (e.type || e.detail || catName(e))).join(', '), { own: true, entryIds: got.map(e => e.id) });
+      return;
+    }
+  }
   // עסק is for the business's own things only: nothing here goes to a customer or a supplier card.
   const noInvoice = /(בלי|ללא|אין)\s+חשבונית/.test(sentence);
   const clean = sentence.replace(/(בלי|ללא|אין|עם)\s+חשבונית( מס)?/g, ' ');
   const toks = normalize(clean).trim().split(' ').filter(Boolean);
   const amount = takeAmount(toks);
-  if (amount === null) { showMsg(t.heardWord + ' "' + sentence + '" ' + t.noAmount); return; }
+  if (amount === null) { if (!quiet) showMsg(t.heardWord + ' "' + sentence + '" ' + t.noAmount); return null; }
   const found = takeItemAt(toks, [], S.expenseTypes);
   const rest = toks.filter(w => !FILLER.has(w) && numWord(w) === null && !['הוצאה', 'הוצאת', 'עסק', 'שילמתי', 'תשלום'].includes(w)).join(' ').trim();
   // The category (expense type) is optional and never asked: one from the list, or none ("ללא קטגוריה" in the summary).
@@ -2837,6 +2931,7 @@ function handleOwn(sentence) {
   if (rest) e.detail = rest;
   S.own.push(e);
   save(); renderAll();
+  if (quiet) return e;
   showMsg(t.saved + f2(amount) + ' - ' + (type || e.detail || catName(e)) + (type && e.detail ? ' (' + e.detail + ')' : ''), { own: true, entryId: e.id, addedType: addedType });
 }
 // The category to show: the expense type, or "ללא קטגוריה" (old lines saved as "כללי" have none either).
@@ -2849,14 +2944,24 @@ function renderOwnNumbers() {
 function renderOwn() {
   const t = T();
   if (document.activeElement !== $('ownPct')) $('ownPct').value = S.ownPct;
-  $('ownAdd').title = t.ownAddPrompt;
   renderOwnNumbers();
+  $('ownCards').classList.toggle('hasOpen', ownOpen);
+  $('ownSpendCard').classList.toggle('open', ownOpen); $('ownSpendCard').classList.toggle('lTop', ownOpen);
+  $('ownSpendCard').setAttribute('aria-expanded', ownOpen);
   // table: type, date, amount, tax invoice, then edit and delete
   const table = $('ownTable');
   table.innerHTML = '';
   const tr0 = document.createElement('tr');
-  [[t.colType, ''], [t.colDate, ''], [t.colAmount, 'q'], [t.invoice, 'q'], ['', '']].forEach(([h, c]) => { const th = document.createElement('th'); th.textContent = h; if (c) th.className = c; tr0.appendChild(th); });
-  const thead = document.createElement('thead'); thead.appendChild(tr0); table.appendChild(thead);
+  [[t.colType, ''], [t.colDate, ''], [t.colAmount, 'q'], [t.invoice, 'q']].forEach(([h, c]) => { const th = document.createElement('th'); th.textContent = h; if (c) th.className = c; tr0.appendChild(th); });
+  // the + in the last column, like the other tables; "הוצאות עסק" on its own line on top
+  const pth = document.createElement('th'); pth.className = 'tt';
+  const pw = document.createElement('span'); pw.className = 'thTitle';
+  const plus = document.createElement('button'); plus.type = 'button'; plus.textContent = '+'; plus.title = t.ownAddPrompt; plus.setAttribute('aria-label', t.ownAddPrompt);
+  plus.onclick = async () => { const a = await askText(T().ownAddPrompt, ''); if (a && a.trim()) handleOwn(a); };
+  pw.appendChild(plus); pth.appendChild(pw); tr0.appendChild(pth);
+  const top = document.createElement('tr'); top.className = 'titleRow';
+  const tth = document.createElement('th'); tth.colSpan = 5; tth.className = 'tblTitle'; tth.textContent = t.ownTableTitle; top.appendChild(tth);
+  const thead = document.createElement('thead'); thead.append(top, tr0); table.appendChild(thead);
   const body = document.createElement('tbody'); table.appendChild(body);
   if (!S.own.length) { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 5; td.className = 'emptyCell'; td.textContent = t.ownEmpty; tr.appendChild(td); body.appendChild(tr); }
   S.own.slice().sort((a, b) => (b.day || '').localeCompare(a.day || '')).forEach(e => {
@@ -2953,7 +3058,7 @@ function renderOwnSummary() {
   });
 }
 $('ownMic').onclick = () => startVoice($('ownMic'), $('ownMsg'), handleOwn);
-$('ownAdd').onclick = async () => { const a = await askText(T().ownAddPrompt, ''); if (a && a.trim()) handleOwn(a); };
+
 
 // ================= The name box (type, say, or pick a saved name) =================
 let nameResolve = null;
@@ -3316,10 +3421,36 @@ $('startPurple').onclick = async () => {
 $('micBtn').onclick = () => startVoice($('micBtn'), $('heard'), handleCard, { emailSwitch: true, holdIf: text => { const fl = fieldOf(text); return !!fl && !fl.value; } });
 
 // ================= Buttons =================
-$('enterBtn').onclick = () => showPage('cust'); // ניהול כספים is the customers page
-$('bizBtn').onclick = () => showPage('biz');
-$('ownBtn').onclick = () => showPage('own');
-$('toFront').onclick = () => {
+$('enterBtn').onclick = () => { fwdStack = []; showPage('cust'); }; // ניהול כספים is the customers page
+$('bizBtn').onclick = () => { fwdStack = []; showPage('biz'); };
+$('ownBtn').onclick = () => { fwdStack = []; showPage('own'); };
+// Going back from a page: what was opened on it is closed the next time.
+function closeOpened(p) {
+  if (p === 'app') cardOpen = null;
+  if (p === 'cust') { openPanel = null; openSummaryRows.clear(); periodFolds.clear(); }
+  if (p === 'biz') { suppPanelOpen = false; openSummaryRows.clear(); periodFolds.clear(); }
+  if (p === 'own') { ownPanelOpen = false; ownOpen = false; openSummaryRows.clear(); periodFolds.clear(); }
+  if (typeof applyPanels === 'function') applyPanels();
+}
+// Swipe: back, and forward again to where I was.
+let fwdStack = [], navByHistory = false;
+function goBack() {
+  if (page === 'start') return;
+  const from = { page: page, id: currentId };
+  closeOpened(page);
+  navByHistory = true; $('toFront').onclick(true); navByHistory = false;
+  fwdStack.push(from);
+}
+function goForward() {
+  const to = fwdStack.pop(); if (!to) return;
+  navByHistory = true;
+  if (to.page === 'app' && getBox(to.id)) openApp(to.id);
+  else if (to.page === 'settings') { settingsFrom = page; settingsCard = currentId; showPage('settings'); }
+  else if (to.page !== 'app') showPage(to.page);
+  navByHistory = false;
+}
+$('toFront').onclick = fromSwipe => {
+  if (fromSwipe !== true) { const from = { page: page, id: currentId }; closeOpened(page); fwdStack = [from]; } // the back button: forward can come back here
   if (page === 'app') { closeApp(); return; }
   if (page === 'settings') { if (settingsFrom === 'app' && getBox(settingsCard)) { currentId = settingsCard; showPage('app'); } else showPage(settingsFrom === 'app' ? returnPage : settingsFrom); if (page === 'start') $('startMsg').textContent = T().startHint; return; }
   if (page === 'biz' || page === 'own') { showPage('cust'); return; }
@@ -3327,8 +3458,26 @@ $('toFront').onclick = () => {
 };
 // הגדרות: the button on the left of the clock, or the clock itself
 let settingsCard = null;
-const openSettings = () => { if (page === 'settings') { $('toFront').onclick(); return; } /* pressed again: back */ settingsFrom = page; settingsCard = currentId; showPage('settings'); };
+const openSettings = () => { if (page === 'settings') { $('toFront').onclick(); return; } /* pressed again: back */ fwdStack = []; settingsFrom = page; settingsCard = currentId; showPage('settings'); };
 $('setBtn').onclick = openSettings;
+// a swipe across the page (not on a slider, a box being typed in, or a table that scrolls sideways):
+// finger right-to-left = back, left-to-right = forward
+let sw = null;
+document.addEventListener('touchstart', e => {
+  if (e.touches.length !== 1 || document.querySelector('.overlay.show')) { sw = null; return; }
+  const tg = e.target;
+  if (tg.closest('input[type=range], input, textarea, select')) { sw = null; return; }
+  for (let el = tg; el && el !== document.body; el = el.parentElement) if (el.scrollWidth > el.clientWidth + 4 && getComputedStyle(el).overflowX !== 'visible') { sw = null; return; }
+  sw = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
+}, { passive: true });
+document.addEventListener('touchend', e => {
+  if (!sw) return;
+  const c = e.changedTouches[0], dx = c.clientX - sw.x, dy = c.clientY - sw.y, dt = Date.now() - sw.t;
+  sw = null;
+  if (Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx) * 0.6 || dt > 700) return;
+  const back = S.lang === 'en' ? dx > 0 : dx < 0;
+  if (back) goBack(); else goForward();
+}, { passive: true });
 $('tbClock').onclick = openSettings;
 // tap the card's name to change it (no pencil)
 $('pageTitle').onclick = () => renameBox(currentId);
@@ -3369,6 +3518,7 @@ document.addEventListener('click', e => {
   else if (act === 'jobView') { jobView = el.dataset.v; renderSummaries(); applyPanels(); }
   else if (act === 'bizView') { bizView = el.dataset.v; renderBiz(); applyPanels(); }
   else if (act === 'cardOpen') { cardOpen = cardOpen === el.dataset.v ? null : el.dataset.v; renderCard(); }
+  else if (act === 'ownOpen') { ownOpen = !ownOpen; renderOwn(); }
   else if (act === 'add') addMoney(el.dataset.k);
   else if (act === 'addGoods') addGoodsTyped();
   else if (act === 'finish') finishJob();
@@ -3381,7 +3531,7 @@ document.addEventListener('click', e => {
   }
 });
 document.addEventListener('keydown', e => {
-  if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset && e.target.dataset.act === 'cardOpen') { e.preventDefault(); e.target.click(); }
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset && (e.target.dataset.act === 'cardOpen' || e.target.dataset.act === 'ownOpen')) { e.preventDefault(); e.target.click(); }
 });
 document.addEventListener('input', e => {
   if (e.target.id === 'ownPct') {
@@ -3398,6 +3548,7 @@ document.addEventListener('input', e => {
     document.querySelectorAll('.pctBox').forEach(x => { if (x !== e.target) x.value = v; });
     updateCardNumbers(); return;
   }
+  if (e.target.id === 'discRange') { b.discount = num(e.target.value); save(); updateCardNumbers(); return; } // the slider and the box stay the same
   const f = e.target.dataset && e.target.dataset.f;
   if (f === 'workDone') fitWorkBox(e.target);
   if (f) { b[f] = f === 'price' || f === 'discount' ? num(e.target.value) : e.target.value; save(); if (f === 'price' || f === 'discount' || f === 'name') updateCardNumbers(); }
