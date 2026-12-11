@@ -46,7 +46,7 @@ h1 { text-align: center; font-size: 20px; margin: 2px 0 8px 0; }
 .personalBtn { width: 180px; max-width: 54vw; margin-top: -10px; padding: 9px 12px; font-size: 18px; font-weight: bold; border: none; border-radius: 22px; background: #2a6df4; color: white; cursor: pointer; }
 .homeMicMsg { font-size: 15px; color: #333; min-height: 20px; text-align: center; }
 #startMsgLine { max-width: 90vw; direction: rtl; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; }
-#startMsg { white-space: pre-line; }
+#startMsg, #heard { white-space: pre-line; }
 .undoBtn { padding: 3px 12px; font-size: 14px; border: none; border-radius: 6px; background: #666; color: white; cursor: pointer; }
 
 /* ===== Money management page with the small boxes ===== */
@@ -1091,7 +1091,7 @@ body:not(.compactBoxes) #custHome .emptyGroup, body:not(.compactBoxes) #suppHome
 (function () {
 'use strict';
 // ================= Saved on this device =================
-const APP_VERSION = '1.1.39'; // the one place for the version; shown small at the bottom of the front page
+const APP_VERSION = '1.1.40'; // the one place for the version; shown small at the bottom of the front page
 const KEY = 'melechet-sofer-v2', OLD_KEY = 'melechet-sofer-v1';
 const DEFAULT_ITEMS = ['ציצית', 'טלית', 'תפילין', 'מזוזה', 'ספר תורה', 'בתים', 'רצועות', 'קלף'];
 const DEFAULT_TYPES = ['שכירות', 'חשמל', 'מים', 'ארנונה', 'גז', 'טלפון', 'אינטרנט', 'דלק', 'ביטוח', 'רואה חשבון', 'ציוד משרדי', 'דואר ומשלוחים', 'פרסום', 'משכורת', 'עמלות בנק'];
@@ -3461,7 +3461,13 @@ async function handleCard(sentence, opts) {
   // several things in one sentence ("מזוזה 70, בתים 300"): each is its own line
   const parts = splitAmounts(sentence);
   // "מזוזה 70, בתים 300": each number that is not a count before its item is that line's money
-  if (parts) { for (const p of parts) await handleCard(p, { money: analyzeQty(p).amount !== null }); return; }
+  // every saved line is shown together under the mic (not only the last one), with one undo for all
+  if (parts) {
+    const outer = frontCtx, ctx = frontCtx = { box: null, verb: null, saved: [] };
+    try { for (const p of parts) await handleCard(p, { money: analyzeQty(p).amount !== null }); } finally { frontCtx = outer; }
+    if (ctx.saved.length > 1) showMsg(ctx.saved.map(x => x.text).join('\n'), { list: ctx.saved.map(x => x.undo) });
+    return;
+  }
   // a supplier's card: what is said there is what I bought from them (מה קניתי), or a payment to them - never a sale
   const supOnly = b.isSupplier && !b.isCustomer;
   const ph = cardPhrase(sentence, b);
@@ -4110,12 +4116,22 @@ function closeOpened(p) {
   if (p === 'own') { ownPanelOpen = false; ownOpen = false; openSummaryRows.clear(); periodFolds.clear(); }
   if (typeof applyPanels === 'function') applyPanels();
 }
+// Back with something open on the page (a card's הכנסות/הוצאות tab, a summary panel): Back closes only that, and
+// the page stays. The next Back leaves the page. Returns true when it closed something.
+function closeOpenPart() {
+  if (page === 'app' && cardOpen) { cardOpen = null; renderAll(); return true; }
+  if (page === 'cust' && openPanel !== null) { closeOpened('cust'); renderAll(); return true; }
+  if (page === 'biz' && suppPanelOpen) { closeOpened('biz'); renderAll(); return true; }
+  if (page === 'own' && (ownPanelOpen || ownOpen)) { closeOpened('own'); renderAll(); return true; }
+  return false;
+}
 // Swipe: back, and forward again to where I was.
 let fwdStack = [], navByHistory = false;
 // Pages in a row: front -> לקוחות -> ספקים -> עסק. On a card: back = its list, forward = the next card.
 const PAGE_ROW = ['start', 'cust', 'biz', 'own'];
 function goBack() {
   if (page === 'start') return;
+  if (closeOpenPart()) return;
   closeOpened(page);
   if (page === 'app') { closeApp(); return; }
   if (page === 'settings') { $('toFront').onclick(true); return; }
@@ -4138,6 +4154,7 @@ function goForward() {
   showPage(PAGE_ROW[i + 1]);
 }
 $('toFront').onclick = fromSwipe => {
+  if (fromSwipe !== true && closeOpenPart()) return; // an open tab / panel closes first
   if (fromSwipe !== true) { const from = { page: page, id: currentId }; closeOpened(page); fwdStack = [from]; } // the back button: forward can come back here
   if (page === 'app') { closeApp(); return; }
   if (page === 'settings') { if (settingsFrom === 'app' && getBox(settingsCard)) { currentId = settingsCard; showPage('app'); } else showPage(settingsFrom === 'app' ? returnPage : settingsFrom); if (page === 'start') $('startMsg').textContent = T().startHint; return; }
