@@ -388,7 +388,7 @@ h1 { font-family: var(--head); font-size: 28px; font-weight: 700; margin: 4px 0 
 /* Start page top bar: בס"ד on the right, today's date in the middle, a live clock on the left */
 .startTopBar { position: absolute; top: 0; left: 0; right: 0; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; padding: 8px 4px; border-bottom: 1px solid var(--line); color: var(--ink); }
 .tbBsd { justify-self: start; font-size: 15px; font-weight: 700; }
-.tbDate { display: flex; flex-direction: column; align-items: center; font-size: 14px; line-height: 1.3; }
+.tbDate { display: flex; flex-direction: column; align-items: center; font-size: 14px; line-height: 1.3; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 #tbHeb { color: var(--ink); font-weight: 700; }
 #tbGreg { color: var(--muted); }
 .tbClock { justify-self: end; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -869,7 +869,7 @@ body:not(.compactBoxes) #custHome .emptyGroup, body:not(.compactBoxes) #suppHome
 <!-- ===== Top bar, on every page: back + בס"ד | date | clock + settings (settings on the left of the clock) ===== -->
 <div class="startTopBar" id="topBar" dir="rtl">
   <span class="tbRight"><button id="toFront" type="button" aria-label="חזרה"><span class="tbArrow" aria-hidden="true">&#x21A9;</span><span class="tbBsdIn">בס"ד</span></button><span class="tbBsd" id="tbBsd">בס"ד</span></span>
-  <span class="tbDate"><span id="tbHeb"></span><span id="tbGreg"></span></span>
+  <span class="tbDate" id="tbDate" role="button" tabindex="0" aria-label="למסך הראשי"><span id="tbHeb"></span><span id="tbGreg"></span></span>
   <span class="tbLeft"><button class="tbClock" id="tbClock" type="button" dir="ltr" aria-label="הגדרות"></button><button class="setBtn" id="setBtn" type="button" aria-label="הגדרות" title="הגדרות"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></span>
 </div>
 
@@ -1092,7 +1092,7 @@ body:not(.compactBoxes) #custHome .emptyGroup, body:not(.compactBoxes) #suppHome
 (function () {
 'use strict';
 // ================= Saved on this device =================
-const APP_VERSION = '1.1.42'; // the one place for the version; shown small at the bottom of the front page
+const APP_VERSION = '1.1.43'; // the one place for the version; shown small at the bottom of the front page
 const KEY = 'melechet-sofer-v2', OLD_KEY = 'melechet-sofer-v1';
 const DEFAULT_ITEMS = ['ציצית', 'טלית', 'תפילין', 'מזוזה', 'ספר תורה', 'בתים', 'רצועות', 'קלף'];
 const DEFAULT_TYPES = ['שכירות', 'חשמל', 'מים', 'ארנונה', 'גז', 'טלפון', 'אינטרנט', 'דלק', 'ביטוח', 'רואה חשבון', 'ציוד משרדי', 'דואר ומשלוחים', 'פרסום', 'משכורת', 'עמלות בנק'];
@@ -4225,6 +4225,16 @@ document.addEventListener('touchend', e => {
   if (back) goBack(); else goForward();
 }, { passive: true });
 $('tbClock').onclick = openSettings;
+// the date in the top bar: straight to the front page, from any page (what was open on the page is closed)
+function goHome() {
+  if (page === 'start') return;
+  document.querySelectorAll('.overlay.show').forEach(ov => { const c = ov.querySelector('.cancelBtn'); if (c) c.click(); else ov.classList.remove('show'); });
+  if (listening) listening.stop();
+  closeOpened(page); fwdStack = [];
+  showPage('start'); $('startMsg').textContent = T().startHint;
+}
+$('tbDate').onclick = goHome;
+$('tbDate').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goHome(); } };
 // tap the card's name to change it (no pencil)
 $('pageTitle').onclick = () => renameBox(currentId);
 // A tap outside a window closes it, like its סגירה / ביטול button (a window with no such button stays: it needs an answer).
