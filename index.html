@@ -993,6 +993,7 @@ body:not(.compactBoxes) #custHome .emptyGroup, body:not(.compactBoxes) #suppHome
       <button class="fileBtn" type="button" id="saveFileBtn" data-t="saveFile"></button>
       <button class="fileBtn load" type="button" id="loadFileBtn" data-t="loadFile"></button>
       <input type="file" id="fileInput" accept=".json,application/json" hidden>
+      <button class="fileBtn" type="button" id="updateBtn" data-t="updateBtn" style="display:none"></button>
     </div>
     <div class="fileMsg" id="fileMsg"></div>
   </div>
@@ -1045,7 +1046,7 @@ body:not(.compactBoxes) #custHome .emptyGroup, body:not(.compactBoxes) #suppHome
 <!-- question box -->
 <div class="overlay" id="askOverlay">
   <div class="nameDialog">
-    <p id="askText"></p>
+    <p id="askText" style="white-space:pre-line"></p>
     <input type="text" id="askInput">
     <div class="dialogButtons"><button class="okBtn" id="askOk" type="button"></button><button class="cancelBtn" id="askCancel" type="button"></button></div>
   </div>
@@ -1091,7 +1092,7 @@ body:not(.compactBoxes) #custHome .emptyGroup, body:not(.compactBoxes) #suppHome
 (function () {
 'use strict';
 // ================= Saved on this device =================
-const APP_VERSION = '1.1.40'; // the one place for the version; shown small at the bottom of the front page
+const APP_VERSION = '1.1.41'; // the one place for the version; shown small at the bottom of the front page
 const KEY = 'melechet-sofer-v2', OLD_KEY = 'melechet-sofer-v1';
 const DEFAULT_ITEMS = ['ציצית', 'טלית', 'תפילין', 'מזוזה', 'ספר תורה', 'בתים', 'רצועות', 'קלף'];
 const DEFAULT_TYPES = ['שכירות', 'חשמל', 'מים', 'ארנונה', 'גז', 'טלפון', 'אינטרנט', 'דלק', 'ביטוח', 'רואה חשבון', 'ציוד משרדי', 'דואר ומשלוחים', 'פרסום', 'משכורת', 'עמלות בנק'];
@@ -1177,6 +1178,8 @@ const TEXT = {
   he: {
     appName: 'מלאכת סופר', startExpenses: 'הוצאות', startIncome: 'הכנסות', startNewCard: 'כרטיס / כרטיס חדש', readyMsgLbl: 'הודעת "העבודה מוכנה" ללקוח (וואטסאפ)', readyMsgPh: 'שלום {שם}, העבודה מוכנה. אפשר לבוא לאסוף.', readyMsgHint: 'כותבים פעם אחת. {שם} מתחלף בשם הלקוח. {סכום} (לא חובה) מתחלף בסכום שנשאר לתשלום; בלי {סכום} אין סכום בהודעה. ההודעה הזאת נפרדת מההודעה ללקוחות חייבים.', readyAsk: n => 'לשלוח ל' + n + ' הודעת "העבודה מוכנה" בוואטסאפ?', readySend: 'כן, לשלוח', readySkip: 'לא', readyNoPhone: n => 'אין טלפון ל' + n + '. ההודעה לא נשלחה.', readyDefault: 'שלום {שם}, העבודה מוכנה. אפשר לבוא לאסוף.', cardPickNew: 'כרטיס חדש', cardWhich: 'איזה כרטיס?', noAppFor: 'לא נמצאה בטלפון אפליקציה שפותחת את זה.', onlyInApp: 'אנשי קשר והשיחה האחרונה עובדים רק באפליקציה לאנדרואיד.', noLastCall: 'לא נמצאה שיחה אחרונה.', noCallPerm: 'אין הרשאה לרשימת השיחות.', noContactPerm: 'אין הרשאה לאנשי הקשר.', contactNotFound: n => 'לא מצאתי באנשי הקשר את ' + n + '.', contactWhich: 'איזה איש קשר?', sayNameToo: 'אמרו גם את השם, למשל: השיחה האחרונה משה כהן.', cardFromCall: (n, p) => 'נפתח כרטיס ל' + n + ' עם הטלפון ' + p, phoneAddedTo: n => 'הטלפון נוסף לכרטיס של ' + n, cardOrNewText: 'אמרו שם, או לחצו \"חדש\" והקלידו. שם שיש לו כרטיס פותח אותו, שם חדש פותח כרטיס חדש. באפליקציה אפשר גם: \"השיחה האחרונה משה כהן\" או \"מאנשי קשר דני רופ\".', startHint: 'שם ספק / לקוח',
     enterBtn: 'ניהול כספים', bizBtn: 'ספקים', ownBtn: 'עסק', custBtn: 'לקוחות', settingsTitle: 'הגדרות', incomeList: 'רשימת הכנסות', versionWord: 'גרסה',
+    updateBtn: 'עדכון', updChecking: 'בודק אם יש גרסה חדשה...', updLatest: v => 'האפליקציה מעודכנת (גרסה ' + v + ').', updFound: (cur, nw) => 'יש גרסה חדשה: ' + nw + '\nהגרסה שלך: ' + cur + '\n\nכל הנתונים נשמרים. לעדכן עכשיו?', updNoNet: 'לא הצלחתי לבדוק. בדקו שיש אינטרנט ונסו שוב.', updAllow: 'בפעם הראשונה צריך לאשר לאפליקציה להתקין עדכונים.\n\nלחצו "אישור". במסך שייפתח הפעילו את "אפשר ממקור זה", ואז לחצו על חץ אחורה כדי לחזור לכאן.', updNotAllowed: 'האישור לא ניתן, ולכן אי אפשר לעדכן. לחצו שוב על "עדכון" כדי לנסות.', updDownloading: n => 'מוריד את הגרסה החדשה... ' + n + '%', updInstall: 'בחלון שנפתח לחצו "עדכן". האפליקציה תיפתח מחדש עם כל הנתונים.', updFailed: 'ההורדה לא הצליחה. בדקו שיש אינטרנט ונסו שוב.',
+    voiceNoNet: 'אין חיבור לאינטרנט. זיהוי הדיבור צריך אינטרנט.', voiceFailed: n => 'זיהוי הדיבור של הטלפון לא הצליח (שגיאה ' + n + '). בדקו שאפליקציית Google מותקנת ומעודכנת.', phoneWordsHint: 'אפשר גם: "השיחה האחרונה משה כהן" או "מאנשי קשר דני רופ".',
     noCategory: 'ללא קטגוריה', noPrice: 'בלי מחיר (אפשר להוסיף אחר כך)', discountLbl: 'הנחה', discountSaved: a => 'נרשמה הנחה: ' + a, ownBoxTitle: 'הוצאות', ownTableTitle: 'הוצאות עסק', pricePh: 'מחיר', workItemsOut: ' · נוסף להוצאות: ', whoTitle: 'של איזה לקוח?', whoText: n => 'לא מצאתי לקוח בשם "' + n + '". זה לקוח מהרשימה, או לקוח חדש?\nלחצו על השם, או אמרו את השם, או אמרו "לקוח חדש".',
     whoTextNoName: 'לא שמעתי שם של לקוח. זה לקוח מהרשימה, או לקוח חדש?\nלחצו על השם, או אמרו את השם, או אמרו "לקוח חדש".', newCustomerBtn: '+ לקוח חדש', newCustomerWords: ['לקוח חדש', 'לקוחה חדשה', 'חדש', 'חדשה'],
     whatForTitle: n => 'על מה ה-' + n + ' שקל?', whatForText: 'אמרו על מה (המיקרופון פתוח), לחצו על אחד מהרשימה, או ביטול.', newItemAsk: 'פריט חדש, להוסיף לרשימה?', newItemSayAgain: 'אפשר גם להגיד שוב את המילה הנכונה, או "ביטול".', cancelWords: ['ביטול', 'בטל', 'תבטל', 'תבטלי', 'לבטל', 'בטלי'], yesWord: 'כן', noWord: 'לא', yesWords: ['כן', 'להוסיף', 'תוסיף', 'תוסיפי', 'בטח', 'כן להוסיף'], noWords: ['לא', 'לא להוסיף', 'לא צריך'],
@@ -1241,6 +1244,8 @@ const TEXT = {
   en: {
     appName: 'Melechet Sofer', startExpenses: 'Expenses', startIncome: 'Income', startNewCard: 'Card / new card', readyMsgLbl: '"Job ready" message to the customer (WhatsApp)', readyMsgPh: 'Hi {name}, your job is ready to pick up.', readyMsgHint: 'Write it once. {name} becomes the customer\'s name. {amount} (optional) becomes what is still due; without {amount} there is no amount. This message is separate from the one to customers who owe.', readyAsk: n => 'Send ' + n + ' a "job ready" WhatsApp message?', readySend: 'Yes, send', readySkip: 'No', readyNoPhone: n => 'No phone for ' + n + '. The message was not sent.', readyDefault: 'Hi {name}, your job is ready to pick up.', cardPickNew: 'New card', cardWhich: 'Which card?', noAppFor: 'No app on the phone can open this.', onlyInApp: 'Contacts and the last call work only in the Android app.', noLastCall: 'No last call found.', noCallPerm: 'No permission for the call log.', noContactPerm: 'No permission for contacts.', contactNotFound: n => n + ' was not found in contacts.', contactWhich: 'Which contact?', sayNameToo: 'Say the name too, e.g.: last call Moshe Cohen.', cardFromCall: (n, p) => 'New card for ' + n + ' with phone ' + p, phoneAddedTo: n => 'Phone added to ' + n + '\'s card', cardOrNewText: 'Say a name, or tap "New" and type it. A name that has a card opens it; a new name makes a new card.', startHint: 'Supplier / customer name',
     enterBtn: 'Money management', bizBtn: 'Suppliers', ownBtn: 'Business', custBtn: 'Customers', settingsTitle: 'Settings', incomeList: 'Money in', versionWord: 'Version',
+    updateBtn: 'Update', updChecking: 'Checking for a newer version...', updLatest: v => 'The app is up to date (version ' + v + ').', updFound: (cur, nw) => 'There is a newer version: ' + nw + '\nYour version: ' + cur + '\n\nAll your data is kept. Update now?', updNoNet: 'Could not check. Make sure there is internet and try again.', updAllow: 'The first time, the app must be allowed to install updates.\n\nPress "OK". On the page that opens turn on "Allow from this source", then press Back to return here.', updNotAllowed: 'It was not allowed, so the app cannot update. Press "Update" again to retry.', updDownloading: n => 'Downloading the new version... ' + n + '%', updInstall: 'Press "Update" in the window that opened. The app opens again with all your data.', updFailed: 'The download failed. Make sure there is internet and try again.',
+    voiceNoNet: 'No internet. Speech recognition needs internet.', voiceFailed: n => 'The phone speech recognition failed (error ' + n + '). Check that the Google app is installed and up to date.', phoneWordsHint: 'Also: "last call Moshe Cohen" or "from contacts Danny Rop".',
     noCategory: 'No category', noPrice: 'no price (add it later)', discountLbl: 'Discount', discountSaved: a => 'Discount saved: ' + a, ownBoxTitle: 'Spending', ownTableTitle: 'Business spending', pricePh: 'Price', workItemsOut: ' · Added to spending: ', whoTitle: 'Which customer?', whoText: n => 'I found no customer called "' + n + '". Is it a customer from the list, or a new customer?\nTap the name, say the name, or say "new customer".',
     whoTextNoName: 'I did not hear a customer name. Is it a customer from the list, or a new customer?\nTap the name, say the name, or say "new customer".', newCustomerBtn: '+ New customer', newCustomerWords: ['new customer', 'new'],
     whatForTitle: n => 'What were the ' + n + ' for?', whatForText: 'Say what it was for (the mic is on), tap one from the list, or Cancel.', newItemAsk: 'New item, add it to the list?', newItemSayAgain: 'You can also say the right word again, or "cancel".', cancelWords: ['cancel', 'stop'], yesWord: 'Yes', noWord: 'No', yesWords: ['yes', 'add', 'add it'], noWords: ['no', 'do not add'],
@@ -3779,6 +3784,7 @@ $('nameMic').onclick = () => startVoice($('nameMic'), $('nameMicMsg'), text => {
 const NATIVE = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
 const nativePlugin = name => { try { return NATIVE && window.Capacitor.registerPlugin ? window.Capacitor.registerPlugin(name) : null; } catch (e) { return null; } };
 const NativeVoice = nativePlugin('GoogleVoice'); // the phone's own Google speech-to-text (Hebrew), turned into text; the app's rules do the rest
+const NativeUpdate = nativePlugin('AppUpdate'); // "עדכון" in the settings: a newer APK from the app's GitHub site
 const NativePhone = nativePlugin('PhoneData'); // call log, contacts, and opening WhatsApp / email on the phone
 const NativeFiles = nativePlugin('Filesystem');
 const NativeShare = nativePlugin('Share');
@@ -3873,9 +3879,11 @@ function snapAppWords(text) {
 async function nativeVoice(btn, msgEl, onText, opts) {
   const t = T(), front = msgEl === $('startMsg');
   const say = s => { if (front) showMsg(s); else msgEl.textContent = s; };
-  let stopped = false, blocked = false;
+  let stopped = false, blocked = false, dropped = false, errCode = 0, closed = false;
   const listenOnce = async (lang, heard) => {
-    listening = { stop: () => { stopped = true; NativeVoice.stop().catch(() => {}); } };
+    // btn: pressing another mic drops this one and starts that one (it must never just close it)
+    const me = { btn: btn, stop: () => { stopped = true; NativeVoice.stop().catch(() => {}); }, set dropped(v) { dropped = !!v; } };
+    listening = me;
     btn.classList.add('listening');
     let sub = null;
     try {
@@ -3884,17 +3892,20 @@ async function nativeVoice(btn, msgEl, onText, opts) {
         else if (e.state === 'processing') say(t.processing);
       });
       const r = await NativeVoice.start(lang === 'he' ? { language: lang, prompt: voiceHint(msgEl !== $('heard')) } : { language: lang });
+      errCode = (r && r.error) || 0; closed = !!(r && r.closed);
       const got = cleanSpoken(r && r.text), snapped = got; // Google writes the words properly: no Whisper fixes, same as the web version
       console.log('[voice] heard "' + got + '"' + (snapped !== got ? ' -> "' + snapped + '"' : ''));
       return snapped;
     } catch (e) {
       if (e && e.code === 'not_granted') blocked = true;
       return '';
-    } finally { if (sub) sub.remove(); btn.classList.remove('listening'); listening = null; }
+    } finally { if (sub) sub.remove(); if (!dropped || listening === me) btn.classList.remove('listening'); if (listening === me) listening = null; }
   };
+  // why nothing came back: silence, no internet, or the phone's speech service failed (the number helps to find out why)
+  const whyNot = () => [1, 2, 4].includes(errCode) ? t.voiceNoNet : [0, 6, 7].includes(errCode) ? t.cantHear : t.voiceFailed(errCode);
   say(t.listening);
   let text = await listenOnce(nativeLang(opts.lang), t.listening);
-  if (!text) { say(blocked ? t.micBlocked : stopped ? '' : t.cantHear); return; }
+  if (!text) { if (!dropped) say(blocked ? t.micBlocked : stopped || closed ? '' : whyNot()); return; }
   if (opts.emailSwitch && saysEmail(text) && !fieldOf(text).value) {
     beep(); say(t.emailListening);
     await new Promise(r => setTimeout(r, 350)); // so the beep is not recorded
@@ -3916,6 +3927,35 @@ async function nativeSaveAndShare(name, data, title) {
   catch (e) { if (!/cancel/i.test(String(e && (e.message || e)))) throw e; return 'cancelled'; }
   return 'shared';
 }
+// "עדכון" in the settings (Android app only): looks on the app's GitHub site for a newer version, shows both numbers,
+// downloads the new APK and opens Android's install window. Installing over the app keeps all the data.
+if (NativeUpdate) $('updateBtn').style.display = '';
+let updating = false;
+$('updateBtn').onclick = async () => {
+  if (!NativeUpdate || updating) return;
+  const t = T(), msg = $('fileMsg');
+  let sub = null;
+  updating = true;
+  try {
+    msg.textContent = t.updChecking;
+    let v;
+    try { v = await NativeUpdate.check(); } catch (e) { msg.textContent = t.updNoNet; return; }
+    if (!v.newer) { msg.textContent = t.updLatest(v.current); return; }
+    msg.textContent = '';
+    if (!await ask(t.updFound(v.current, v.latest))) return;
+    if (!v.canInstall) { // the first time: Android asks to allow this app to install apps
+      if (!await ask(t.updAllow)) return;
+      let a = null;
+      try { a = await NativeUpdate.allowInstall(); } catch (e) {}
+      if (!a || !a.allowed) { msg.textContent = t.updNotAllowed; return; }
+    }
+    msg.textContent = t.updDownloading(0);
+    sub = await NativeUpdate.addListener('updateProgress', e => { if (e.total > 0) msg.textContent = t.updDownloading(Math.min(99, Math.round(e.done * 100 / e.total))); });
+    try { await NativeUpdate.download(); } catch (e) { msg.textContent = t.updFailed; return; }
+    msg.textContent = t.updInstall;
+    try { await NativeUpdate.install(); } catch (e) { msg.textContent = t.updFailed; }
+  } finally { if (sub) sub.remove(); updating = false; }
+};
 // In the app, the phone's file picker shows every file (a backup sent by WhatsApp may not be marked as JSON).
 if (NATIVE) $('fileInput').removeAttribute('accept');
 // The phone's back button goes back one page, like the red button.
@@ -4203,10 +4243,10 @@ const NEW_WORDS = /(^|\s)(חדש|חדשה|כרטיס חדש|new)(?=\s|$)/gi;
 async function newCardWindow(openIt, role, openExisting) {
   const t = T();
   const NEW = { isNew: true };
-  const v = await listPick({ title: openExisting ? t.startNewCard : t.newCardTitle, text: openExisting ? t.cardOrNewText : t.newCardText, items: [{ label: t.newWordBtn, value: NEW, cls: 'pickStrong', say: ['חדש', 'חדשה', 'new'] }],
+  const v = await listPick({ title: openExisting ? t.startNewCard : t.newCardTitle, text: openExisting ? t.cardOrNewText : t.newCardText + (NativePhone ? ' ' + t.phoneWordsHint : ''), items: [{ label: t.newWordBtn, value: NEW, cls: 'pickStrong', say: ['חדש', 'חדשה', 'new'] }],
     match: text => {
       let s0 = String(text || '').replace(/[.!?,]+/g, ' ');
-      const how = openExisting && LAST_CALL_WORDS.test(s0) ? 'call' : openExisting && CONTACT_WORDS.test(s0) ? 'contact' : '';
+      const how = LAST_CALL_WORDS.test(s0) ? 'call' : CONTACT_WORDS.test(s0) ? 'contact' : '';
       if (how) s0 = s0.replace(how === 'call' ? LAST_CALL_WORDS : CONTACT_WORDS, ' ');
       const saidNew = /(^|\s)(חדש|חדשה|new)(?=\s|$)/i.test(s0);
       const name = s0.replace(NEW_WORDS, ' ').replace(/\s+/g, ' ').trim();
