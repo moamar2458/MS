@@ -1098,7 +1098,7 @@ body:not(.compactBoxes) #custHome .emptyGroup, body:not(.compactBoxes) #suppHome
 (function () {
 'use strict';
 // ================= Saved on this device =================
-const APP_VERSION = '1.1.44'; // the one place for the version; shown small at the bottom of the front page
+const APP_VERSION = '1.1.45'; // the one place for the version; shown small at the bottom of the front page
 const KEY = 'melechet-sofer-v2', OLD_KEY = 'melechet-sofer-v1';
 const DEFAULT_ITEMS = ['ציצית', 'טלית', 'תפילין', 'מזוזה', 'ספר תורה', 'בתים', 'רצועות', 'קלף'];
 const DEFAULT_TYPES = ['שכירות', 'חשמל', 'מים', 'ארנונה', 'גז', 'טלפון', 'אינטרנט', 'דלק', 'ביטוח', 'רואה חשבון', 'ציוד משרדי', 'דואר ומשלוחים', 'פרסום', 'משכורת', 'עמלות בנק'];
@@ -2232,7 +2232,7 @@ const UNITS = { 'אפס': 0, 'אחד': 1, 'אחת': 1, 'שתיים': 2, 'שתי�
   'מאה': 100, 'מאתיים': 200, 'אלפיים': 2000,
   one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
 const HUNDREDS = ['מאות', 'hundred'], THOUSANDS = ['אלף', 'אלפים', 'thousand'];
-const FILLER = new Set(['שקל', 'שקלים', 'ש"ח', 'שח', '₪', 'ב', 'של', 'עבור', 'על', 'את', 'מ', 'ל', 'ו', 'לי', 'ממנו', 'ממנה', 'מאת', 'קיבלתי', 'קבלתי', 'שילמתי', 'שלמתי', 'שילמנו', 'שלמנו', 'העברתי', 'העברנו', 'תשלום', 'לספק', 'לו', 'לה', 'נכנס', 'נכנסו', 'נכנסה', 'נכנסים', 'שנכנס', 'שנכנסו', 'הכנסתי', 'כסף', 'נתתי', 'הוצאתי', 'הוצאנו', 'הביאו', 'הביא', 'הביאה', 'קניתי', 'מכרתי', 'הכנסה', 'הכנסות', 'הוצאה', 'הוצאות', 'סכום', 'בסך', 'סך', 'הכל', 'הכול', 'בערך', 'and', 'for', 'to', 'from', 'shekel', 'shekels']);
+const FILLER = new Set(['שקל', 'שקלים', 'ש"ח', 'שח', '₪', 'ב', 'של', 'עבור', 'על', 'את', 'מ', 'ל', 'ו', 'לי', 'ממנו', 'ממנה', 'מאת', 'קיבלתי', 'קבלתי', 'שילמתי', 'שלמתי', 'שילמנו', 'שלמנו', 'שילם', 'שילמה', 'שילמו', 'ששילם', 'ששילמה', 'ששילמו', 'העברתי', 'העברנו', 'תשלום', 'לספק', 'לו', 'לה', 'נכנס', 'נכנסו', 'נכנסה', 'נכנסים', 'שנכנס', 'שנכנסו', 'הכנסתי', 'כסף', 'נתתי', 'הוצאתי', 'הוצאנו', 'הביאו', 'הביא', 'הביאה', 'קניתי', 'מכרתי', 'הכנסה', 'הכנסות', 'הוצאה', 'הוצאות', 'סכום', 'בסך', 'סך', 'הכל', 'הכול', 'בערך', 'and', 'for', 'to', 'from', 'shekel', 'shekels']);
 function numWord(w) {
   if (w in UNITS || HUNDREDS.includes(w) || THOUSANDS.includes(w)) return w;
   if (w.length > 1 && w[0] === 'ו') { const r = w.slice(1); if (r in UNITS || HUNDREDS.includes(r) || THOUSANDS.includes(r)) return r; }
@@ -2441,6 +2441,16 @@ function analyzeQty(sentence, numberIsAmount) {
     if (qt.length && (otherNumber || (!numberIsAmount && q < MAX_QTY))) {
       qty = q;
       toks.splice(j, f.i - j);
+    } else if (!qt.length && f.i >= 2 && !numberIsAmount) {
+      // "חמש קלפים למזוזה חמש מאות שקל": how many, one word, then the item; another number is the money (500, not 5)
+      const w = toks[f.i - 1];
+      let k = f.i - 1; while (k > 0 && isQtyWord(toks[k - 1])) k--;
+      const q2 = toks.slice(k, f.i - 1);
+      if (q2.length && !isQtyWord(w) && !FILLER.has(w) && !CURRENCY.has(w)) {
+        const v = takeAmount(q2.filter(x => !/^זוג(ות)?$/.test(x)));
+        const rest2 = toks.slice(0, k).concat(toks.slice(f.i - 1));
+        if (v !== null && v < MAX_QTY && takeAmount(rest2.slice()) !== null) { qty = v; toks.splice(k, q2.length); }
+      }
     }
   }
   // a word not on the list: "שלושה ניירות 90 שקל" - a small number right before a word, with another number for the money
@@ -2473,7 +2483,8 @@ const MONEY_RE = /(שקל|ש"ח|₪|כסף|תשלום|מזומן|העברה|צ'�
 const PAY_RE = /(^|\s)ו?(ש[יו]?למתי|ש[יו]?למנו|שולם|העברתי|העברנו|תשלום|paid)(?=\s|$)/i;
 function saysPaid(sentence) { return PAY_RE.test(normalize(sentence)); }
 // Money in, on every mic: "נכנס אלף", "נכנסו 1000", "כסף שנכנס", "הכנסה" = income (a plus, into כסף שנכנס), never spending.
-const INCOME_RE = /(^|\s)[וש]{0,2}(נכנס|נכנסו|נכנסה|נכנסים|הכנסה|הכנסתי|income)(?=\s|$)/i;
+// "משה לוי שילם 400" / "שילמה" / "שילמו": the customer paid me = money in too ("שילמתי" is me paying, see PAY_RE)
+const INCOME_RE = /(^|\s)[וש]{0,2}(נכנס|נכנסו|נכנסה|נכנסים|הכנסה|הכנסתי|שילם|שילמה|שילמו|income)(?=\s|$)/i;
 function saysIncome(sentence) { return INCOME_RE.test(normalize(sentence)); }
 function isQtyWord(w) { return numWord(w) !== null || /^\d+(\.\d+)?$/.test(w) || w === 'זוג' || w === 'זוגות'; }
 function parseGoods(sentence, needVerb) {
@@ -2952,6 +2963,30 @@ function nameAndItem(sentence, rest) {
   if (mem.length === 1) return pick(mem[0]);
   return pick(plain[0] || groups[0]);
 }
+// "משה לוי חמש קלפים למזוזה 500 שקל": words said right next to a known item are part of the item's name - the whole
+// phrase "קלפים למזוזה" is the item, never cut down to "מזוזה". itemWords = the words nameAndItem left for the item.
+// With no other words: one word right before "ל" + the item ("קלפים למזוזה"), not a known name, is the item too.
+// Returns { item, name } or null (the item said alone).
+function gluedItem(sentence, itemWords, nameRest) {
+  const toks = normalize(sentence).trim().split(' ').filter(Boolean);
+  const probe = toks.slice(), f = takeItemAt(probe, []);
+  if (!f) return null;
+  const pos = f.removed ? f.removed.slice().sort((x, y) => x - y) : Array.from({ length: toks.length - probe.length }, (_, k) => f.i + k);
+  const lo0 = pos[0], hi0 = pos[pos.length - 1];
+  if (!pos.length || hi0 - lo0 + 1 !== pos.length) return null;
+  const extra = new Set(String(itemWords || '').split(' ').filter(Boolean));
+  let name = nameRest;
+  if (!extra.size) {
+    const ws = String(nameRest || '').split(' ').filter(Boolean), prot = protectedWords();
+    if (ws.length !== 1 || lo0 < 1 || toks[lo0 - 1] !== ws[0] || !/^ל/.test(toks[lo0]) || /^ל/.test(f.name) || prot.has(plainLetters(ws[0]))) return null;
+    extra.add(ws[0]); name = '';
+  }
+  let lo = lo0, hi = hi0;
+  while (lo > 0 && extra.has(toks[lo - 1])) lo--;
+  while (hi + 1 < toks.length && extra.has(toks[hi + 1])) hi++;
+  if (lo === lo0 && hi === hi0) return null;
+  return { item: toks.slice(lo, hi + 1).join(' '), name: name };
+}
 // The words said after "על" / "עבור" / "בשביל" (up to a number, שקל or the next small word): what the money was for.
 function markedItem(sentence) {
   const toks = normalize(sentence).trim().split(' ').filter(Boolean), out = [];
@@ -3035,6 +3070,8 @@ async function handleFront(sentence, mic) {
     }
     // the name and the item words, in any order ("יוסי חדשני 500 שקל שעון", "שעון 500 שקל מיוסי חדשני")
     if (!itemWords) { const ni = nameAndItem(sentence, a.rest); nameRest = ni.name; itemWords = ni.item; }
+    // "קלפים למזוזה" is the item as said (asked "פריט חדש?" when not on the list), not "מזוזה"
+    if (item && !marked.length) { const gl = gluedItem(sentence, itemWords, nameRest); if (gl) { item = ''; itemWords = gl.item; nameRest = gl.name; } }
     const r = await frontWho(nameRest, sentence);
     if (!r) { showMsg(t.pickCancelled); return; }
     if (r.same && !itemWords && nameRest) itemWords = nameRest; // the words are this line's item, the name was said before
@@ -3310,7 +3347,7 @@ function verbOf(sentence) {
 // ----- "העבודה שבוצעה": describing the work, by voice -----
 // A sentence with a work verb ("שייפתי", "סידרתי", "החלפתי", "תיקנתי", "בדקתי", "כתבתי", "שייפנו"...) describes the job.
 // Money and item verbs are not work: קיבלתי, שילמתי, קניתי, מכרתי, הוצאתי...
-const NOT_WORK = new Set(['נכנסתי', 'קיבלתי', 'קבלתי', 'שילמתי', 'שלמתי', 'העברתי', 'קניתי', 'מכרתי', 'הכנסתי', 'הוצאתי', 'לקחתי', 'החזרתי', 'נתתי', 'אמרתי', 'חשבתי', 'רציתי',
+const NOT_WORK = new Set(['נכנסתי', 'קיבלתי', 'קבלתי', 'שילמתי', 'שלמתי', 'שילם', 'שילמה', 'שילמו', 'העברתי', 'קניתי', 'מכרתי', 'הכנסתי', 'הוצאתי', 'לקחתי', 'החזרתי', 'נתתי', 'אמרתי', 'חשבתי', 'רציתי',
   'קיבלנו', 'קבלנו', 'שילמנו', 'שלמנו', 'העברנו', 'קנינו', 'מכרנו', 'הוצאנו', 'לקחנו', 'החזרנו', 'נתנו', 'אמרנו',
   'שבתי', 'אמיתי', 'ביתי', 'בריתי', 'עכשיו', 'אנחנו', 'שלנו', 'אותנו', 'איתנו', 'אתנו', 'עלינו', 'אצלנו', 'אלינו', 'בשבילנו', 'לפנינו', 'ממנו']);
 // Work nouns count as work verbs: "צביעת בתים" = "צבעתי בתים", "שיוף" = "שייפתי", "סידור" = "סידרתי", "החלפת" = "החלפתי".
